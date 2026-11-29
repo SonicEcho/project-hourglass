@@ -57,7 +57,7 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12s2_engi', cell: [10, 8], w: 3, d: 1, sw: 3.4 },
   { part: 'a12s2_freezer', cell: [14, 8], w: 2, d: 2, sw: 2 },
   { part: 'a12s2_books', cell: [21, 8], w: 2, d: 1, sw: 1.9 },
-  // 通りの中ほど：米屋の前に止めたリヤカーと、安売りのワゴン
+  // 通りの中ほど：こめ屋の前に止めたリヤカーと、安売りのワゴン
   { part: 'a12s2_cart', cell: [17, 11], w: 3, d: 2, sw: 3.5 },
   { part: 'a12s2_wagon', cell: [7, 12], w: 2, d: 1, sw: 2.3 },
 ];
