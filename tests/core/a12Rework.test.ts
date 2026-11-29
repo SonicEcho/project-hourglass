@@ -14,23 +14,30 @@ describe('新しい1-2 の入口（段階312）', () => {
     expect(ROOM_NAMES.a12h_gate).toBe('商店街の入口');
   });
 
-  it('通り（6〜17行）は左右の端まで、下の脇道（9〜13列）は下の端まで、出発点から歩ける', () => {
+  it('通り（6〜14行）は左右の端まで、下の脇道（9〜13列）は下の端まで、出発点から歩ける', () => {
     const reach = reachableCells(area).a12h_gate;
-    for (let r = 6; r <= 17; r++) for (let c = 1; c <= 22; c++) expect(reach.has(`${c},${r}`)).toBe(true);
+    for (let r = 6; r <= 14; r++) for (let c = 1; c <= 22; c++) expect(reach.has(`${c},${r}`)).toBe(true);
     for (const r of [8, 11, 14]) for (const c of [0, 23]) expect(reach.has(`${c},${r}`)).toBe(true);
-    for (let r = 18; r <= 23; r++) for (let c = 9; c <= 13; c++) expect(reach.has(`${c},${r}`)).toBe(true);
+    for (let r = 15; r <= 23; r++) for (let c = 9; c <= 13; c++) expect(reach.has(`${c},${r}`)).toBe(true);
   });
 
   it('上の店の帯と、手前の建物の帯（脇道の外）は通れない', () => {
     for (let c = 0; c < 24; c++) for (let r = 0; r <= 4; r++) expect(isWalkable(grid, [c, r])).toBe(false);
-    for (let r = 18; r <= 23; r++) for (const c of [0, 4, 8, 14, 18, 23]) expect(isWalkable(grid, [c, r])).toBe(false);
+    for (let r = 15; r <= 23; r++) for (const c of [0, 4, 8, 14, 18, 23]) expect(isWalkable(grid, [c, r])).toBe(false);
   });
 
-  it('手前の建物は、足もとが通りより下（20〜22行）で、絵が通りの下の方にかかる（通りの下を歩くと屋根の後ろに隠れる）', () => {
+  it('手前の建物は、足もとがそろっていて、屋根の後ろに隠れて歩けるのは屋根の上の端から2行まで（通りの下を歩くと屋根の後ろに隠れる）', () => {
     const backs = A12_GATE_PARTS.filter((p) => p.part.startsWith('a12b_'));
     expect(backs).toHaveLength(6);
+    const foot = backs[0].cell[1];
+    // 屋根の上の端（絵の高さ7.4マスほど）から2行の通りは歩ける。その下（建物の中）は通れない
+    const roofTop = Math.ceil(foot + 1 - 7.4);
+    for (const c of [2, 18]) {
+      expect(isWalkable(grid, [c, roofTop + 1])).toBe(true);
+      expect(isWalkable(grid, [c, roofTop + 2])).toBe(false);
+    }
     for (const p of backs) {
-      expect(p.cell[1]).toBe(22);
+      expect(p.cell[1]).toBe(foot);
       expect(p.d).toBe(3);
       // 脇道（9〜13列）に足もとがかからない
       expect(p.cell[0] + p.w <= 9 || p.cell[0] >= 14).toBe(true);
