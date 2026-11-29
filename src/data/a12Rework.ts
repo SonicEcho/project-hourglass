@@ -7,14 +7,19 @@ import { AREAS } from './areas';
 // 敵・宝箱・写しの人・会話のきっかけは、ほかの部屋ができてから置く
 
 /**
- * 入口の地面（map.a12h_gate_ground。開発者が作った屋根のない絵）の歩ける所。
- * 0〜4行は上の店の帯、5〜17行は通り（左右の端まで）、18行から下は手前の建物の帯で、9〜13列だけ下の端へ抜ける脇道
+ * 手前の建物の足もとの下の行（2026-11-29 開発者：道の真ん中が空きすぎ → 22 から上げて、通りを狭く見せる）。
+ * 屋根の上の端は BACK_FOOT + 1 - 7.4 マスほど。屋根の後ろに隠れて歩けるのは、屋根の上の端から2行まで（それより下は建物の中なので通れない）
  */
-const GATE_GROUND = [
-  ...Array.from({ length: 5 }, () => '#'.repeat(24)),
-  ...Array.from({ length: 13 }, (_, i) => (i === 6 ? '.S' + '.'.repeat(22) : '.'.repeat(24))),
-  ...Array.from({ length: 6 }, () => '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10)),
-];
+const BACK_FOOT = 19;
+const STREET_END = BACK_FOOT - 5;
+
+/**
+ * 入口の地面（map.a12h_gate_ground。開発者が作った屋根のない絵）の歩ける所。
+ * 0〜4行は上の店の帯、5〜STREET_END 行は通り（左右の端まで）、その下は手前の建物の帯で、9〜13列だけ下の端へ抜ける脇道
+ */
+const GATE_GROUND = Array.from({ length: 24 }, (_, r) =>
+  r < 5 ? '#'.repeat(24) : r <= STREET_END ? (r === 10 ? '.S' + '.'.repeat(22) : '.'.repeat(24)) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+);
 
 /** 入口の部品。cell は足もとの左下、w・d は足もとの幅・奥行き、sw は絵の幅（マス） */
 export const A12_GATE_PARTS: RoomPart[] = [
@@ -25,13 +30,13 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12f_rice', cell: [15, 4], w: 5, d: 2, sw: 5.2 },
   { part: 'a12f_books', cell: [20, 4], w: 5, d: 2, sw: 5.2 },
   // 手前：背の高い店の裏（裏の壁と屋根がこちらを向く）。絵の高さが7.4マスほどになる幅で、屋根が通りの下の2マスほどにかかる。
-  // 足もとは 20〜22 行なので、通りの下の方を歩くと屋根の後ろに隠れる（2026-11-28 開発者）。脇道（9〜13列）はあける
-  { part: 'a12b_mortar', cell: [-2, 22], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_tin', cell: [1, 22], w: 4, d: 3, sw: 4.53 },
-  { part: 'a12b_wood', cell: [5, 22], w: 4, d: 3, sw: 4.46 },
-  { part: 'a12b_stairs', cell: [14, 22], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_balcony', cell: [17, 22], w: 4, d: 3, sw: 3.75 },
-  { part: 'a12b_persimmon', cell: [20, 22], w: 4, d: 3, sw: 4.82 },
+  // 足もとより上の通りの下の方を歩くと、屋根の後ろに隠れる（2026-11-28 開発者）。脇道（9〜13列）はあける
+  { part: 'a12b_mortar', cell: [-2, BACK_FOOT], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12b_tin', cell: [1, BACK_FOOT], w: 4, d: 3, sw: 4.53 },
+  { part: 'a12b_wood', cell: [5, BACK_FOOT], w: 4, d: 3, sw: 4.46 },
+  { part: 'a12b_stairs', cell: [14, BACK_FOOT], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12b_balcony', cell: [17, BACK_FOOT], w: 4, d: 3, sw: 3.75 },
+  { part: 'a12b_persimmon', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 4.82 },
   // 2026-11-28（開発者：商店街らしい電灯や小物がない）：店先（5行）に、すずらん灯と昭和の商店街の小物。
   // 手前の建物の側は、屋根が通りの下の方にかかるので、電灯や小物を置いても屋根に隠れる。置くのは上の店の側だけ
   { part: 'a12p_lamp_flower', cell: [4, 5], w: 1, sw: 2.45 },
