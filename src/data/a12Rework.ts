@@ -50,6 +50,16 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12p_post', cell: [15, 5], w: 1, sw: 1 },
   { part: 'a12p_bikes', cell: [16, 5], w: 3, sw: 3.2 },
   { part: 'a12p_crates', cell: [21, 5], w: 2, sw: 2.2 },
+  // 2026-11-29（開発者：道の真ん中が空きすぎ）：店先から通りにはみ出す物。店の前の小物との間（6行）は1行あけて通れるように。
+  // 台と台の間にもすき間を残す。腰の高さで幅があるので、砂嵐から隠れる陰にもなる
+  { part: 'a12s2_yaoya', cell: [0, 8], w: 3, d: 2, sw: 3.5 },
+  { part: 'a12s2_fish', cell: [5, 8], w: 3, d: 2, sw: 3.3 },
+  { part: 'a12s2_engi', cell: [10, 8], w: 3, d: 1, sw: 3.4 },
+  { part: 'a12s2_freezer', cell: [14, 8], w: 2, d: 2, sw: 2 },
+  { part: 'a12s2_books', cell: [21, 8], w: 2, d: 1, sw: 1.9 },
+  // 通りの中ほど：米屋の前に止めたリヤカーと、安売りのワゴン
+  { part: 'a12s2_cart', cell: [17, 11], w: 3, d: 2, sw: 3.5 },
+  { part: 'a12s2_wagon', cell: [7, 12], w: 2, d: 1, sw: 2.3 },
 ];
 
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
