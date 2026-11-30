@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, isWalkable, reachableCells } from '../../src/core';
-import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
 const area = A12_REWORK;
 const grid = areaGrid(area, 'a12h_gate');
 
 describe('新しい1-2 の入口（段階312）', () => {
-  it('書き間違いがない。入口の部屋だけで、名前がある', () => {
+  it('書き間違いがない。入口と中ほどの2部屋で、名前がある', () => {
     expect(checkArea(area)).toEqual([]);
     expect(area.id).toBe('a12');
-    expect(area.rooms.map((r) => r.id)).toEqual(['a12h_gate']);
+    expect(area.rooms.map((r) => r.id)).toEqual(['a12h_gate', 'a12h_middle']);
+    expect(ROOM_NAMES.a12h_middle).toBe('商店街の中ほど');
     expect(ROOM_NAMES.a12h_gate).toBe('商店街の入口');
   });
 
@@ -49,16 +50,30 @@ describe('新しい1-2 の入口（段階312）', () => {
   it('読む絵がすべて台帳にある', () => {
     const ids = new Set(ASSETS.map((a) => a.id));
     for (const id of A12_REWORK_IMAGES) expect(ids.has(id)).toBe(true);
-    expect(A12_DECOR.every((d) => d.room === 'a12h_gate')).toBe(true);
+    expect(A12_DECOR.every((d) => area.rooms.some((r) => r.id === d.room))).toBe(true);
   });
 
   it('通りを行き交う人は、電灯・ベンチ・店先の物にぶつからない行を歩き、立っている人も歩ける所にいる（2026-11-30）', () => {
-    expect(A12_CROWD.length).toBe(12);
+    expect(A12_CROWD.filter((c) => c.room === 'a12h_gate').length).toBe(12);
     for (const c of A12_CROWD) {
-      expect(isWalkable(grid, c.cell)).toBe(true);
+      const g = areaGrid(area, c.room);
+      expect(isWalkable(g, c.cell)).toBe(true);
       if (!c.walk) continue;
       expect(['left', 'right']).toContain(c.face);
-      for (let x = c.walk[0]; x <= c.walk[1]; x++) expect(isWalkable(grid, [x, c.cell[1]])).toBe(true);
+      for (let x = c.walk[0]; x <= c.walk[1]; x++) expect(isWalkable(g, [x, c.cell[1]])).toBe(true);
+    }
+  });
+
+  it('段階313：中ほどは入口の右と通りの幅いっぱいでつながり、石段（12〜15列）は上の端まで上れる。店は石段にかからない', () => {
+    const reach = reachableCells(area).a12h_middle;
+    for (let r = 6; r <= 14; r++) expect(reach.has(`0,${r}`)).toBe(true);
+    for (let r = 0; r <= 4; r++) for (let c = 12; c <= 15; c++) expect(reach.has(`${c},${r}`)).toBe(true);
+    const mgrid = areaGrid(area, 'a12h_middle');
+    for (const c of [10, 16]) expect(isWalkable(mgrid, [c, 2])).toBe(false);
+    for (const p of A12_MIDDLE_PARTS.filter((x) => x.part.startsWith('a12f_'))) {
+      const half = (p.sw ?? p.w) / 2;
+      const [l, r] = [p.cell[0] + p.w / 2 - half, p.cell[0] + p.w / 2 + half];
+      expect(r <= 11.06 || l >= 16.3).toBe(true);
     }
   });
 });

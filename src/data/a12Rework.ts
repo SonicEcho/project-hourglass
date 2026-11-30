@@ -4,7 +4,7 @@ import { AREAS } from './areas';
 import type { CrowdFace } from './a11Rework';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
-// 今は入口の部屋だけ。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
+// 今は入口と中ほどの部屋だけ（段階313）。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
 // 敵・宝箱・写しの人・会話のきっかけは、ほかの部屋ができてから置く
 
 /**
@@ -72,6 +72,48 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12p_bikes', cell: [9, 9], w: 3, sw: 2.6 },
 ];
 
+/**
+ * 段階313（docs/milestones/M3_explore_feel.md の 16-10）：商店街の中ほど。地面は入口の地面に、坂の上への石段（11〜16列）だけを貼った絵（map.a12h_middle_ground）。
+ * 歩ける所は入口と同じで、上の店の帯の石段（12〜15列）だけ上の端まで上れる（坂の上の部屋ができたら、上の出入口にする。3晩目まで柵で閉じる）
+ */
+const MIDDLE_GROUND = Array.from({ length: 24 }, (_, r) =>
+  r < 5 ? '#'.repeat(12) + '.'.repeat(4) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+);
+
+/** 中ほどの部品。上の店は石段（11〜16.3列）にかからないように、左右に2軒ずつ。店先の物は、入口と同じく各店の右寄り */
+export const A12_MIDDLE_PARTS: RoomPart[] = [
+  // 左の端は、床屋の右半分だけが見える（入口から続く通りの店）
+  { part: 'a12f_barber', cell: [-4, 4], w: 5, d: 2, sw: 5.2 },
+  { part: 'a12f_hardware', cell: [1, 4], w: 5, d: 2, sw: 5.2 },
+  // 時計屋（2晩目の始まり・休憩所の予定）
+  { part: 'a12f_clock', cell: [6, 4], w: 5, d: 2, sw: 5 },
+  // 電器屋（2晩目の番人の予定）・たばこ屋
+  { part: 'a12f_tv', cell: [17, 4], w: 4, d: 2, sw: 5.2 },
+  { part: 'a12f_tobacco', cell: [21, 4], w: 5, d: 2, sw: 5.2 },
+  // 店先の物（入口は左の2列なので、右寄りに）
+  { part: 'a12s2_hardware', cell: [3, 5], w: 2, sw: 1.9 },
+  { part: 'a12p_ashtray', cell: [5, 5], w: 1, sw: 0.5 },
+  { part: 'a12p_pots', cell: [8, 5], w: 2, sw: 1.6 },
+  { part: 'a12p_sign', cell: [10, 5], w: 1, sw: 0.95 },
+  { part: 'a12s2_wagon', cell: [18, 5], w: 2, sw: 1.8 },
+  { part: 'a12p_vending', cell: [23, 5], w: 1, sw: 1.25 },
+  // 通りの中：電灯・ベンチ・灰皿・止めた自転車をまばらに（入口とは違う位置に）
+  { part: 'a12p_lamp_flower', cell: [3, 9], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [10, 11], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [20, 8], w: 1, sw: 2.45 },
+  // 手前の屋根にかかる行（12行より下）には置かない（隠れて見えない）
+  { part: 'a12p_bench', cell: [14, 9], w: 2, sw: 1.9, flip: true },
+  { part: 'a12p_ashtray', cell: [16, 9], w: 1, sw: 0.5 },
+  { part: 'a12p_bikes', cell: [6, 11], w: 3, sw: 2.6 },
+  // 手前：入口と同じ店の裏6軒を、並びを変えて左右を返す
+  { part: 'a12b_stairs', cell: [-2, BACK_FOOT], w: 3, d: 3, sw: 3.68, flip: true },
+  { part: 'a12b_persimmon', cell: [1, BACK_FOOT], w: 4, d: 3, sw: 4.82, flip: true },
+  { part: 'a12b_tin', cell: [5, BACK_FOOT], w: 4, d: 3, sw: 4.53, flip: true },
+  { part: 'a12b_mortar', cell: [14, BACK_FOOT], w: 3, d: 3, sw: 3.68, flip: true },
+  { part: 'a12b_wood', cell: [17, BACK_FOOT], w: 4, d: 3, sw: 4.46, flip: true },
+  { part: 'a12b_balcony', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 3.75, flip: true },
+];
+
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
 export const A12_DECOR: { room: string; image: string; x: number; y: number; w: number; to?: [number, number] }[] = [
   // 2026-11-28（開発者：提灯は違う）：すずらん灯のてっぺんから隣の灯へ、三角の旗と夏の紙飾りを張る。
@@ -80,20 +122,33 @@ export const A12_DECOR: { room: string; image: string; x: number; y: number; w: 
   { room: 'a12h_gate', image: 'part.a12p_streamers', x: 3.5, y: 7.5, w: 0, to: [12.5, 5.5] },
   { room: 'a12h_gate', image: 'part.a12p_pennants', x: 12.5, y: 5.5, w: 0, to: [20.5, 8.5] },
   { room: 'a12h_gate', image: 'part.a12p_streamers', x: 20.5, y: 8.5, w: 0, to: [28, 8.6] },
+  // 中ほど：灯は (3,9)・(10,11)・(20,8)。てっぺんは足もとの行 − 2.5 マスほど
+  { room: 'a12h_middle', image: 'part.a12p_streamers', x: -4, y: 6.6, w: 0, to: [3.5, 6.5] },
+  { room: 'a12h_middle', image: 'part.a12p_pennants', x: 3.5, y: 6.5, w: 0, to: [10.5, 8.5] },
+  { room: 'a12h_middle', image: 'part.a12p_streamers', x: 10.5, y: 8.5, w: 0, to: [20.5, 5.5] },
+  { room: 'a12h_middle', image: 'part.a12p_pennants', x: 20.5, y: 5.5, w: 0, to: [28, 5.6] },
 ];
 
-const gate: RoomDef = { id: 'a12h_gate', layout: composeLayout(GATE_GROUND, A12_GATE_PARTS), exits: [], era: 'showa_late', image: 'map.a12h_gate_ground', parts: A12_GATE_PARTS };
+// 段階313：入口の右と中ほどの左を、通りの幅いっぱい（6〜14行）でつなぐ。ほかの端（入口の左・中ほどの右・下の脇道・石段の上）は、つなぐ部屋ができるまで出入口にしない
+const STREET_DOOR = { at: 6, width: STREET_END - 6 + 1 };
+const gate: RoomDef = {
+  id: 'a12h_gate', layout: composeLayout(GATE_GROUND, A12_GATE_PARTS), exits: ['right'], exitAt: { right: STREET_DOOR.at }, exitWidth: { right: STREET_DOOR.width },
+  era: 'showa_late', image: 'map.a12h_gate_ground', parts: A12_GATE_PARTS,
+};
+const middle: RoomDef = {
+  id: 'a12h_middle', layout: composeLayout(MIDDLE_GROUND, A12_MIDDLE_PARTS), exits: ['left'], exitAt: { left: STREET_DOOR.at }, exitWidth: { left: STREET_DOOR.width },
+  era: 'showa_late', image: 'map.a12h_middle_ground', parts: A12_MIDDLE_PARTS,
+};
 
 const base = AREAS.a12;
 
 /**
- * 新しい1-2（区画の id は a12 のまま）。今は入口の部屋だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない。
- * ぬしは仮に通りの右の端（中ほどの部屋ができたら、坂の上へ移す）
+ * 新しい1-2（区画の id は a12 のまま）。今は入口と中ほどの2部屋だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない。
  */
 export const A12_REWORK: AreaDef = {
   ...base,
-  rooms: [gate],
-  links: [],
+  rooms: [gate, middle],
+  links: [{ a: { room: 'a12h_gate', side: 'right' }, b: { room: 'a12h_middle', side: 'left' } }],
   nights: undefined,
   walls: [],
   hunt: undefined,
@@ -101,7 +156,8 @@ export const A12_REWORK: AreaDef = {
   enemies: [],
   talkers: [],
   triggers: [],
-  boss: { ...base.boss, room: 'a12h_gate', cell: [22, 11] },
+  // ぬしは仮に、中ほどの石段の上（坂の上の部屋ができたら、そこへ移す）
+  boss: { ...base.boss, room: 'a12h_middle', cell: [13, 1] },
 };
 
 /**
@@ -123,6 +179,13 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   { room: 'a12h_gate', image: 'person.a12c_parasol', cell: [17, 8], face: 'front' },
   { room: 'a12h_gate', image: 'person.a12c_bugboys', cell: [22, 10], face: 'back' },
   { room: 'a12h_gate', image: 'person.a12c_headphones', cell: [5, 9], face: 'back' },
+  // 中ほど：入口より少し落ち着いた人の流れ。時計屋の前に日傘のおばあさん、たばこ屋の前にうちわのおじいさん
+  { room: 'a12h_middle', image: 'person.a12c_salaryman', cell: [1, 7], face: 'right', walk: [1, 11] },
+  { room: 'a12h_middle', image: 'person.a12c_housewife', cell: [22, 10], face: 'left', walk: [12, 22] },
+  { room: 'a12h_middle', image: 'person.a12c_schoolgirl', cell: [9, 13], face: 'left', walk: [9, 18] },
+  { room: 'a12h_middle', image: 'person.a12c_parasol', cell: [7, 6], face: 'front' },
+  { room: 'a12h_middle', image: 'person.a12c_uchiwa', cell: [22, 6], face: 'front' },
+  { room: 'a12h_middle', image: 'person.a12c_bugboys', cell: [13, 6], face: 'back' },
 ];
 
 /** 新しい1-2 で読む絵 */
