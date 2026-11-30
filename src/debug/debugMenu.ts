@@ -380,6 +380,14 @@ export function installDebugMenu(nav: DebugNavigator): void {
         render(`新しい1-2：${rework12 ? '切（今の1-2）' : '入'}にしました。1-2 の探索に入り直すと変わります（探索の途中の場所は、最初の部屋からになります）`);
       }),
     );
+    // 段階316（docs/milestones/M3_explore_feel.md の 16-13）：部品の足もとの影（新しい1-2）。切って見比べられる
+    const shadowOff = trialOff('partshadow');
+    trials.append(
+      button(`部品の足もとの影：${shadowOff ? '切' : '入'}`, () => {
+        setTrialOff('partshadow', !shadowOff);
+        render(`部品の足もとの影：${shadowOff ? '入' : '切'}にしました。部屋に入り直すと変わります`);
+      }),
+    );
     // 段階295（docs/milestones/M3_explore_feel.md の 15.）：探索の地図の上下のぼかし。切って見比べられる
     const blurOff = trialOff('mapblur');
     trials.append(

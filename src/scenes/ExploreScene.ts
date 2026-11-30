@@ -78,7 +78,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, PART_SHADOW, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -620,6 +620,38 @@ export class ExploreScene extends Phaser.Scene {
     const sortLayer = this.add.container(0, 0);
     this.sortLayer = sortLayer;
     this.sortedProps = [];
+    // 段階316：部品の足もとの影（地面の上・部品の下。部品が地面から浮いて見えないように）
+    if (room.shadows && !trialOff('partshadow')) {
+      if (!this.textures.exists('fx.partShadow')) {
+        const t = this.textures.createCanvas('fx.partShadow', 128, 64);
+        const ctx = t?.getContext();
+        if (t && ctx) {
+          // 真ん中ほど濃い、横長の楕円（縦を半分につぶした円）
+          ctx.save();
+          ctx.translate(64, 32);
+          ctx.scale(1, 0.5);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 64);
+          g.addColorStop(0, 'rgba(0,0,0,1)');
+          g.addColorStop(0.55, 'rgba(0,0,0,0.6)');
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(-64, -64, 128, 128);
+          ctx.restore();
+          t.refresh();
+        }
+      }
+      const shadows = this.add.container(0, 0);
+      world.add(shadows);
+      const S = PART_SHADOW;
+      for (const p of room.parts ?? []) {
+        if (p.walk || !hasImage(this, `part.${p.part}`)) continue;
+        const w = Math.min(p.sw ?? p.w, p.w + S.extra) * S.width * T;
+        const h = (S.base + (p.d ?? 1) * S.perDepth) * T;
+        const x = (p.cell[0] + p.w / 2 + S.dx) * T;
+        const y = (p.cell[1] + 1) * T - h * S.lift;
+        shadows.add(this.add.image(x, y, 'fx.partShadow').setDisplaySize(w * 1.15, h * 1.6).setTint(S.color).setAlpha(S.alpha));
+      }
+    }
     for (const p of room.parts ?? []) {
       const key = `part.${p.part}`;
       if (!hasImage(this, key)) continue;

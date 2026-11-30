@@ -87,4 +87,8 @@ describe('新しい1-2 の入口（段階312）', () => {
     expect(area.boss.room).toBe('a12h_hill');
     expect(reach.a12h_lane.has('23,1')).toBe(true);
   });
+
+  it('段階316：新しい1-2 の部屋は、どれも部品の足もとに影を描く', () => {
+    for (const r of area.rooms) expect(r.shadows).toBe(true);
+  });
 });
