@@ -1,6 +1,7 @@
 import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
 import { composeLayout } from '../core/explore';
 import { AREAS } from './areas';
+import type { CrowdFace } from './a11Rework';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
 // 今は入口の部屋だけ。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
@@ -103,11 +104,33 @@ export const A12_REWORK: AreaDef = {
   boss: { ...base.boss, room: 'a12h_gate', cell: [22, 11] },
 };
 
+/**
+ * 通りを行き交う人（2026-11-30。開発者：道の真ん中が空きすぎ）。1-1 の A11_CROWD と同じ仕組み：通り抜けられる写しの人々で、セピア色で少し透かす。
+ * face は絵がもともと向いている側（届いた絵で確かめた：主婦・会社帰り・自転車は右、高校生・親子・老夫婦は左）。walk は行ったり来たりする列の範囲。
+ * 歩く人は、電灯・ベンチのない行（7・11・12・13行）を歩かせる
+ */
+export const A12_CROWD: { room: string; image: string; cell: [number, number]; face: CrowdFace; walk?: [number, number] }[] = [
+  { room: 'a12h_gate', image: 'person.a12c_housewife', cell: [1, 7], face: 'right', walk: [1, 9] },
+  { room: 'a12h_gate', image: 'person.a12c_schoolgirl', cell: [21, 7], face: 'left', walk: [13, 21] },
+  { room: 'a12h_gate', image: 'person.a12c_salaryman', cell: [5, 11], face: 'right', walk: [5, 17] },
+  { room: 'a12h_gate', image: 'person.a12c_bikeman', cell: [11, 12], face: 'right', walk: [11, 19] },
+  { room: 'a12h_gate', image: 'person.a12c_mother', cell: [8, 13], face: 'left', walk: [1, 8] },
+  { room: 'a12h_gate', image: 'person.a12c_elders', cell: [22, 13], face: 'left', walk: [14, 22] },
+  // 立ち止まっている人：魚屋の入口で呼び込み、駄菓子屋の前でアイス、灰皿のわきでうちわ、電灯の下で日傘、虫取りの子ども、ヘッドホンの若者
+  { room: 'a12h_gate', image: 'person.a12c_fishmonger', cell: [6, 6], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_icegirl', cell: [10, 7], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_uchiwa', cell: [10, 12], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_parasol', cell: [17, 8], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_bugboys', cell: [22, 10], face: 'back' },
+  { room: 'a12h_gate', image: 'person.a12c_headphones', cell: [5, 9], face: 'back' },
+];
+
 /** 新しい1-2 で読む絵 */
 export const A12_REWORK_IMAGES: string[] = [
   ...new Set([
     ...A12_REWORK.rooms.map((r) => r.image).filter((x): x is string => !!x),
     ...A12_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A12_DECOR.map((d) => d.image),
+    ...A12_CROWD.map((c) => c.image),
   ]),
 ];
