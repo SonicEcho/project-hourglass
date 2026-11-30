@@ -39,27 +39,29 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12b_persimmon', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 4.82 },
   // 2026-11-28（開発者：商店街らしい電灯や小物がない）：店先（5行）に、すずらん灯と昭和の商店街の小物。
   // 手前の建物の側は、屋根が通りの下の方にかかるので、電灯や小物を置いても屋根に隠れる。置くのは上の店の側だけ
+  // 2026-11-30（開発者：はみ出しすぎて道の真ん中にぽつんと見える・大きさがおかしい）：店先の台も、それぞれの店の前の一列（5行）に入れる。
+  // 大きさは人（幅1・高さ2マス）に合わせ、台は腰の高さ（絵の高さ1.5マスほど）。通りの真ん中には置かない（行き交う人で埋める）
   { part: 'a12p_lamp_flower', cell: [4, 5], w: 1, sw: 2.45 },
   { part: 'a12p_lamp_flower', cell: [12, 5], w: 1, sw: 2.45 },
   { part: 'a12p_lamp_flower', cell: [20, 5], w: 1, sw: 2.45 },
-  { part: 'a12p_pots', cell: [1, 5], w: 2, sw: 2.2 },
-  { part: 'a12p_sign_bench', cell: [5, 5], w: 3, sw: 3 },
-  { part: 'a12p_phone', cell: [9, 5], w: 1, sw: 0.95 },
-  { part: 'a12p_kakigori', cell: [10, 5], w: 2, sw: 1.9 },
-  { part: 'a12p_vending', cell: [13, 5], w: 2, sw: 1.4 },
-  { part: 'a12p_post', cell: [15, 5], w: 1, sw: 1 },
-  { part: 'a12p_bikes', cell: [16, 5], w: 3, sw: 3.2 },
-  { part: 'a12p_crates', cell: [21, 5], w: 2, sw: 2.2 },
-  // 2026-11-29（開発者：道の真ん中が空きすぎ）：店先から通りにはみ出す物。店の前の小物との間（6行）は1行あけて通れるように。
-  // 台と台の間にもすき間を残す。腰の高さで幅があるので、砂嵐から隠れる陰にもなる
-  { part: 'a12s2_yaoya', cell: [0, 8], w: 3, d: 2, sw: 3.5 },
-  { part: 'a12s2_fish', cell: [5, 8], w: 3, d: 2, sw: 3.3 },
-  { part: 'a12s2_engi', cell: [10, 8], w: 3, d: 1, sw: 3.4 },
-  { part: 'a12s2_freezer', cell: [14, 8], w: 2, d: 2, sw: 2 },
-  { part: 'a12s2_books', cell: [21, 8], w: 2, d: 1, sw: 1.9 },
-  // 通りの中ほど：こめ屋の前に止めたリヤカーと、安売りのワゴン
-  { part: 'a12s2_cart', cell: [17, 11], w: 3, d: 2, sw: 3.5 },
-  { part: 'a12s2_wagon', cell: [7, 12], w: 2, d: 1, sw: 2.3 },
+  // 八百屋（0〜4列）
+  { part: 'a12s2_yaoya', cell: [0, 5], w: 2, sw: 2.1 },
+  { part: 'a12p_pots', cell: [2, 5], w: 2, sw: 1.7 },
+  // 魚屋（5〜9列）
+  { part: 'a12s2_fish', cell: [5, 5], w: 2, sw: 1.8 },
+  { part: 'a12p_sign_bench', cell: [7, 5], w: 2, sw: 2.2 },
+  { part: 'a12p_phone', cell: [9, 5], w: 1, sw: 0.85 },
+  // 駄菓子屋（10〜14列）
+  { part: 'a12s2_engi', cell: [10, 5], w: 2, sw: 2.1 },
+  { part: 'a12s2_freezer', cell: [13, 5], w: 1, sw: 1.3 },
+  { part: 'a12p_kakigori', cell: [14, 5], w: 1, sw: 1.4 },
+  // こめ屋（15〜19列）
+  { part: 'a12p_vending', cell: [15, 5], w: 1, sw: 1.25 },
+  { part: 'a12p_post', cell: [16, 5], w: 1, sw: 0.9 },
+  { part: 'a12p_bikes', cell: [17, 5], w: 3, sw: 2.6 },
+  // 本屋（20〜24列）
+  { part: 'a12s2_books', cell: [21, 5], w: 1, sw: 1.25 },
+  { part: 'a12p_crates', cell: [22, 5], w: 2, sw: 1.8 },
 ];
 
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
