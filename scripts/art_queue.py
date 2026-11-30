@@ -1470,6 +1470,16 @@ add('部品：店と店の間を上る路地の階段（中ほどから坂の上
     'the same stairway alley, closed at the bottom by a temporary barrier: a low wooden sawhorse barricade with red and white stripes and a coil of rope across the first step (no letters).',
 ], """ This stairway sits in a 4-step-wide gap between the shops of the attached street, so the shops stand right next to its left and right edges. It must look like part of the same ordinary town street in 1988 (late Showa era): concrete, mortar and iron, NO trees, NO bushes, NO stone retaining walls, NO shrine.
 Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom: we see the top of each step and its front face), warm sunset lighting and scale. No people, no ground around it. Absolutely no letters, numbers or logos anywhere."""), '中ほどの上の店の並びのすき間（4マス）にはめる。2つ目は3晩目まで閉じておく時の絵')
+# 2026-12-01 開発者：石段は重ねただけで継ぎ接ぎになっている → 見本（段を細かくして継ぎ足した版）を渡して、石段だけをひと続きに描き直してもらう
+add('地面の絵：商店街の中ほどの石段を描き直す', ['ground_a12h_middle_now.png（今の中ほどの地面。石段は段を細かくして継ぎ足した仮の絵。位置・幅・段の大きさの見本）'], 'ground_a12h_middle5.png', f"""{STYLE}
+
+Edit the attached ground illustration (the ground of a Japanese shopping street at sunset, seen from a three-quarter top-down view). Keep EVERYTHING outside the stone stairway exactly the same.
+Redraw ONLY the stone stairway at the top center (between the plain concrete areas, above the tiled street): it is currently made of two copies pasted one above the other, so it looks patched. Repaint it as ONE continuous, natural stairway:
+- Exactly the same position, the same width and the same height on the image as now, from the upper edge of the street up to the top edge of the image.
+- About 16 low, narrow stone steps of the same small size as now (each step much smaller than a person: a person is about 2 steps of the street grid tall, one stair step is about one seventh of a person), evenly spaced from bottom to top, with no landing and no break in the middle.
+- On both sides, one straight, continuous low stone side wall (the same old stones as now), running parallel from bottom to top without any jog.
+- The same sunset light and soft shadows as the rest of the image. Moss only in small amounts in the cracks. NO trees, NO bushes, NO leaves.
+No people, no text. Absolutely no letters anywhere.""", '届いた絵の石段の所だけを切り取って貼る（scripts/a12_middle_steps.py の代わり）。ほかの所が少し変わっていてもかまわない')
 add('部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）', ['parts_a12_shops_front.png（届いた正面向きの店8軒。絵柄・角度・大きさ・幅の見本）', 'docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。並べた様子の見本）'], 'parts_a12_shops_front2.png', af_parts(2, 2, [
     'a small tobacco shop: a narrow two-story wooden shop house with a small glass sales window at the front counter, a pink public telephone on the counter, a blank red signboard and shelves of cigarette boxes (no letters) behind the glass.',
     'a bicycle shop: a two-story mortar shop house with its front wide open, bicycles lined up and hanging inside, an air pump, tools and tires on the wall, a blank signboard.',
