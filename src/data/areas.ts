@@ -30,6 +30,13 @@ export const AREA_TILE = 32;
  * 上の帯の文字に地図の上が隠れるので、ピントの中心は主人公より offset だけ下（画面の高さの割合）。min〜max の外には出さない
  */
 export const MAP_BLUR = { offset: 0.05, min: 0.25, max: 0.85, follow: 0.2, band: 0.14, strength: 7 };
+/**
+ * 部品の足もとの影（段階316。docs/milestones/M3_explore_feel.md の 16-13）：部屋の shadows が入の時、部品ごとに足もとへやわらかい楕円の影を描く。
+ * 幅は絵の幅（細い物は足もとの幅＋extra まで）× width、高さは base＋奥行き×perDepth（マス）。夕日は左上からなので、影は右へ dx マスずらす。
+ * 影の中心は足もとの線から lift×影の高さだけ上（負なら手前。物の真下に隠れないよう、少し手前に出す）。
+ * alpha は真ん中の濃さ、color は影の色（真っ黒でなく、夕方の地面になじむ焦げ茶）
+ */
+export const PART_SHADOW = { color: 0x24120a, alpha: 0.62, width: 0.96, extra: 0.7, base: 0.4, perDepth: 0.25, dx: 0.3, lift: -0.05 };
 /** 仲間が1マス歩く時間（ミリ秒） */
 export const AREA_STEP_MS = 140;
 /** 敵の印が1マス進む時間（ミリ秒） */

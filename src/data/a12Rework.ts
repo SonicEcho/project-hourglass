@@ -314,7 +314,7 @@ const ALLEY_DOOR = { at: 9, width: 5 };
 const room12 = (id: string, layout: string[], parts: RoomPart[], image: string, doors: Partial<Record<RoomDef['exits'][number], [number, number]>>): RoomDef => {
   const exits = Object.keys(doors) as RoomDef['exits'];
   return {
-    id, layout: composeLayout(layout, parts), exits, era: 'showa_late', image, parts,
+    id, layout: composeLayout(layout, parts), exits, era: 'showa_late', image, parts, shadows: true,
     exitAt: Object.fromEntries(exits.map((k) => [k, doors[k]![0]])), exitWidth: Object.fromEntries(exits.map((k) => [k, doors[k]![1]])),
   };
 };

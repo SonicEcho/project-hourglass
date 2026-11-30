@@ -45,6 +45,8 @@ export interface RoomDef {
    * 足もと（cell から左へ w マス・上へ d マス）は通れない（composeLayout で文字の地図に入れる）。探索の画面は、足もとの高さの順に仲間と重ねる
    */
   parts?: RoomPart[];
+  /** 部品の足もとに影を描く（段階316。部品が地面から浮いて見えないように。新しい1-2 の部屋から） */
+  shadows?: boolean;
 }
 
 /** 部屋の部品（段階273） */
