@@ -36,7 +36,11 @@ export const MAP_BLUR = { offset: 0.05, min: 0.25, max: 0.85, follow: 0.2, band:
  * 影の中心は足もとの線から lift×影の高さだけ上（負なら手前。物の真下に隠れないよう、少し手前に出す）。
  * alpha は真ん中の濃さ、color は影の色（真っ黒でなく、夕方の地面になじむ焦げ茶）
  */
-export const PART_SHADOW = { color: 0x24120a, alpha: 0.62, width: 0.96, extra: 0.7, base: 0.4, perDepth: 0.25, dx: 0.3, lift: -0.05 };
+export const PART_SHADOW = {
+  color: 0x24120a, alpha: 0.45, width: 0.96, extra: 0.7, base: 0.4, perDepth: 0.25, dx: 0.3, lift: -0.05,
+  /** 段階316b（開発者：あまり改善して見えない）：夕日で伸びる影。物の形を上下に返して足もとから下へ倒し、高さを squash 倍につぶし、右へ dx マスずらす。sink は足もとの線より上へ食いこませる量（マス）。scale は影をまとめて描く小さな絵の縮み方（小さいほど縁がぼける） */
+  cast: { alpha: 0.45, squash: 0.6, dx: 0.9, sink: 0.15, scale: 0.06 },
+};
 /** 仲間が1マス歩く時間（ミリ秒） */
 export const AREA_STEP_MS = 140;
 /** 敵の印が1マス進む時間（ミリ秒） */
