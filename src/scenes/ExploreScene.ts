@@ -644,12 +644,56 @@ export class ExploreScene extends Phaser.Scene {
       world.add(shadows);
       const S = PART_SHADOW;
       for (const p of room.parts ?? []) {
-        if (p.walk || !hasImage(this, `part.${p.part}`)) continue;
-        const w = Math.min(p.sw ?? p.w, p.w + S.extra) * S.width * T;
-        const h = (S.base + (p.d ?? 1) * S.perDepth) * T;
-        const x = (p.cell[0] + p.w / 2 + S.dx) * T;
-        const y = (p.cell[1] + 1) * T - h * S.lift;
-        shadows.add(this.add.image(x, y, 'fx.partShadow').setDisplaySize(w * 1.15, h * 1.6).setTint(S.color).setAlpha(S.alpha));
+        const key = `part.${p.part}`;
+        if (p.walk || !hasImage(this, key)) continue;
+        const x = (p.cell[0] + p.w / 2) * T;
+        const foot = (p.cell[1] + 1) * T;
+        // 足もとのやわらかい影（物が地面に置かれている所）
+        const cw = Math.min(p.sw ?? p.w, p.w + S.extra) * S.width * T;
+        const ch = (S.base + (p.d ?? 1) * S.perDepth) * T;
+        shadows.add(this.add.image(x + S.dx * T, foot - ch * S.lift, 'fx.partShadow').setDisplaySize(cw * 1.15, ch * 1.6).setTint(S.color).setAlpha(S.alpha));
+        // 段階316b の伸びる影は、下でまとめて1枚に描く
+      }
+      // 段階316b（開発者：あまり改善して見えない）：夕日で伸びる影。物の形を上下に返して足もとから下へ倒し、つぶして右へずらす（左上からの夕日で、影は右下へ）。
+      // 全部の部品の影を小さな絵にまとめて描き、引き伸ばして縁をぼかす（重なっても二重に濃くならない）
+      if (S.cast) {
+        const W = this.map.cols * T;
+        const H = this.map.rows * T;
+        const k = S.cast.scale;
+        const small = document.createElement('canvas');
+        small.width = Math.ceil(W * k);
+        small.height = Math.ceil(H * k);
+        const sc = small.getContext('2d');
+        if (sc) {
+          for (const p of room.parts ?? []) {
+            const key = `part.${p.part}`;
+            if (p.walk || !hasImage(this, key)) continue;
+            const src = this.textures.get(key).getSourceImage() as CanvasImageSource & { width: number; height: number };
+            const sw = (p.sw ?? p.w) * T;
+            const sh = ((sw * src.height) / src.width) * S.cast.squash;
+            const cx = (p.cell[0] + p.w / 2 + S.cast.dx) * T;
+            const top = (p.cell[1] + 1 - S.cast.sink) * T;
+            sc.save();
+            sc.translate(cx * k, top * k);
+            sc.scale(p.flip ? -k : k, -k);
+            sc.drawImage(src, -sw / 2, -sh, sw, sh);
+            sc.restore();
+          }
+          sc.globalCompositeOperation = 'source-in';
+          sc.fillStyle = '#' + S.color.toString(16).padStart(6, '0');
+          sc.fillRect(0, 0, small.width, small.height);
+          const key = `fx.cast.${room.id}`;
+          if (this.textures.exists(key)) this.textures.remove(key);
+          const big = this.textures.createCanvas(key, W, H);
+          const bc = big?.getContext();
+          if (big && bc) {
+            bc.imageSmoothingEnabled = true;
+            bc.imageSmoothingQuality = 'high';
+            bc.drawImage(small, 0, 0, W, H);
+            big.refresh();
+            shadows.add(this.add.image(0, 0, key).setOrigin(0).setAlpha(S.cast.alpha));
+          }
+        }
       }
     }
     for (const p of room.parts ?? []) {
