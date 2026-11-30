@@ -49,25 +49,26 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12p_bench', cell: [7, 12], w: 2, sw: 1.9 },
   { part: 'a12p_ashtray', cell: [9, 12], w: 1, sw: 0.5 },
   { part: 'a12p_bench', cell: [15, 9], w: 2, sw: 1.9, flip: true },
-  // 八百屋（0〜4列）
-  { part: 'a12s2_yaoya', cell: [0, 5], w: 2, sw: 2.1 },
-  { part: 'a12p_pots', cell: [2, 5], w: 2, sw: 1.7 },
-  { part: 'a12p_ashtray', cell: [4, 5], w: 1, sw: 0.5 },
-  // 魚屋（5〜9列）
-  { part: 'a12s2_fish', cell: [5, 5], w: 2, sw: 1.8 },
-  { part: 'a12p_sign', cell: [8, 5], w: 1, sw: 0.95 },
-  { part: 'a12p_phone', cell: [9, 5], w: 1, sw: 0.85 },
-  // 駄菓子屋（10〜14列）
-  { part: 'a12s2_engi', cell: [10, 5], w: 2, sw: 2.1 },
-  { part: 'a12s2_freezer', cell: [13, 5], w: 1, sw: 1.3 },
-  { part: 'a12p_kakigori', cell: [14, 5], w: 1, sw: 1.4 },
-  // こめ屋（15〜19列）
-  { part: 'a12p_vending', cell: [15, 5], w: 1, sw: 1.25 },
-  { part: 'a12p_post', cell: [16, 5], w: 1, sw: 0.9 },
-  { part: 'a12p_bikes', cell: [17, 5], w: 3, sw: 2.6 },
-  // 本屋（20〜24列）
-  { part: 'a12s2_books', cell: [21, 5], w: 1, sw: 1.25 },
-  { part: 'a12p_crates', cell: [22, 5], w: 2, sw: 1.8 },
+  // 2026-11-30（開発者：上の店はだいたい左側が入口）：店先の物は、それぞれの店の右寄り（右の3列）に置き、入口の前（左の2列）はあける
+  // 八百屋（0〜4列。入口 0〜1）
+  { part: 'a12s2_yaoya', cell: [2, 5], w: 2, sw: 2.1 },
+  { part: 'a12p_pots', cell: [4, 5], w: 1, sw: 1.3 },
+  // 魚屋（5〜9列。入口 5〜6）
+  { part: 'a12s2_fish', cell: [7, 5], w: 2, sw: 1.8 },
+  { part: 'a12p_sign', cell: [9, 5], w: 1, sw: 0.95 },
+  // 駄菓子屋（10〜14列。入口 10〜11。かき氷の旗は入口のわきに立てる）
+  { part: 'a12p_kakigori', cell: [11, 5], w: 1, sw: 1.3 },
+  { part: 'a12s2_engi', cell: [12, 5], w: 2, sw: 2.1 },
+  { part: 'a12s2_freezer', cell: [14, 5], w: 1, sw: 1.3 },
+  // こめ屋（15〜19列。入口 15〜16）
+  { part: 'a12p_vending', cell: [17, 5], w: 1, sw: 1.25 },
+  { part: 'a12p_phone', cell: [18, 5], w: 1, sw: 0.85 },
+  { part: 'a12p_post', cell: [19, 5], w: 1, sw: 0.9 },
+  // 本屋（20〜24列。入口 20〜21）
+  { part: 'a12s2_books', cell: [22, 5], w: 1, sw: 1.25 },
+  { part: 'a12p_crates', cell: [23, 5], w: 1, sw: 1.7 },
+  // 止めてある自転車は、店先に入らないので通りの中に（電灯・ベンチと同じく、まばらに）
+  { part: 'a12p_bikes', cell: [9, 9], w: 3, sw: 2.6 },
 ];
 
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
