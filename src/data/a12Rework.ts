@@ -40,16 +40,22 @@ export const A12_GATE_PARTS: RoomPart[] = [
   // 2026-11-28（開発者：商店街らしい電灯や小物がない）：店先（5行）に、すずらん灯と昭和の商店街の小物。
   // 手前の建物の側は、屋根が通りの下の方にかかるので、電灯や小物を置いても屋根に隠れる。置くのは上の店の側だけ
   // 2026-11-30（開発者：はみ出しすぎて道の真ん中にぽつんと見える・大きさがおかしい）：店先の台も、それぞれの店の前の一列（5行）に入れる。
-  // 大きさは人（幅1・高さ2マス）に合わせ、台は腰の高さ（絵の高さ1.5マスほど）。通りの真ん中には置かない（行き交う人で埋める）
-  { part: 'a12p_lamp_flower', cell: [4, 5], w: 1, sw: 2.45 },
-  { part: 'a12p_lamp_flower', cell: [12, 5], w: 1, sw: 2.45 },
-  { part: 'a12p_lamp_flower', cell: [20, 5], w: 1, sw: 2.45 },
+  // 大きさは人（幅1・高さ2マス）に合わせ、台は腰の高さ（絵の高さ1.5マスほど）
+  // 2026-11-30（開発者：店前に全部一列は違和感。電灯・ベンチ・灰皿は道の真ん中にあってもおかしくない）：電灯は通りの中に、行をずらしてまばらに立てる。
+  // ベンチと灰皿も通りの中に。旗と紙飾りは電灯のてっぺんどうしに張る（A12_DECOR）
+  { part: 'a12p_lamp_flower', cell: [3, 10], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [12, 8], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [20, 11], w: 1, sw: 2.45 },
+  { part: 'a12p_bench', cell: [7, 12], w: 2, sw: 1.9 },
+  { part: 'a12p_ashtray', cell: [9, 12], w: 1, sw: 0.5 },
+  { part: 'a12p_bench', cell: [15, 9], w: 2, sw: 1.9, flip: true },
   // 八百屋（0〜4列）
   { part: 'a12s2_yaoya', cell: [0, 5], w: 2, sw: 2.1 },
   { part: 'a12p_pots', cell: [2, 5], w: 2, sw: 1.7 },
+  { part: 'a12p_ashtray', cell: [4, 5], w: 1, sw: 0.5 },
   // 魚屋（5〜9列）
   { part: 'a12s2_fish', cell: [5, 5], w: 2, sw: 1.8 },
-  { part: 'a12p_sign_bench', cell: [7, 5], w: 2, sw: 2.2 },
+  { part: 'a12p_sign', cell: [8, 5], w: 1, sw: 0.95 },
   { part: 'a12p_phone', cell: [9, 5], w: 1, sw: 0.85 },
   // 駄菓子屋（10〜14列）
   { part: 'a12s2_engi', cell: [10, 5], w: 2, sw: 2.1 },
@@ -65,12 +71,13 @@ export const A12_GATE_PARTS: RoomPart[] = [
 ];
 
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
-export const A12_DECOR: { room: string; image: string; x: number; y: number; w: number }[] = [
-  // 2026-11-28（開発者：提灯は違う）：すずらん灯のてっぺんから隣の灯へ、三角の旗と夏の紙飾りを張る
-  { room: 'a12h_gate', image: 'part.a12p_pennants', x: -3.5, y: 2.5, w: 8 },
-  { room: 'a12h_gate', image: 'part.a12p_streamers', x: 4.5, y: 2.5, w: 8 },
-  { room: 'a12h_gate', image: 'part.a12p_pennants', x: 12.5, y: 2.5, w: 8 },
-  { room: 'a12h_gate', image: 'part.a12p_streamers', x: 20.5, y: 2.5, w: 8 },
+export const A12_DECOR: { room: string; image: string; x: number; y: number; w: number; to?: [number, number] }[] = [
+  // 2026-11-28（開発者：提灯は違う）：すずらん灯のてっぺんから隣の灯へ、三角の旗と夏の紙飾りを張る。
+  // 2026-11-30：電灯を通りの中にまばらに立てたので、灯のてっぺん（足もとの下の端から4マス上の少し下）どうしを斜めに結ぶ（to まで。w は使わない）
+  { room: 'a12h_gate', image: 'part.a12p_pennants', x: -4, y: 7.6, w: 0, to: [3.5, 7.5] },
+  { room: 'a12h_gate', image: 'part.a12p_streamers', x: 3.5, y: 7.5, w: 0, to: [12.5, 5.5] },
+  { room: 'a12h_gate', image: 'part.a12p_pennants', x: 12.5, y: 5.5, w: 0, to: [20.5, 8.5] },
+  { room: 'a12h_gate', image: 'part.a12p_streamers', x: 20.5, y: 8.5, w: 0, to: [28, 8.6] },
 ];
 
 const gate: RoomDef = { id: 'a12h_gate', layout: composeLayout(GATE_GROUND, A12_GATE_PARTS), exits: [], era: 'showa_late', image: 'map.a12h_gate_ground', parts: A12_GATE_PARTS };
