@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, isWalkable, reachableCells } from '../../src/core';
-import { A12_DECOR, A12_GATE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
 const area = A12_REWORK;
@@ -50,5 +50,15 @@ describe('新しい1-2 の入口（段階312）', () => {
     const ids = new Set(ASSETS.map((a) => a.id));
     for (const id of A12_REWORK_IMAGES) expect(ids.has(id)).toBe(true);
     expect(A12_DECOR.every((d) => d.room === 'a12h_gate')).toBe(true);
+  });
+
+  it('通りを行き交う人は、電灯・ベンチ・店先の物にぶつからない行を歩き、立っている人も歩ける所にいる（2026-11-30）', () => {
+    expect(A12_CROWD.length).toBe(12);
+    for (const c of A12_CROWD) {
+      expect(isWalkable(grid, c.cell)).toBe(true);
+      if (!c.walk) continue;
+      expect(['left', 'right']).toContain(c.face);
+      for (let x = c.walk[0]; x <= c.walk[1]; x++) expect(isWalkable(grid, [x, c.cell[1]])).toBe(true);
+    }
   });
 });
