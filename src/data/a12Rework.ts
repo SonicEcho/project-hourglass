@@ -38,6 +38,9 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12b_stairs', cell: [14, BACK_FOOT], w: 3, d: 3, sw: 3.68 },
   { part: 'a12b_balcony', cell: [17, BACK_FOOT], w: 4, d: 3, sw: 3.75 },
   { part: 'a12b_persimmon', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 4.82 },
+  // 段階315：左の端（外への出口）の入口の柱。通りの上の側と下の側に1本ずつ
+  { part: 'a12x_pillar', cell: [0, 6], w: 1, sw: 1.7 },
+  { part: 'a12x_pillar', cell: [0, 14], w: 1, sw: 1.7, flip: true },
   // 2026-11-28（開発者：商店街らしい電灯や小物がない）：店先（5行）に、すずらん灯と昭和の商店街の小物。
   // 手前の建物の側は、屋根が通りの下の方にかかるので、電灯や小物を置いても屋根に隠れる。置くのは上の店の側だけ
   // 2026-11-30（開発者：はみ出しすぎて道の真ん中にぽつんと見える・大きさがおかしい）：店先の台も、それぞれの店の前の一列（5行）に入れる。
@@ -90,6 +93,8 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   // 電器屋（2晩目の番人の予定）・たばこ屋
   { part: 'a12f_tv', cell: [17, 4], w: 4, d: 2, sw: 5.2 },
   { part: 'a12f_tobacco', cell: [21, 4], w: 5, d: 2, sw: 5.2 },
+  // 段階315：石段の上り口の柵（3晩目まで閉じる予定。晩の区切りを入れるまでは、通り抜けられる飾り）
+  { part: 'a12x_barrier', cell: [12, 4], w: 4, sw: 4, walk: true },
   // 店先の物（入口は左の2列なので、右寄りに）
   { part: 'a12s2_hardware', cell: [3, 5], w: 2, sw: 1.9 },
   { part: 'a12p_ashtray', cell: [5, 5], w: 1, sw: 0.5 },
@@ -138,22 +143,43 @@ const HILL_GROUND = ground([...span(6, 11, 1, 22), [12, 2, 20], [13, 4, 18], [14
 const backsTop = (order: [string, number, number, number, boolean][]): RoomPart[] =>
   order.map(([part, c, w, sw, flip]) => ({ part, cell: [c, 7], w, d: 3, sw, ...(flip ? { flip: true } : {}) }));
 
-export const A12_BATH_PARTS: RoomPart[] = backsTop([
+export const A12_BATH_PARTS: RoomPart[] = [
+  ...backsTop([
   ['a12b_wood', -1, 4, 4.46, false],
   ['a12b_mortar', 3, 3, 3.9, false],
   ['a12b_stairs', 10, 4, 3.68, false],
   ['a12b_tin', 14, 4, 4.53, false],
   ['a12b_balcony', 18, 3, 3.75, false],
   ['a12b_persimmon', 21, 4, 4.82, false],
-]);
-export const A12_STORE_PARTS: RoomPart[] = backsTop([
+  ]),
+  // 段階315：下の帯に銭湯（見えるのは向こうの通りに面した正面と屋根。煙突は屋根の奥から空き地の側に立つ）。空き地にボイラー小屋と薪の山。
+  // 左右は家（左下の寄り道の隅は、左の家の屋根に隠れる）
+  { part: 'a12b_mortar', cell: [-1, 23], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12x_sento', cell: [3, 23], w: 9, d: 3, sw: 8.5 },
+  { part: 'a12b_persimmon', cell: [15, 23], w: 4, d: 3, sw: 4.82 },
+  { part: 'a12b_balcony', cell: [19, 23], w: 4, d: 3, sw: 3.75 },
+  { part: 'a12x_boiler', cell: [5, 17], w: 3, d: 2, sw: 3 },
+  { part: 'a12x_firewood', cell: [10, 17], w: 4, d: 2, sw: 3.6 },
+];
+export const A12_STORE_PARTS: RoomPart[] = [
+  ...backsTop([
   ['a12b_tin', -1, 4, 4.53, true],
   ['a12b_stairs', 3, 3, 3.9, true],
   ['a12b_wood', 10, 4, 4.46, true],
   ['a12b_persimmon', 14, 4, 4.82, true],
   ['a12b_mortar', 18, 3, 3.75, true],
   ['a12b_balcony', 21, 4, 4.4, true],
-]);
+  ]),
+  // 段階315：下の帯に駄菓子屋の倉庫（裏の壁が見える）と家。荷さばきの空き地に木箱とリヤカー
+  { part: 'a12b_mortar', cell: [-1, 23], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12b_tin', cell: [2, 23], w: 4, d: 3, sw: 4.53 },
+  { part: 'a12b_wood', cell: [6, 23], w: 4, d: 3, sw: 4.46 },
+  { part: 'a12b_stairs', cell: [10, 23], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12x_warehouse', cell: [13, 23], w: 7, d: 3, sw: 7 },
+  { part: 'a12b_persimmon', cell: [20, 23], w: 4, d: 3, sw: 4.82, flip: true },
+  { part: 'a12p_crates', cell: [8, 16], w: 2, sw: 1.8 },
+  { part: 'a12s2_cart', cell: [17, 16], w: 3, d: 2, sw: 3 },
+];
 /** 横丁：上に自転車屋・花屋・床屋・こめ屋の続き（足もとは 5〜6行）、店先の物は右寄り。手前の家の裏は足もと 20 行（屋根が通りの下の2行にかかる） */
 export const A12_LANE_PARTS: RoomPart[] = [
   { part: 'a12f_bicycle', cell: [0, 6], w: 5, d: 2, sw: 5.2 },
