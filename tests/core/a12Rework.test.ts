@@ -18,10 +18,10 @@ describe('新しい1-2 の入口（段階312）', () => {
 
   it('通り（6〜14行）は左右の端まで（店先の物の足もとのほか）、下の脇道（9〜13列）は下の端まで、出発点から歩ける', () => {
     const reach = reachableCells(area).a12h_gate;
-    // 店先からはみ出す物（2026-11-29）の足もと以外は、すべて歩ける。店の前の列（5行）のすぐ下（6・7行）と、通りの下の方（13・14行）は端から端まで（通りの中には電灯・ベンチがまばらに立つ）
+    // 店先からはみ出す物（2026-11-29）の足もと以外は、すべて歩ける。店の前の列（5行）のすぐ下（6・7行）と、通りの下の方（13・14行）は端から端まで（左の端の入口の柱 (0,6)・(0,14) のほか）（通りの中には電灯・ベンチがまばらに立つ）
     for (let r = 6; r <= 14; r++) for (let c = 0; c < 24; c++) if (isWalkable(grid, [c, r])) expect(reach.has(`${c},${r}`)).toBe(true);
-    for (const r of [6, 7, 13, 14]) for (let c = 0; c < 24; c++) expect(reach.has(`${c},${r}`)).toBe(true);
-    for (const r of [6, 11, 14]) for (const c of [0, 23]) expect(reach.has(`${c},${r}`)).toBe(true);
+    for (const r of [6, 7, 13, 14]) for (let c = 1; c < 24; c++) expect(reach.has(`${c},${r}`)).toBe(true);
+    for (const r of [7, 11, 13]) for (const c of [0, 23]) expect(reach.has(`${c},${r}`)).toBe(true);
     for (let r = 15; r <= 23; r++) for (let c = 9; c <= 13; c++) expect(reach.has(`${c},${r}`)).toBe(true);
   });
 
