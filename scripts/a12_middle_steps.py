@@ -1,3 +1,4 @@
+# 2026-12-01 使わなくなった：石段は描き直してもらった絵（ground_a12h_middle5.png）の石段の所を貼る形にした（継ぎ足すと継ぎ接ぎに見えた）。経緯のために残す
 # 2026-12-01 新しい1-2 の中ほどの地面：直してもらった絵（ground_a12h_middle2.png）の石段を、台形から長方形に引き伸ばし、縮めて縦に継ぎ足し、入口の地面に貼る（開発者：石段の高さが縮尺に合っていない）。
 # 使い方：python3 scripts/a12_middle_steps.py 絵のあるフォルダ 幅 高さ 出力名（中ほどは 270 125）。フォルダの art/ に ground_a12h_gate2.png と ground_a12h_middle2_rejected.png
 import sys
