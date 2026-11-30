@@ -1480,6 +1480,41 @@ Redraw ONLY the stone stairway at the top center (between the plain concrete are
 - On both sides, one straight, continuous low stone side wall (the same old stones as now), running parallel from bottom to top without any jog.
 - The same sunset light and soft shadows as the rest of the image. Moss only in small amounts in the cracks. NO trees, NO bushes, NO leaves.
 No people, no text. Absolutely no letters anywhere.""", '届いた絵の石段の所だけを切り取って貼る（scripts/a12_middle_steps.py の代わり）。ほかの所が少し変わっていてもかまわない')
+# 2026-12-01 段階314：新しい1-2 の残りの4部屋の地面（横の通りに合わせた下書き docs/sketches/a12_v1/<部屋>_h_plan.png）
+AR_H2_HEAD = f"""{STYLE}
+
+Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, chimneys, stands, lamps and people on top of it later as separate pictures. It is another place of the same town as the attached ground illustration of a shopping street (1988, sunset): match it EXACTLY in art style, camera angle, scale, colors and warm sunset lighting.
+{AF_CAM}
+The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the walkable ground, the exits and the strips where buildings will stand; do not copy its blocks, grid or colors.
+"""
+add('地面の絵：銭湯の裏（入口の下）', ['docs/sketches/a12_v1/bath_h_plan.png（作りの下書き）', 'ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本）'], 'ground_a12h_bath.png', AR_H2_HEAD + """Scene: the quiet back side of the shopping street, behind the shops, where an old public bathhouse (sento) stands. A little darker and calmer than the shopping street.
+- Top (about 5 steps tall): a plain strip of old concrete where the backs of the shop buildings will stand, with a narrow alley of worn asphalt (about 5 steps wide) coming down from the TOP edge, a little left of the center.
+- Across the middle (about 9 steps tall): a quiet back street of old cracked asphalt with a shallow concrete gutter along its upper side, running left to right and leaving through the RIGHT edge (a little above the middle). Its left end is closed by an old concrete block wall.
+- Lower left of the center: an open yard of packed earth (about 8 by 3 steps) where firewood and a boiler will stand, and below it a plain concrete strip where the back of the bathhouse will stand.
+- At the far lower left: a tiny hidden corner of packed earth with weeds (about 2 by 3 steps), reached only from the yard.
+- Lower right: a small vegetable patch behind a low fence; the rest of the edges are dark rooftops and concrete block walls.
+- Keep everything flat and open: NO buildings, chimney, firewood, boiler, poles, wires, people or text.
+Absolutely no letters anywhere.""", '銭湯の煙突・ボイラー・薪・店の裏は部品で置く。上の脇道は入口の下の脇道（9〜13列）、右は倉庫の路地へ')
+add('地面の絵：倉庫の路地（中ほどの下）', ['docs/sketches/a12_v1/store_h_plan.png（作りの下書き）', 'ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本）'], 'ground_a12h_store.png', AR_H2_HEAD + """Scene: the back side of the shopping street behind the middle shops, where the candy shop keeps its warehouse. Quiet and a little darker than the shopping street.
+- Top (about 5 steps tall): a plain strip of old concrete where the backs of the shop buildings will stand, with a narrow alley of worn asphalt (about 5 steps wide) coming down from the TOP edge, a little left of the center.
+- Across the middle (about 7 steps tall): a back street of old cracked asphalt with a shallow concrete gutter, coming in from the LEFT edge (a little above the middle) and running to the right, where it is closed by an old concrete block wall.
+- Lower right: an open loading yard of worn concrete and gravel (about 11 by 4 steps) with faded tire marks, and below it a plain concrete strip where the candy shop's warehouse will stand.
+- Lower left: a small patch of weeds and a few flower pots; the rest of the edges are dark rooftops and block walls.
+- Keep everything flat and open: NO buildings, warehouse, crates, poles, wires, people or text.
+Absolutely no letters anywhere.""", '倉庫・木箱・店の裏は部品で置く。上の脇道は中ほどの下の脇道（9〜13列）、左は銭湯の裏へ')
+add('地面の絵：横丁（中ほどの右）', ['docs/sketches/a12_v1/lane_h_plan.png（作りの下書き）', 'ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本。通りの敷石を続ける）'], 'ground_a12h_lane.png', AR_H2_HEAD + """Scene: a small side street (yokocho) that continues from the shopping street, a little narrower and quieter.
+- Across the middle (about 9 steps tall): the SAME colorful interlocking tile paving as the attached shopping street, coming in from the LEFT edge and running to the right, where it ends at an old wooden fence and a concrete block wall (a dead end, about 2 steps before the right edge).
+- Above it (about 3 steps tall): a plain strip of old concrete where a row of small shops will stand, facing down toward the street. At its right end, a narrow gap (about 1 step wide) in the block wall leads up to a tiny hidden corner of packed earth with weeds and a small old stone statue (jizo) at the top right.
+- Below the street (about 3 steps tall): a plain strip of old concrete where the backs of houses will stand; below that, dark rooftops.
+- Keep everything flat and open: NO buildings, shops, awnings, lamps, poles, wires, people or text.
+Absolutely no letters anywhere.""", '店（自転車屋・花屋・床屋）と家の裏は部品で置く。左は中ほどの右（6〜14行）')
+add('地面の絵：坂の上（中ほどの上）', ['docs/sketches/a12_v1/hill_h_plan.png（作りの下書き）', 'ground_a12h_middle5.png（中ほどの地面。石段の見本と、絵柄・角度・光の見本）'], 'ground_a12h_hill.png', AR_H2_HEAD + """Scene: the top of the hill above the shopping street, a small lookout where you can see the whole town at sunset. This is the climax place of the chapter: beautiful, open and a little lonely.
+- From the BOTTOM edge (in the center, about 4 steps wide), the SAME stone stairway as the attached picture (many small low steps, straight stone side walls) continues up for about 9 steps of the grid.
+- At the top of the stairs, a lookout plaza of packed earth and fine gravel opens out (about 20 steps wide and 8 steps tall), its lower sides curving in toward the stairs, edged with summer grass and a few low bushes.
+- Along the upper edge of the plaza, an old wooden railing runs from left to right at the edge of the hill (it is part of the ground picture).
+- Beyond the railing, at the top of the image (about 4 steps tall), far below: the rooftops of the town glowing in the sunset, the long roof line of the shopping street, a few utility poles and a distant river, small and soft, with the orange sky glow at the very top.
+- Keep the plaza flat and open: NO benches, trees inside the plaza, lamps, people or text.
+Absolutely no letters anywhere.""", 'ぬしの部屋。ベンチ・街灯は部品で置く。下の石段は中ほどの石段（12〜15列）の続き')
 add('部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）', ['parts_a12_shops_front.png（届いた正面向きの店8軒。絵柄・角度・大きさ・幅の見本）', 'docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。並べた様子の見本）'], 'parts_a12_shops_front2.png', af_parts(2, 2, [
     'a small tobacco shop: a narrow two-story wooden shop house with a small glass sales window at the front counter, a pink public telephone on the counter, a blank red signboard and shelves of cigarette boxes (no letters) behind the glass.',
     'a bicycle shop: a two-story mortar shop house with its front wide open, bicycles lined up and hanging inside, an air pump, tools and tires on the wall, a blank signboard.',
