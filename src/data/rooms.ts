@@ -2881,6 +2881,10 @@ export const ROOM_NAMES: Record<string, string> = {
   // 段階312：新しい1-2の試しの部屋（src/data/a12Rework.ts）
   a12h_gate: '商店街の入口',
   a12h_middle: '商店街の中ほど',
+  a12h_bath: '銭湯の裏',
+  a12h_store: '倉庫の路地',
+  a12h_lane: '横丁',
+  a12h_hill: '坂の上',
   fest_backyard: '屋台の裏',
   festival_night: '縁日の広場',
   fest_east: '東の屋台',

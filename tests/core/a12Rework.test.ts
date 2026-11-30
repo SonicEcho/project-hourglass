@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, isWalkable, reachableCells } from '../../src/core';
+import { areaGrid, checkArea, isWalkable, reachableCells, roomPositions } from '../../src/core';
 import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
@@ -7,10 +7,11 @@ const area = A12_REWORK;
 const grid = areaGrid(area, 'a12h_gate');
 
 describe('新しい1-2 の入口（段階312）', () => {
-  it('書き間違いがない。入口と中ほどの2部屋で、名前がある', () => {
+  it('書き間違いがない。6部屋で、どれにも名前がある', () => {
     expect(checkArea(area)).toEqual([]);
     expect(area.id).toBe('a12');
-    expect(area.rooms.map((r) => r.id)).toEqual(['a12h_gate', 'a12h_middle']);
+    expect(area.rooms.map((r) => r.id)).toEqual(['a12h_gate', 'a12h_middle', 'a12h_bath', 'a12h_store', 'a12h_lane', 'a12h_hill']);
+    for (const r of area.rooms) expect(ROOM_NAMES[r.id]).toBeTruthy();
     expect(ROOM_NAMES.a12h_middle).toBe('商店街の中ほど');
     expect(ROOM_NAMES.a12h_gate).toBe('商店街の入口');
   });
@@ -75,5 +76,15 @@ describe('新しい1-2 の入口（段階312）', () => {
       const [l, r] = [p.cell[0] + p.w / 2 - half, p.cell[0] + p.w / 2 + half];
       expect(r <= 11.06 || l >= 16.3).toBe(true);
     }
+  });
+
+  it('段階314：6部屋が輪（入口 → 銭湯の裏 → 倉庫の路地 → 中ほど → 入口）と、横丁・坂の上でつながり、どの部屋へも歩いて行ける', () => {
+    const pos = roomPositions(area);
+    expect(pos).toEqual({ a12h_gate: [0, 0], a12h_middle: [1, 0], a12h_bath: [0, 1], a12h_store: [1, 1], a12h_lane: [2, 0], a12h_hill: [1, -1] });
+    const reach = reachableCells(area);
+    for (const r of area.rooms) expect(reach[r.id]?.size ?? 0).toBeGreaterThan(20);
+    // ぬしは坂の上の見晴らし台。お地蔵さんの隅は、横丁の通りから歩いて行ける
+    expect(area.boss.room).toBe('a12h_hill');
+    expect(reach.a12h_lane.has('23,1')).toBe(true);
   });
 });

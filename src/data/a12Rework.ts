@@ -4,7 +4,7 @@ import { AREAS } from './areas';
 import type { CrowdFace } from './a11Rework';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
-// 今は入口と中ほどの部屋だけ（段階313）。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
+// 今は6部屋の形と見た目だけ（段階313・314）。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
 // 敵・宝箱・写しの人・会話のきっかけは、ほかの部屋ができてから置く
 
 /**
@@ -114,6 +114,72 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   { part: 'a12b_balcony', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 3.75, flip: true },
 ];
 
+/**
+ * 段階314（docs/milestones/M3_explore_feel.md の 16-11）：残りの4部屋。地面の絵は物を置かない地面だけ（map.a12h_<部屋>_ground）。
+ * 文字の地図は届いた絵にマス目を重ねて測った。行ごとに、歩ける列の範囲を書く（[行, 左の列, 右の列]）
+ */
+function ground(spans: [number, number, number][]): string[] {
+  const rows = Array.from({ length: 24 }, () => [...'#'.repeat(24)]);
+  for (const [r, a, b] of spans) for (let c = a; c <= b; c++) rows[r][c] = '.';
+  return rows.map((r) => r.join(''));
+}
+const span = (r0: number, r1: number, a: number, b: number): [number, number, number][] => Array.from({ length: r1 - r0 + 1 }, (_, i) => [r0 + i, a, b]);
+
+/** 銭湯の裏（入口の下）：上の脇道 7〜9列、裏の道 8〜14行（右へ倉庫の路地）、下の空き地 15〜19行、左下の隅 1〜2列（空き地の 18 行から入る） */
+const BATH_GROUND = ground([...span(0, 7, 7, 9), ...span(8, 14, 1, 23), ...span(15, 19, 4, 14), ...span(16, 19, 1, 2), [18, 3, 3]]);
+/** 倉庫の路地（中ほどの下）：上の脇道 7〜9列、裏の道 8〜13行（左へ銭湯の裏。右は塀）、左下 14〜15行、右下の荷さばきの空き地 14〜19行 */
+const STORE_GROUND = ground([...span(0, 7, 7, 9), ...span(8, 13, 0, 22), ...span(14, 15, 2, 5), ...span(14, 19, 6, 22)]);
+/** 横丁（中ほどの右）：敷石の通り 7〜15行（右はブロックのかべ）、右上のお地蔵さんの隅 21〜23列（お地蔵さんの足もとは通れない） */
+const LANE_GROUND = ground([...span(7, 15, 0, 21), ...span(1, 6, 21, 23)]).map((l, r) => (r === 2 || r === 3 ? l.slice(0, 22) + '#' + l.slice(23) : l));
+/** 坂の上（中ほどの上）：石段 10〜13列（15〜23行）、見晴らし台 6〜14行（下の角は草と茂み）。柵の向こうは通れない */
+const HILL_GROUND = ground([...span(6, 11, 1, 22), [12, 2, 20], [13, 4, 18], [14, 6, 17], ...span(15, 23, 10, 13)]);
+
+/** 店の裏（入口・中ほどの手前の家と同じ建物を、裏の道の側から見る）を、上の帯（足もとは 5〜7行）に脇道（7〜9列）をあけて並べる */
+const backsTop = (order: [string, number, number, number, boolean][]): RoomPart[] =>
+  order.map(([part, c, w, sw, flip]) => ({ part, cell: [c, 7], w, d: 3, sw, ...(flip ? { flip: true } : {}) }));
+
+export const A12_BATH_PARTS: RoomPart[] = backsTop([
+  ['a12b_wood', -1, 4, 4.46, false],
+  ['a12b_mortar', 3, 3, 3.9, false],
+  ['a12b_stairs', 10, 4, 3.68, false],
+  ['a12b_tin', 14, 4, 4.53, false],
+  ['a12b_balcony', 18, 3, 3.75, false],
+  ['a12b_persimmon', 21, 4, 4.82, false],
+]);
+export const A12_STORE_PARTS: RoomPart[] = backsTop([
+  ['a12b_tin', -1, 4, 4.53, true],
+  ['a12b_stairs', 3, 3, 3.9, true],
+  ['a12b_wood', 10, 4, 4.46, true],
+  ['a12b_persimmon', 14, 4, 4.82, true],
+  ['a12b_mortar', 18, 3, 3.75, true],
+  ['a12b_balcony', 21, 4, 4.4, true],
+]);
+/** 横丁：上に自転車屋・花屋・床屋・こめ屋の続き（足もとは 5〜6行）、店先の物は右寄り。手前の家の裏は足もと 20 行（屋根が通りの下の2行にかかる） */
+export const A12_LANE_PARTS: RoomPart[] = [
+  { part: 'a12f_bicycle', cell: [0, 6], w: 5, d: 2, sw: 5.2 },
+  { part: 'a12f_florist', cell: [5, 6], w: 5, d: 2, sw: 5.2 },
+  { part: 'a12f_barber', cell: [10, 6], w: 5, d: 2, sw: 5.2 },
+  { part: 'a12f_rice', cell: [15, 6], w: 5, d: 2, sw: 5.2, flip: true },
+  { part: 'a12p_bikes', cell: [2, 7], w: 3, sw: 2.6 },
+  { part: 'a12s2_flowers', cell: [7, 7], w: 2, sw: 1.7 },
+  { part: 'a12p_pots', cell: [12, 7], w: 2, sw: 1.6 },
+  { part: 'a12p_lamp_flower', cell: [8, 11], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [17, 10], w: 1, sw: 2.45 },
+  { part: 'a12p_bench', cell: [12, 12], w: 2, sw: 1.9 },
+  { part: 'a12b_mortar', cell: [-2, 20], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12b_tin', cell: [1, 20], w: 4, d: 3, sw: 4.53 },
+  { part: 'a12b_wood', cell: [5, 20], w: 4, d: 3, sw: 4.46 },
+  { part: 'a12b_stairs', cell: [9, 20], w: 3, d: 3, sw: 3.68 },
+  { part: 'a12b_balcony', cell: [12, 20], w: 4, d: 3, sw: 3.75 },
+  { part: 'a12b_persimmon', cell: [16, 20], w: 4, d: 3, sw: 4.82 },
+  { part: 'a12b_mortar', cell: [20, 20], w: 3, d: 3, sw: 3.68, flip: true },
+];
+/** 坂の上：見晴らし台の柵の手前にベンチを2つ（町を見わたす） */
+export const A12_HILL_PARTS: RoomPart[] = [
+  { part: 'a12p_bench', cell: [4, 7], w: 2, sw: 1.9 },
+  { part: 'a12p_bench', cell: [18, 7], w: 2, sw: 1.9, flip: true },
+];
+
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
 export const A12_DECOR: { room: string; image: string; x: number; y: number; w: number; to?: [number, number] }[] = [
   // 2026-11-28（開発者：提灯は違う）：すずらん灯のてっぺんから隣の灯へ、三角の旗と夏の紙飾りを張る。
@@ -127,28 +193,49 @@ export const A12_DECOR: { room: string; image: string; x: number; y: number; w: 
   { room: 'a12h_middle', image: 'part.a12p_pennants', x: 3.5, y: 6.5, w: 0, to: [10.5, 8.5] },
   { room: 'a12h_middle', image: 'part.a12p_streamers', x: 10.5, y: 8.5, w: 0, to: [20.5, 5.5] },
   { room: 'a12h_middle', image: 'part.a12p_pennants', x: 20.5, y: 5.5, w: 0, to: [28, 5.6] },
+  // 横丁：灯は (8,11)・(17,10)
+  { room: 'a12h_lane', image: 'part.a12p_pennants', x: -4, y: 8.6, w: 0, to: [8.5, 8.5] },
+  { room: 'a12h_lane', image: 'part.a12p_streamers', x: 8.5, y: 8.5, w: 0, to: [17.5, 7.5] },
 ];
 
-// 段階313：入口の右と中ほどの左を、通りの幅いっぱい（6〜14行）でつなぐ。ほかの端（入口の左・中ほどの右・下の脇道・石段の上）は、つなぐ部屋ができるまで出入口にしない
+// 段階313・314：部屋どうしの出入口。幅が違う出入口は、並びの割合で合わせて出る（core の passDoor）
 const STREET_DOOR = { at: 6, width: STREET_END - 6 + 1 };
-const gate: RoomDef = {
-  id: 'a12h_gate', layout: composeLayout(GATE_GROUND, A12_GATE_PARTS), exits: ['right'], exitAt: { right: STREET_DOOR.at }, exitWidth: { right: STREET_DOOR.width },
-  era: 'showa_late', image: 'map.a12h_gate_ground', parts: A12_GATE_PARTS,
+const ALLEY_DOOR = { at: 9, width: 5 };
+const room12 = (id: string, layout: string[], parts: RoomPart[], image: string, doors: Partial<Record<RoomDef['exits'][number], [number, number]>>): RoomDef => {
+  const exits = Object.keys(doors) as RoomDef['exits'];
+  return {
+    id, layout: composeLayout(layout, parts), exits, era: 'showa_late', image, parts,
+    exitAt: Object.fromEntries(exits.map((k) => [k, doors[k]![0]])), exitWidth: Object.fromEntries(exits.map((k) => [k, doors[k]![1]])),
+  };
 };
-const middle: RoomDef = {
-  id: 'a12h_middle', layout: composeLayout(MIDDLE_GROUND, A12_MIDDLE_PARTS), exits: ['left'], exitAt: { left: STREET_DOOR.at }, exitWidth: { left: STREET_DOOR.width },
-  era: 'showa_late', image: 'map.a12h_middle_ground', parts: A12_MIDDLE_PARTS,
-};
+const gate = room12('a12h_gate', GATE_GROUND, A12_GATE_PARTS, 'map.a12h_gate_ground', {
+  right: [STREET_DOOR.at, STREET_DOOR.width], bottom: [ALLEY_DOOR.at, ALLEY_DOOR.width],
+});
+const middle = room12('a12h_middle', MIDDLE_GROUND, A12_MIDDLE_PARTS, 'map.a12h_middle_ground', {
+  left: [STREET_DOOR.at, STREET_DOOR.width], right: [STREET_DOOR.at, STREET_DOOR.width], bottom: [ALLEY_DOOR.at, ALLEY_DOOR.width], top: [12, 4],
+});
+const bath = room12('a12h_bath', BATH_GROUND, A12_BATH_PARTS, 'map.a12h_bath_ground', { top: [7, 3], right: [9, 6] });
+const store = room12('a12h_store', STORE_GROUND, A12_STORE_PARTS, 'map.a12h_store_ground', { top: [7, 3], left: [9, 5] });
+const lane = room12('a12h_lane', LANE_GROUND, A12_LANE_PARTS, 'map.a12h_lane_ground', { left: [7, 9] });
+const hill = room12('a12h_hill', HILL_GROUND, A12_HILL_PARTS, 'map.a12h_hill_ground', { bottom: [10, 4] });
 
 const base = AREAS.a12;
 
 /**
- * 新しい1-2（区画の id は a12 のまま）。今は入口と中ほどの2部屋だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない。
+ * 新しい1-2（区画の id は a12 のまま）。今は6部屋の形だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない。
  */
 export const A12_REWORK: AreaDef = {
   ...base,
-  rooms: [gate, middle],
-  links: [{ a: { room: 'a12h_gate', side: 'right' }, b: { room: 'a12h_middle', side: 'left' } }],
+  rooms: [gate, middle, bath, store, lane, hill],
+  // 輪：入口 → 銭湯の裏 → 倉庫の路地 → 中ほど → 入口。中ほどの右に横丁、石段の上に坂の上
+  links: [
+    { a: { room: 'a12h_gate', side: 'right' }, b: { room: 'a12h_middle', side: 'left' } },
+    { a: { room: 'a12h_gate', side: 'bottom' }, b: { room: 'a12h_bath', side: 'top' } },
+    { a: { room: 'a12h_bath', side: 'right' }, b: { room: 'a12h_store', side: 'left' } },
+    { a: { room: 'a12h_middle', side: 'bottom' }, b: { room: 'a12h_store', side: 'top' } },
+    { a: { room: 'a12h_middle', side: 'right' }, b: { room: 'a12h_lane', side: 'left' } },
+    { a: { room: 'a12h_middle', side: 'top' }, b: { room: 'a12h_hill', side: 'bottom' } },
+  ],
   nights: undefined,
   walls: [],
   hunt: undefined,
@@ -156,8 +243,8 @@ export const A12_REWORK: AreaDef = {
   enemies: [],
   talkers: [],
   triggers: [],
-  // ぬしは仮に、中ほどの石段の上（坂の上の部屋ができたら、そこへ移す）
-  boss: { ...base.boss, room: 'a12h_middle', cell: [13, 1] },
+  // ぬしは坂の上の見晴らし台
+  boss: { ...base.boss, room: 'a12h_hill', cell: [11, 8] },
 };
 
 /**
@@ -186,6 +273,10 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   { room: 'a12h_middle', image: 'person.a12c_parasol', cell: [7, 6], face: 'front' },
   { room: 'a12h_middle', image: 'person.a12c_uchiwa', cell: [22, 6], face: 'front' },
   { room: 'a12h_middle', image: 'person.a12c_bugboys', cell: [13, 6], face: 'back' },
+  // 段階314：裏の道は静か。銭湯へ向かうおじいさん、横丁に子どもと女の子
+  { room: 'a12h_bath', image: 'person.a12c_uchiwa', cell: [12, 11], face: 'front' },
+  { room: 'a12h_lane', image: 'person.a12c_icegirl', cell: [9, 8], face: 'front' },
+  { room: 'a12h_lane', image: 'person.a12c_bikeman', cell: [3, 12], face: 'right', walk: [3, 11] },
 ];
 
 /** 新しい1-2 で読む絵 */
