@@ -66,6 +66,8 @@ export interface RoomPart {
   flip?: boolean;
   /** 地面にじかに描く平らな物（段階319。水たまり・マンホールなど）。足もとを通れなくせず、足もとの影より下に描く */
   flat?: boolean;
+  /** この晩まで描く（段階320。3晩目まで石段をふさぐ柵など。歩ける飾り・平らな物だけに使う。足もとは変えない） */
+  until?: number;
 }
 
 /** 部品の足もとのマス（段階273） */
@@ -1042,11 +1044,14 @@ export function closedWalls(area: AreaDef, night: number, room?: string): AreaWa
 export function nightArea(area: AreaDef, night: number): AreaDef {
   if (!area.nights) return area;
   const rooms = area.rooms.map((room) => {
+    // 段階320：その晩より前までの部品（until）は描かない
+    const parts = room.parts?.filter((p) => night <= (p.until ?? Infinity));
+    const base = parts && parts.length !== room.parts?.length ? { ...room, parts } : room;
     const walls = closedWalls(area, night, room.id);
-    if (walls.length === 0) return room;
-    const rows = room.layout.map((l) => [...l]);
+    if (walls.length === 0) return base;
+    const rows = base.layout.map((l) => [...l]);
     for (const w of walls) for (const [c, r] of w.cells) if (rows[r]?.[c] !== undefined) rows[r][c] = '#';
-    return { ...room, layout: rows.map((r) => r.join('')) };
+    return { ...base, layout: rows.map((r) => r.join('')) };
   });
   return {
     ...area,

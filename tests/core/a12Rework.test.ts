@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, isWalkable, partCells, reachableCells, roomPositions } from '../../src/core';
-import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
+import { areaGrid, checkArea, checkNights, isWalkable, nightArea, partCells, reachableCells, roomPositions } from '../../src/core';
+import { AREA_BATTLES, A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
 const area = A12_REWORK;
@@ -107,5 +107,30 @@ describe('新しい1-2 の入口（段階312）', () => {
       expect(p.flat).toBe(true);
       expect(partCells(p)).toEqual([]);
     }
+  });
+
+  it('段階320：晩の区切り。書き間違いがなく、コマは1晩3つ・2晩で6つ・3晩で9つ＋ぬし（返すのに10）', () => {
+    expect(checkNights(area)).toEqual([]);
+    const koma = (n: number) => nightArea(area, n).enemies.filter((e) => e.night === n || (n === 1 && !e.night)).reduce((k, e) => k + (AREA_BATTLES[e.battle]?.koma ?? 0), 0);
+    expect([koma(1), koma(2), koma(3)]).toEqual([3, 3, 3]);
+    expect(AREA_BATTLES[area.boss.battle]?.koma).toBe(1);
+    expect(area.komaNeed).toBe(10);
+    expect(area.nights?.map((n) => n.goal)).toEqual(['清志さんの支度を追う', '二人の帰り道をたどる', '坂の上の言葉を取り戻す']);
+  });
+
+  it('段階320：1晩目は中ほどへ行けず、坂の上へは3晩目から。石段の柵の絵は2晩目まで', () => {
+    const reach1 = reachableCells(nightArea(area, 1));
+    expect(reach1.a12h_middle).toBeUndefined();
+    expect(reach1.a12h_bath).toBeDefined();
+    expect(reach1.a12h_store).toBeDefined();
+    const reach2 = reachableCells(nightArea(area, 2), { room: 'a12h_middle', cell: [7, 6] });
+    expect(reach2.a12h_lane).toBeDefined();
+    expect(reach2.a12h_hill).toBeUndefined();
+    const barrier = (n: number) => nightArea(area, n).rooms.find((r) => r.id === 'a12h_middle')!.parts!.some((p) => p.part === 'a12x_barrier');
+    expect([barrier(1), barrier(2), barrier(3)]).toEqual([true, true, false]);
+  });
+
+  it('段階320：コマを持たない砂嵐は、その晩だけ（until）', () => {
+    for (const e of area.enemies) if (!(AREA_BATTLES[e.battle]?.koma ?? 0)) expect(e.until ?? e.night ?? 3).toBe(e.night ?? 1);
   });
 });
