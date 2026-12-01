@@ -1,6 +1,8 @@
 import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
 import { composeLayout } from '../core/explore';
 import { AREAS } from './areas';
+import { box } from './rooms';
+import { ITEMS } from './weapons';
 import type { CrowdFace } from './a11Rework';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
@@ -14,12 +16,22 @@ import type { CrowdFace } from './a11Rework';
 const BACK_FOOT = 19;
 const STREET_END = BACK_FOOT - 5;
 
+/** 段階320：文字の地図のマスに印を書く（P はチェックポイント・休憩所） */
+function mark(rows: string[], marks: [number, number, string][]): string[] {
+  const out = rows.map((l) => [...l]);
+  for (const [c, r, ch] of marks) out[r][c] = ch;
+  return out.map((r) => r.join(''));
+}
+
 /**
  * 入口の地面（map.a12h_gate_ground。開発者が作った屋根のない絵）の歩ける所。
  * 0〜4行は上の店の帯、5〜STREET_END 行は通り（左右の端まで）、その下は手前の建物の帯で、9〜13列だけ下の端へ抜ける脇道
  */
-const GATE_GROUND = Array.from({ length: 24 }, (_, r) =>
-  r < 5 ? '#'.repeat(24) : r <= STREET_END ? (r === 10 ? '.S' + '.'.repeat(22) : '.'.repeat(24)) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+const GATE_GROUND = mark(
+  Array.from({ length: 24 }, (_, r) =>
+    r < 5 ? '#'.repeat(24) : r <= STREET_END ? (r === 10 ? '.S' + '.'.repeat(22) : '.'.repeat(24)) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+  ),
+  [[11, 6, 'P']],
 );
 
 /**
@@ -105,8 +117,11 @@ export const A12_GATE_PARTS: RoomPart[] = [
  * 段階313（docs/milestones/M3_explore_feel.md の 16-10）：商店街の中ほど。地面は入口の地面に、坂の上への石段（11〜16列）だけを貼った絵（map.a12h_middle_ground）。
  * 歩ける所は入口と同じで、上の店の帯の石段（12〜15列）だけ上の端まで上れる（坂の上の部屋ができたら、上の出入口にする。3晩目まで柵で閉じる）
  */
-const MIDDLE_GROUND = Array.from({ length: 24 }, (_, r) =>
-  r < 5 ? '#'.repeat(12) + '.'.repeat(4) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+const MIDDLE_GROUND = mark(
+  Array.from({ length: 24 }, (_, r) =>
+    r < 5 ? '#'.repeat(12) + '.'.repeat(4) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+  ),
+  [[7, 6, 'P'], [13, 6, 'P']],
 );
 
 /** 中ほどの部品。上の店は石段（11〜16.3列）にかからないように、左右に2軒ずつ。店先の物は、入口と同じく各店の右寄り */
@@ -119,8 +134,8 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   // 電器屋（2晩目の番人の予定）・たばこ屋
   { part: 'a12f_tv', cell: [17, 4], w: 4, d: 2, sw: 5.2 },
   { part: 'a12f_tobacco', cell: [21, 4], w: 5, d: 2, sw: 5.2 },
-  // 段階315：石段の上り口の柵（3晩目まで閉じる予定。晩の区切りを入れるまでは、通り抜けられる飾り）
-  { part: 'a12x_barrier', cell: [12, 4], w: 4, sw: 4, walk: true },
+  // 段階315・320：石段の上り口の柵。2晩目まで描く（その間は、壁 a12_wall_stairs で通れない）
+  { part: 'a12x_barrier', cell: [12, 4], w: 4, sw: 4, walk: true, until: 2 },
   // 店先の物（入口は左の2列なので、右寄りに）
   { part: 'a12s2_hardware', cell: [3, 5], w: 2, sw: 1.9 },
   { part: 'a12p_ashtray', cell: [5, 5], w: 1, sw: 0.5 },
@@ -363,15 +378,75 @@ export const A12_REWORK: AreaDef = {
     { a: { room: 'a12h_middle', side: 'right' }, b: { room: 'a12h_lane', side: 'left' } },
     { a: { room: 'a12h_middle', side: 'top' }, b: { room: 'a12h_hill', side: 'bottom' } },
   ],
-  nights: undefined,
-  walls: [],
-  hunt: undefined,
-  chests: [],
-  enemies: [],
-  talkers: [],
-  triggers: [],
+  // 段階320（docs/milestones/M3_explore_feel.md の 16-17）：晩の区切り。戦闘・コマの数（3・3・3＋ぬし）・途中の会話は今の 1-2 のまま、置き場所だけ新しい部屋へ。
+  // 1晩目：入口・銭湯の裏・倉庫の路地。2晩目：中ほど（時計屋の休憩所から）・横丁も。3晩目：中ほどの石段から坂の上
+  nights: [
+    // 1晩目は中ほどへ行けないので、帰り口は入口の駄菓子屋の前の休憩所
+    { koma: 3, goal: '清志さんの支度を追う', exit: { room: 'a12h_gate', cell: [11, 6] } },
+    { koma: 6, goal: '二人の帰り道をたどる', start: { room: 'a12h_middle', cell: [7, 6] } },
+    { goal: '坂の上の言葉を取り戻す', start: { room: 'a12h_middle', cell: [13, 6] } },
+  ],
+  walls: [
+    // 入口の右（中ほどへ）と、倉庫の路地の上の脇道（中ほどへ）は2晩目から
+    { id: 'a12_wall_middle', room: 'a12h_gate', cells: box(23, 23, 6, 14), opens: 2 },
+    { id: 'a12_wall_store', room: 'a12h_store', cells: box(7, 9, 1, 1), opens: 2 },
+    // 中ほどの石段（坂の上へ）は3晩目から。2晩目までは柵の絵
+    { id: 'a12_wall_stairs', room: 'a12h_middle', cells: box(12, 15, 3, 4), opens: 3 },
+  ],
+  hunt: {
+    gathers: [
+      { id: 'a12_gather_clock', room: 'a12h_bath', cell: [4, 18], items: [ITEMS.ramuneGlass.id, ITEMS.phoneCord.id] },
+      { id: 'a12_gather_slope', room: 'a12h_hill', cell: [3, 8], items: [ITEMS.tinSpring.id, ITEMS.menkoCard.id] },
+      { id: 'a12_gather_tv', room: 'a12h_middle', cell: [17, 10], items: [ITEMS.phoneCord.id] },
+      { id: 'a12_gather_alley', room: 'a12h_lane', cell: [21, 1], items: [ITEMS.ramuneGlass.id, ITEMS.tinSpring.id] },
+    ],
+  },
+  // 宝箱：銭湯の屋根の陰（煙突の下。誘導なし）・横丁のお地蔵さんの隅・坂の上の見晴らし台の左
+  chests: [
+    { id: 'a12_chest_clock', room: 'a12h_bath', cell: [4, 18], items: [ITEMS.ramuneGlass.id], chainSnaps: ['c17_strobe'] },
+    { id: 'a12_chest_alley', room: 'a12h_lane', cell: [21, 1], night: 2, items: [ITEMS.tinSpring.id], chainSnaps: ['c17_wide'] },
+    { id: 'a12_chest_hill', room: 'a12h_hill', cell: [3, 8], night: 3, items: [ITEMS.ramuneGlass.id] },
+  ],
+  enemies: [
+    // ---- 1晩目：コマは八百屋の前・駄菓子屋の前・倉庫の奥 ----
+    { id: 'a12_e_gate', room: 'a12h_gate', patrol: [[2, 8], [8, 8]], battle: 'a12_n1_gate' },
+    { id: 'a12_e_lower', room: 'a12h_gate', move: 'chase', patrol: [[14, 7], [10, 7]], battle: 'a12_n1_lower' },
+    { id: 'a12_e_middle', room: 'a12h_store', patrol: [[12, 17], [21, 17]], battle: 'a12_n1_mid' },
+    { id: 'a12_e_entry', room: 'a12h_gate', until: 1, patrol: [[14, 13], [21, 13]], battle: 'a12_n1_entry' },
+    { id: 'a12_e_tobacco', room: 'a12h_bath', until: 1, move: 'chase', patrol: [[4, 10], [14, 10]], battle: 'a12_n1_tobacco' },
+    // 銭湯の裏の空き地の逃げる砂嵐（段階59）
+    { id: 'a12_e_runner', room: 'a12h_bath', until: 1, move: 'flee', patrol: [[11, 15]], battle: 'a12_runner' },
+    // ---- 2晩目：コマは時計屋の前・電器屋の前の番人・坂の上り口 ----
+    { id: 'a12_e_upper', room: 'a12h_middle', night: 2, patrol: [[3, 7], [9, 7]], battle: 'a12_n2_upper' },
+    { id: 'a12_e_alley2', room: 'a12h_middle', night: 2, patrol: [[11, 6], [16, 6]], battle: 'a12_n2_alley2' },
+    { id: 'a12_e_guard', room: 'a12h_middle', night: 2, move: 'guard', patrol: [[19, 7]], look: [[0, 1], [0, 1], [-1, 0], [0, 1], [0, 1], [1, 0]], battle: 'a12_n2_guard', scene: 'a12_guard' },
+    { id: 'a12_e_alley1', room: 'a12h_store', night: 2, until: 2, move: 'chase', patrol: [[2, 10], [20, 10]], battle: 'a12_n2_alley1' },
+    { id: 'a12_e_lane1', room: 'a12h_lane', night: 2, until: 2, patrol: [[2, 14], [19, 14]], battle: 'a12_n2_lane1' },
+    { id: 'a12_e_lane2', room: 'a12h_lane', night: 2, until: 2, move: 'chase', patrol: [[4, 9], [15, 9]], battle: 'a12_n2_lane2' },
+    // ---- 3晩目：コマは坂の途中・坂の上 2つ ----
+    { id: 'a12_e_slope', room: 'a12h_middle', night: 3, patrol: [[3, 12], [9, 12]], battle: 'a12_n3_slope' },
+    { id: 'a12_e_slope2', room: 'a12h_hill', night: 3, move: 'chase', patrol: [[6, 9], [17, 9]], battle: 'a12_n3_slope2' },
+    { id: 'a12_e_hill1', room: 'a12h_hill', night: 3, move: 'chase', patrol: [[2, 10], [8, 10]], battle: 'a12_n3_hill1' },
+    { id: 'a12_e_hill2', room: 'a12h_hill', night: 3, patrol: [[14, 11], [19, 11]], battle: 'a12_n3_hill2' },
+  ],
   // ぬしは坂の上の見晴らし台
   boss: { ...base.boss, room: 'a12h_hill', cell: [11, 8] },
+  // 写しの人（今の 1-2 と同じ4人。くれる物は 1-1 と同じ形：弱点・一息）
+  talkers: [
+    { id: 'a12_voice_candy', room: 'a12h_gate', cell: [13, 7], until: 1, scene: 'a12_voice_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ラムネ、冷えてるよ。ひと休みしていきな」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice_grocer', room: 'a12h_gate', cell: [1, 7], until: 1, scene: 'a12_voice_grocer', label: '八百屋', gift: { kind: 'weak', enemy: 'ramuneNoise', element: 'physical', text: '八百屋「ラムネの砂嵐？ 思いきり叩けば、びんみたいに割れちまうよ」\n（ラムネノイズの弱点：物理 が分かった）' } },
+    { id: 'a12_voice_tobacco', room: 'a12h_bath', cell: [16, 10], until: 1, scene: 'a12_voice_tobacco', label: 'たばこ屋', gift: { kind: 'weak', enemy: 'tinNoise', element: 'thunder', text: 'たばこ屋「ブリキのやつは、ビリッとくるのが苦手らしいね」\n（ブリキノイズの弱点：雷 が分かった）' } },
+    { id: 'a12_voice_tv', room: 'a12h_middle', cell: [17, 10], night: 2, until: 2, scene: 'a12_voice_tv', label: '電器屋の子ども', gift: { kind: 'weak', enemy: 'phoneNoise', element: 'ice', text: '電器屋の子ども「黒電話のおばけ、冷たくすると鳴りやむんだよ」\n（黒電話ノイズの弱点：氷 が分かった）' } },
+    { id: 'a12_voice2_grocer', room: 'a12h_lane', cell: [5, 13], night: 2, until: 2, scene: 'a12_voice2_grocer', label: '八百屋', gift: { kind: 'weak', enemy: 'menkoNoise', element: 'fire', text: '八百屋「めんこの砂嵐は、火にくべりゃ一発さ」\n（めんこノイズの弱点：火 が分かった）' } },
+    { id: 'a12_voice2_candy', room: 'a12h_store', cell: [10, 12], night: 2, until: 2, scene: 'a12_voice2_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「倉庫で冷やしてたラムネだよ。お飲み」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice2_tobacco', room: 'a12h_middle', cell: [22, 7], night: 2, until: 2, scene: 'a12_voice2_tobacco', label: 'たばこ屋', gift: { kind: 'rest', rate: 0.3, text: 'たばこ屋「まあ座りな。ひと息ついてからでいい」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice3_grocer', room: 'a12h_middle', cell: [5, 8], night: 3, scene: 'a12_voice3_grocer', label: '八百屋', gift: { kind: 'rest', rate: 0.3, text: '八百屋「冷やしトマト、かじっていきな」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice3_candy', room: 'a12h_hill', cell: [18, 10], night: 3, scene: 'a12_voice3_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ここまで来たんだ。もうひと踏ん張りだよ」\n（HP・MP が少し回復した）' } },
+  ],
+  // 途中の会話は今の 1-2 のまま。チェックポイントは、入口の駄菓子屋の前（1晩目）・中ほどの時計屋の前（2晩目の始まり）・石段の下（3晩目の始まり）
+  triggers: base.triggers.map((t) =>
+    t.on === 'checkpoint' ? (t.scene === 'a12_clockshop' ? { ...t, room: 'a12h_middle', cell: [7, 6] } : { ...t, room: 'a12h_gate', cell: [11, 6] }) : t,
+  ),
 };
 
 /**
