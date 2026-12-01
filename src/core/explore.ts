@@ -64,11 +64,13 @@ export interface RoomPart {
   walk?: boolean;
   /** 左右を返して描く（段階292。同じ家の絵を並べても同じに見えないように）。足もとは変わらない */
   flip?: boolean;
+  /** 地面にじかに描く平らな物（段階319。水たまり・マンホールなど）。足もとを通れなくせず、足もとの影より下に描く */
+  flat?: boolean;
 }
 
 /** 部品の足もとのマス（段階273） */
 export function partCells(part: RoomPart): GridCell[] {
-  if (part.walk) return [];
+  if (part.walk || part.flat) return [];
   const [c0, r0] = part.cell;
   const out: GridCell[] = [];
   for (let r = r0 - (part.d ?? 1) + 1; r <= r0; r++) for (let c = c0; c < c0 + part.w; c++) out.push([c, r]);
