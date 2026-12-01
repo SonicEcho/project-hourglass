@@ -22,6 +22,31 @@ const GATE_GROUND = Array.from({ length: 24 }, (_, r) =>
   r < 5 ? '#'.repeat(24) : r <= STREET_END ? (r === 10 ? '.S' + '.'.repeat(22) : '.'.repeat(24)) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
 );
 
+/**
+ * 段階317：手前の家（店の裏）12軒の絵の横縦の比（幅÷高さ）。届いた絵から測った。どの家も絵の高さ BACK_H マスで描く
+ */
+const BACK_RATIO: Record<string, number> = {
+  a12b_mortar: 0.498, a12b_wood: 0.603, a12b_stairs: 0.498, a12b_tin: 0.612, a12b_balcony: 0.507, a12b_persimmon: 0.652,
+  a12b_greentin: 0.879, a12b_tile: 0.688, a12b_well: 0.855, a12b_kitchen: 0.857, a12b_apart: 0.844, a12b_yard: 0.987,
+};
+const BACK_H = 7.4;
+/**
+ * 手前の家を、from 列から右へすき間なく並べる（足もとの下の行は foot、奥行き3）。足もとの幅は絵の幅より少し狭く（切り捨て）、
+ * 絵は少し広く描くので、となりと重なってすき間ができない。名前の前に ~ を付けると左右を返す
+ */
+function backsRow(names: string[], from: number, foot: number): RoomPart[] {
+  let c = from;
+  return names.map((n) => {
+    const flip = n.startsWith('~');
+    const part = flip ? n.slice(1) : n;
+    const natural = BACK_H * BACK_RATIO[part];
+    const w = Math.max(1, Math.floor(natural));
+    const out: RoomPart = { part, cell: [c, foot], w, d: 3, sw: natural + 0.1, ...(flip ? { flip: true } : {}) };
+    c += w;
+    return out;
+  });
+}
+
 /** 入口の部品。cell は足もとの左下、w・d は足もとの幅・奥行き、sw は絵の幅（マス） */
 export const A12_GATE_PARTS: RoomPart[] = [
   // 上：正面を向いた店（通りを向く）。幅5マスずつ、すき間なく
@@ -32,12 +57,9 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12f_books', cell: [20, 4], w: 5, d: 2, sw: 5.2 },
   // 手前：背の高い店の裏（裏の壁と屋根がこちらを向く）。絵の高さが7.4マスほどになる幅で、屋根が通りの下の2マスほどにかかる。
   // 足もとより上の通りの下の方を歩くと、屋根の後ろに隠れる（2026-11-28 開発者）。脇道（9〜13列）はあける
-  { part: 'a12b_mortar', cell: [-2, BACK_FOOT], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_tin', cell: [1, BACK_FOOT], w: 4, d: 3, sw: 4.53 },
-  { part: 'a12b_wood', cell: [5, BACK_FOOT], w: 4, d: 3, sw: 4.46 },
-  { part: 'a12b_stairs', cell: [14, BACK_FOOT], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_balcony', cell: [17, BACK_FOOT], w: 4, d: 3, sw: 3.75 },
-  { part: 'a12b_persimmon', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 4.82 },
+  // 段階317（同じ家のくり返しをやめる）：部屋ごとに12軒から違う組み合わせ
+  ...backsRow(['a12b_greentin', 'a12b_mortar'], -1, BACK_FOOT),
+  ...backsRow(['a12b_wood', 'a12b_yard'], 14, BACK_FOOT),
   // 段階315：左の端（外への出口）の入口の柱。通りの上の側と下の側に1本ずつ
   { part: 'a12x_pillar', cell: [0, 6], w: 1, sw: 1.7 },
   { part: 'a12x_pillar', cell: [0, 14], w: 1, sw: 1.7, flip: true },
@@ -110,13 +132,9 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   { part: 'a12p_bench', cell: [14, 9], w: 2, sw: 1.9, flip: true },
   { part: 'a12p_ashtray', cell: [16, 9], w: 1, sw: 0.5 },
   { part: 'a12p_bikes', cell: [6, 11], w: 3, sw: 2.6 },
-  // 手前：入口と同じ店の裏6軒を、並びを変えて左右を返す
-  { part: 'a12b_stairs', cell: [-2, BACK_FOOT], w: 3, d: 3, sw: 3.68, flip: true },
-  { part: 'a12b_persimmon', cell: [1, BACK_FOOT], w: 4, d: 3, sw: 4.82, flip: true },
-  { part: 'a12b_tin', cell: [5, BACK_FOOT], w: 4, d: 3, sw: 4.53, flip: true },
-  { part: 'a12b_mortar', cell: [14, BACK_FOOT], w: 3, d: 3, sw: 3.68, flip: true },
-  { part: 'a12b_wood', cell: [17, BACK_FOOT], w: 4, d: 3, sw: 4.46, flip: true },
-  { part: 'a12b_balcony', cell: [20, BACK_FOOT], w: 4, d: 3, sw: 3.75, flip: true },
+  // 手前：段階317 で入口と違う家に（左右を返した家も混ぜる）
+  ...backsRow(['a12b_tile', 'a12b_well'], -2, BACK_FOOT),
+  ...backsRow(['~a12b_persimmon', 'a12b_apart'], 14, BACK_FOOT),
 ];
 
 /**
@@ -214,25 +232,16 @@ const LANE_GROUND = [
 /** 坂の上（中ほどの上）：石段 10〜13列（15〜23行）、見晴らし台 6〜14行（下の角は草と茂み）。柵の向こうは通れない */
 const HILL_GROUND = ground([...span(6, 11, 1, 22), [12, 2, 20], [13, 4, 18], [14, 6, 17], ...span(15, 23, 10, 13)]);
 
-/** 店の裏（入口・中ほどの手前の家と同じ建物を、裏の道の側から見る）を、上の帯（足もとは 5〜7行）に脇道（7〜9列）をあけて並べる */
-const backsTop = (order: [string, number, number, number, boolean][]): RoomPart[] =>
-  order.map(([part, c, w, sw, flip]) => ({ part, cell: [c, 7], w, d: 3, sw, ...(flip ? { flip: true } : {}) }));
 
 export const A12_BATH_PARTS: RoomPart[] = [
-  ...backsTop([
-  ['a12b_wood', -1, 4, 4.46, false],
-  ['a12b_mortar', 3, 3, 3.9, false],
-  ['a12b_stairs', 10, 4, 3.68, false],
-  ['a12b_tin', 14, 4, 4.53, false],
-  ['a12b_balcony', 18, 3, 3.75, false],
-  ['a12b_persimmon', 21, 4, 4.82, false],
-  ]),
+  // 上の帯：入口の手前の家を裏の道から見たもの。段階317 で入口と違う組み合わせに（脇道 7〜9列はあける）
+  ...backsRow(['a12b_kitchen', 'a12b_balcony'], -2, 7),
+  ...backsRow(['a12b_yard', 'a12b_mortar', 'a12b_wood'], 10, 7),
   // 段階315：下の帯に銭湯（見えるのは向こうの通りに面した正面と屋根。煙突は屋根の奥から空き地の側に立つ）。空き地にボイラー小屋と薪の山。
   // 左右は家（左下の寄り道の隅は、左の家の屋根に隠れる）
-  { part: 'a12b_mortar', cell: [-1, 23], w: 3, d: 3, sw: 3.68 },
+  ...backsRow(['a12b_tin'], -2, 23),
+  ...backsRow(['~a12b_apart', 'a12b_wood', '~a12b_mortar'], 12, 23),
   { part: 'a12x_sento', cell: [3, 23], w: 9, d: 3, sw: 8.5 },
-  { part: 'a12b_persimmon', cell: [15, 23], w: 4, d: 3, sw: 4.82 },
-  { part: 'a12b_balcony', cell: [19, 23], w: 4, d: 3, sw: 3.75 },
   // 2026-12-01（開発者：ボイラー・薪が大きすぎる。銭湯のまわりが少しさびしい）：小さくして、空き地と裏の道に物を足した。
   // 空き地の18行は銭湯の屋根に隠れるので、物は15〜17行に
   { part: 'a12x_boiler', cell: [5, 16], w: 2, sw: 2.2 },
@@ -245,21 +254,12 @@ export const A12_BATH_PARTS: RoomPart[] = [
   { part: 'a12p_ashtray', cell: [9, 15], w: 1, sw: 0.5 },
 ];
 export const A12_STORE_PARTS: RoomPart[] = [
-  ...backsTop([
-  ['a12b_tin', -1, 4, 4.53, true],
-  ['a12b_stairs', 3, 3, 3.9, true],
-  ['a12b_wood', 10, 4, 4.46, true],
-  ['a12b_persimmon', 14, 4, 4.82, true],
-  ['a12b_mortar', 18, 3, 3.75, true],
-  ['a12b_balcony', 21, 4, 4.4, true],
-  ]),
+  ...backsRow(['~a12b_apart', 'a12b_stairs'], -2, 7),
+  ...backsRow(['a12b_tile', '~a12b_persimmon', 'a12b_greentin'], 10, 7),
   // 段階315：下の帯に駄菓子屋の倉庫（裏の壁が見える）と家。荷さばきの空き地に木箱とリヤカー
-  { part: 'a12b_mortar', cell: [-1, 23], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_tin', cell: [2, 23], w: 4, d: 3, sw: 4.53 },
-  { part: 'a12b_wood', cell: [6, 23], w: 4, d: 3, sw: 4.46 },
-  { part: 'a12b_stairs', cell: [10, 23], w: 3, d: 3, sw: 3.68 },
+  ...backsRow(['a12b_yard', '~a12b_well', 'a12b_balcony'], -3, 23),
+  ...backsRow(['~a12b_greentin'], 20, 23),
   { part: 'a12x_warehouse', cell: [13, 23], w: 7, d: 3, sw: 7 },
-  { part: 'a12b_persimmon', cell: [20, 23], w: 4, d: 3, sw: 4.82, flip: true },
   // 2026-12-01（開発者：台車が大きすぎる）：小さくした
   { part: 'a12p_crates', cell: [8, 16], w: 2, sw: 1.4 },
   { part: 'a12s2_cart', cell: [17, 16], w: 2, sw: 2.2 },
@@ -276,13 +276,8 @@ export const A12_LANE_PARTS: RoomPart[] = [
   { part: 'a12p_lamp_flower', cell: [8, 11], w: 1, sw: 2.45 },
   { part: 'a12p_lamp_flower', cell: [17, 10], w: 1, sw: 2.45 },
   { part: 'a12p_bench', cell: [12, 12], w: 2, sw: 1.9 },
-  { part: 'a12b_mortar', cell: [-2, 20], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_tin', cell: [1, 20], w: 4, d: 3, sw: 4.53 },
-  { part: 'a12b_wood', cell: [5, 20], w: 4, d: 3, sw: 4.46 },
-  { part: 'a12b_stairs', cell: [9, 20], w: 3, d: 3, sw: 3.68 },
-  { part: 'a12b_balcony', cell: [12, 20], w: 4, d: 3, sw: 3.75 },
-  { part: 'a12b_persimmon', cell: [16, 20], w: 4, d: 3, sw: 4.82 },
-  { part: 'a12b_mortar', cell: [20, 20], w: 3, d: 3, sw: 3.68, flip: true },
+  // 手前の家の裏（段階317：12軒から）
+  ...backsRow(['a12b_balcony', 'a12b_greentin', 'a12b_stairs', '~a12b_well', 'a12b_tin', '~a12b_kitchen'], -2, 20),
 ];
 /** 坂の上：見晴らし台の柵の手前にベンチを2つ（町を見わたす） */
 export const A12_HILL_PARTS: RoomPart[] = [
