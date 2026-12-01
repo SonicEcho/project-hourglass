@@ -78,7 +78,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, PART_SHADOW, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -232,6 +232,8 @@ export class ExploreScene extends Phaser.Scene {
   private messageTimer?: Phaser.Time.TimerEvent;
   /** 案内が消えた後に、帯に出す「もう一度見る」（段階98） */
   private messageHint?: Phaser.GameObjects.Text;
+  /** 案内の帯（段階318：新しい地図の部屋では、案内が消えたら薄くする） */
+  private messageBand?: Phaser.GameObjects.Rectangle;
   /** 最後に出した案内（帯をタップすると、もう一度出す） */
   private lastMessage = '';
   /** チェックポイントに立っている時だけ出す、育成の画面への入口（段階26） */
@@ -905,6 +907,8 @@ export class ExploreScene extends Phaser.Scene {
       .setZoom(RENDER_SCALE)
       .setBounds(0, -TOP_BAND, this.map.cols * T, this.map.rows * T + TOP_BAND + bottomBand)
       .startFollow(this.player, true, 0.2, 0.2);
+    // 段階318：新しい地図の部屋は、主人公を少し下に置いて、上の帯に隠れる店を減らす
+    if (this.stealth) cam.setFollowOffset(0, -EXPLORE_TOP.followDown);
     cam.centerOn(this.player.x, this.player.y);
     const uiCam = this.cameras.add(0, 0, cam.width, cam.height).setZoom(RENDER_SCALE).centerOn(GAME_WIDTH / 2, GAME_HEIGHT / 2);
     cam.ignore(ui);
@@ -988,10 +992,13 @@ export class ExploreScene extends Phaser.Scene {
     }
     // 案内は上の帯の下に（下に出すと、地図の下の端にいる仲間が隠れる）。
     // 段階98（レビューの F3）：帯を濃くし、案内は数秒で消す。帯をタップすると、もう一度出す（帯のタップでは歩かない）
-    const messageBand = this.add.rectangle(0, 80, GAME_WIDTH, TOP_BAND - 80, 0x000000, 0.8).setOrigin(0);
+    const messageBand = this.add.rectangle(0, 80, GAME_WIDTH, TOP_BAND - 80, 0x000000, EXPLORE_TOP.bandAlpha).setOrigin(0);
+    this.messageBand = messageBand;
     ui.add(messageBand);
     makePressable(messageBand, { onTap: () => this.say(this.lastMessage) });
     this.messageHint = addText(this, GAME_WIDTH / 2, 106, '案内をもう一度見る（タップ）', { size: 11, color: COLORS.subText }).setOrigin(0.5).setAlpha(0);
+    // 段階318：薄くした帯の上でも読めるように、ふちを付ける
+    if (this.stealth) this.messageHint.setStroke('#000000', 3);
     ui.add(this.messageHint);
     this.message = addText(this, GAME_WIDTH / 2, 106, '', { size: 14, align: 'center', wrap: GAME_WIDTH - 40 }).setOrigin(0.5);
     ui.add(this.message);
@@ -2482,10 +2489,16 @@ export class ExploreScene extends Phaser.Scene {
     this.message.setText(text).setAlpha(1);
     this.messageHint?.setAlpha(0);
     this.messageTimer?.remove();
+    if (this.stealth && this.messageBand) {
+      this.tweens.killTweensOf(this.messageBand);
+      this.messageBand.setAlpha(1);
+    }
     // 段階98：5秒で消し、帯に「もう一度見る」を出す（前は 2.8秒で薄くするだけで、地図の絵と重なって読みにくかった）
     this.messageTimer = this.time.delayedCall(5000, () => {
       this.tweens.add({ targets: this.message, alpha: 0, duration: 400 });
       if (this.messageHint) this.tweens.add({ targets: this.messageHint, alpha: 0.8, duration: 400 });
+      // 段階318：新しい地図の部屋は、案内の帯も薄くして、上の店の並びを見せる
+      if (this.stealth && this.messageBand) this.tweens.add({ targets: this.messageBand, alpha: EXPLORE_TOP.idleBandAlpha / EXPLORE_TOP.bandAlpha, duration: EXPLORE_TOP.fadeMs });
     });
   }
 }

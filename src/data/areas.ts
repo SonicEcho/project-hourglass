@@ -31,6 +31,12 @@ export const AREA_TILE = 32;
  */
 export const MAP_BLUR = { offset: 0.05, min: 0.25, max: 0.85, follow: 0.2, band: 0.14, strength: 7 };
 /**
+ * 画面の上の見え方（段階318。docs/milestones/M3_explore_feel.md の 16-15）：新しい地図の部屋（新しい1-1・1-2）だけ。
+ * 案内が消えたら、上の帯の下の段（案内の帯）を idleBandAlpha まで薄くし、上の店の並びが見えるようにする（タップで案内をもう一度出すのは同じ）。
+ * カメラは主人公を画面の真ん中より followDown 点だけ下に置く（上の帯の分、見える所の真ん中に近づける）
+ */
+export const EXPLORE_TOP = { idleBandAlpha: 0.12, bandAlpha: 0.8, fadeMs: 600, followDown: 24 };
+/**
  * 部品の足もとの影（段階316。docs/milestones/M3_explore_feel.md の 16-13）：部屋の shadows が入の時、部品ごとに足もとへやわらかい楕円の影を描く。
  * 幅は絵の幅（細い物は足もとの幅＋extra まで）× width、高さは base＋奥行き×perDepth（マス）。夕日は左上からなので、影は右へ dx マスずらす。
  * 影の中心は足もとの線から lift×影の高さだけ上（負なら手前。物の真下に隠れないよう、少し手前に出す）。
