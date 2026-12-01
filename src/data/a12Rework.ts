@@ -97,7 +97,7 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12p_bikes', cell: [9, 9], w: 3, sw: 2.6 },
   // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
   { part: 'a12d_puddle', cell: [15, 12], w: 3, sw: 3, flat: true },
-  { part: 'a12d_manhole', cell: [7, 10], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_manhole', cell: [7, 10], w: 1, sw: 0.8, flat: true },
   { part: 'a12d_litter', cell: [10, 13], w: 2, sw: 1.8, flat: true },
 ];
 
@@ -142,7 +142,7 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
   { part: 'a12d_puddle', cell: [5, 9], w: 3, sw: 3, flat: true },
   { part: 'a12d_litter', cell: [17, 13], w: 2, sw: 1.8, flat: true },
-  { part: 'a12d_manhole', cell: [22, 11], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_manhole', cell: [22, 11], w: 1, sw: 0.8, flat: true },
 ];
 
 /**
@@ -261,8 +261,8 @@ export const A12_BATH_PARTS: RoomPart[] = [
   { part: 'a12p_bikes', cell: [16, 13], w: 3, sw: 2.6 },
   { part: 'a12p_ashtray', cell: [9, 15], w: 1, sw: 0.5 },
   // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
-  { part: 'a12d_chalk', cell: [3, 12], w: 3, sw: 3.2, flat: true },
-  { part: 'a12d_manhole', cell: [12, 10], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_chalk', cell: [3, 12], w: 3, sw: 2.4, flat: true },
+  { part: 'a12d_manhole', cell: [12, 10], w: 1, sw: 0.8, flat: true },
   { part: 'a12d_cracks', cell: [18, 13], w: 3, sw: 2.8, flat: true },
   { part: 'a12d_weeds', cell: [12, 8], w: 5, sw: 5, flat: true },
 ];
@@ -279,7 +279,7 @@ export const A12_STORE_PARTS: RoomPart[] = [
   // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
   { part: 'a12d_tires', cell: [3, 11], w: 4, sw: 4, flat: true },
   { part: 'a12d_puddle', cell: [12, 10], w: 3, sw: 2.6, flat: true },
-  { part: 'a12d_manhole', cell: [19, 12], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_manhole', cell: [19, 12], w: 1, sw: 0.8, flat: true },
   { part: 'a12d_cracks', cell: [12, 18], w: 3, sw: 3, flat: true },
   { part: 'a12d_weeds', cell: [17, 19], w: 5, sw: 5, flat: true },
 ];
