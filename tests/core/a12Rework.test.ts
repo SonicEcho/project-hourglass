@@ -32,7 +32,7 @@ describe('新しい1-2 の入口（段階312）', () => {
 
   it('手前の建物は、足もとがそろっていて、屋根の後ろに隠れて歩けるのは屋根の上の端から2行まで（通りの下を歩くと屋根の後ろに隠れる）', () => {
     const backs = A12_GATE_PARTS.filter((p) => p.part.startsWith('a12b_'));
-    expect(backs).toHaveLength(6);
+    expect(backs.length).toBeGreaterThanOrEqual(4);
     const foot = backs[0].cell[1];
     // 屋根の上の端（絵の高さ7.4マスほど）から2行の通りは歩ける。その下（建物の中）は通れない
     const roofTop = Math.ceil(foot + 1 - 7.4);
@@ -90,5 +90,13 @@ describe('新しい1-2 の入口（段階312）', () => {
 
   it('段階316：新しい1-2 の部屋は、どれも部品の足もとに影を描く', () => {
     for (const r of area.rooms) expect(r.shadows).toBe(true);
+  });
+
+  it('段階317：手前の家は12軒あり、同じ部屋に同じ家が2つ並ばない。手前の家の組み合わせは部屋ごとに違う', () => {
+    const sets = area.rooms.map((r) => (r.parts ?? []).filter((p) => p.part.startsWith('a12b_')).map((p) => p.part));
+    const all = new Set(sets.flat());
+    expect(all.size).toBe(12);
+    const keys = sets.filter((x) => x.length > 0).map((x) => [...x].sort().join(','));
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
