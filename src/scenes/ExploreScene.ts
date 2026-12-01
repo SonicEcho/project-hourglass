@@ -644,10 +644,12 @@ export class ExploreScene extends Phaser.Scene {
       }
       const shadows = this.add.container(0, 0);
       world.add(shadows);
+      // 段階319：地面にじかに描く平らな物は、影より下に（影の入れ物の前に置く）
+      this.drawFlatParts(world, room, shadows);
       const S = PART_SHADOW;
       for (const p of room.parts ?? []) {
         const key = `part.${p.part}`;
-        if (p.walk || !hasImage(this, key)) continue;
+        if (p.walk || p.flat || !hasImage(this, key)) continue;
         const x = (p.cell[0] + p.w / 2) * T;
         const foot = (p.cell[1] + 1) * T;
         // 足もとのやわらかい影（物が地面に置かれている所）
@@ -669,7 +671,7 @@ export class ExploreScene extends Phaser.Scene {
         if (sc) {
           for (const p of room.parts ?? []) {
             const key = `part.${p.part}`;
-            if (p.walk || !hasImage(this, key)) continue;
+            if (p.walk || p.flat || !hasImage(this, key)) continue;
             const src = this.textures.get(key).getSourceImage() as CanvasImageSource & { width: number; height: number };
             const sw = (p.sw ?? p.w) * T;
             const sh = ((sw * src.height) / src.width) * S.cast.squash;
@@ -698,9 +700,11 @@ export class ExploreScene extends Phaser.Scene {
         }
       }
     }
+    // 影を描かない部屋では、平らな物をここで地面に（影を描く部屋は、上で影より下に描いた）
+    if (!(room.shadows && !trialOff('partshadow'))) this.drawFlatParts(world, room);
     for (const p of room.parts ?? []) {
       const key = `part.${p.part}`;
-      if (!hasImage(this, key)) continue;
+      if (p.flat || !hasImage(this, key)) continue;
       const w = (p.sw ?? p.w) * T;
       const im = this.add.image((p.cell[0] + p.w / 2) * T, (p.cell[1] + 1) * T, key).setOrigin(0.5, 1);
       im.setDisplaySize(w, (w * im.height) / im.width);
@@ -1699,6 +1703,20 @@ export class ExploreScene extends Phaser.Scene {
       const behind = foot > py + T / 2 && px > b.left + 4 && px < b.right - 4 && py > b.top && py < b.bottom;
       const target = behind ? 0.45 : 1;
       if (im.alpha !== target) im.setAlpha(Math.abs(target - im.alpha) < 0.03 ? target : Phaser.Math.Linear(im.alpha, target, 0.25));
+    }
+  }
+
+  /** 段階319：地面にじかに描く平らな物（足もとの下の端・真ん中にそろえる。before があれば、その前に入れる） */
+  private drawFlatParts(world: Phaser.GameObjects.Container, room: RoomDef, before?: Phaser.GameObjects.GameObject): void {
+    for (const p of room.parts ?? []) {
+      const key = `part.${p.part}`;
+      if (!p.flat || !hasImage(this, key)) continue;
+      const w = (p.sw ?? p.w) * T;
+      const im = this.add.image((p.cell[0] + p.w / 2) * T, (p.cell[1] + 1) * T, key).setOrigin(0.5, 1);
+      im.setDisplaySize(w, (w * im.height) / im.width);
+      if (p.flip) im.setFlipX(true);
+      if (before) world.addAt(im, world.getIndex(before));
+      else world.add(im);
     }
   }
 

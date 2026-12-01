@@ -1537,6 +1537,20 @@ add('部品：通りの手前の並びの続き（店の裏。背の高い建物
 They must look clearly DIFFERENT from every building in the attached sheet (different roof shapes, colors and materials, different things at the back), so the street does not repeat the same houses.
 Every building has the same footprint as the attached buildings: about 4 to 5 steps wide and 3 steps deep, and the same height: including the roof, about 7 steps tall in the picture (about 1.4 times taller than wide). They can be lined up left to right wall to wall with the attached buildings.
 Match the attached sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), sunset lighting and scale. Late Showa era (1988). No people, no ground. Absolutely no letters, numbers or logos anywhere."""), '手前の家が5部屋で同じ6軒のくり返しになっていた。届いたら、部屋ごとにできるだけ違う家を並べる')
+# 2026-12-01 段階319：平らな所に地面の小物（地面に平らに貼る。人は上を歩ける）
+add('部品の箱：地面に貼る物（昭和の商店街）', ['docs/sketches/a12_v1/top_cmp.png（ゲームの画面。通りの敷石と裏の道。大きさと色の見本）', 'parts_a12_street_props.png（届いた商店街の小物。絵柄・角度・光の見本）'], 'parts_a12_decals.png', af_parts(3, 3, [
+    'a shallow irregular puddle of water on the ground reflecting the orange sunset sky, with a thin wet dark edge, about 3 steps wide and 1.5 steps deep.',
+    'a round cast-iron manhole cover with a simple raised pattern (no letters), set flush in the ground, about 1 step wide.',
+    'a wet darkened patch on paving stones where a shopkeeper has just sprinkled water (uchimizu), with a few small drops around it, about 3 steps wide and 1.5 steps deep.',
+    'children\'s chalk drawings on the ground: a hopscotch grid of squares and circles and a small smiling sun, in white, pink and yellow chalk (no letters, no numbers), about 3 steps wide and 2 steps deep.',
+    'a scattering of fallen leaves, a few flower petals, a crushed paper cup and two bottle caps lying flat on the ground, about 2 steps wide.',
+    'a long narrow concrete roadside gutter with a metal grate cover, horizontal, about 6 steps long and less than 1 step deep.',
+    'a patch of old cracked asphalt with small weeds and moss growing in the cracks, irregular shape, about 3 steps wide.',
+    'faint tire tracks and a small dark oil stain on asphalt where delivery trucks park, horizontal, about 4 steps long.',
+    'a thin row of small weeds and grass tufts growing along the base of a wall, lying along the ground, horizontal, about 5 steps long and less than 1 step deep.',
+], """ These are FLAT things that lie on the ground of a Japanese shopping street and its back streets on a summer evening in 1988 (late Showa era). The game draws them directly on the ground, under the people and buildings, so people walk over them.
+Draw each one completely FLAT on the ground, seen from the same camera (about 50 degrees from the bottom), with NO height, NO standing parts and NO cast shadows. Soft edges that blend into the ground.
+Match the attached sheet EXACTLY in anime art style, warm sunset lighting and scale (one step is about one person's shoulder width). No people. Absolutely no letters, numbers or logos anywhere."""), '開発者に見た目を聞かれ「平らな地面が広く、のっぺりしている」と答えた。通りの敷石の上（水たまり・打ち水・チョークの落書き・落ち葉）、裏の道（マンホール・側溝・ひび割れ・タイヤの跡・かべぎわの草）に、まばらに貼る')
 add('部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）', ['parts_a12_shops_front.png（届いた正面向きの店8軒。絵柄・角度・大きさ・幅の見本）', 'docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。並べた様子の見本）'], 'parts_a12_shops_front2.png', af_parts(2, 2, [
     'a small tobacco shop: a narrow two-story wooden shop house with a small glass sales window at the front counter, a pink public telephone on the counter, a blank red signboard and shelves of cigarette boxes (no letters) behind the glass.',
     'a bicycle shop: a two-story mortar shop house with its front wide open, bicycles lined up and hanging inside, an air pump, tools and tires on the wall, a blank signboard.',

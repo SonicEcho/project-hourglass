@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, isWalkable, reachableCells, roomPositions } from '../../src/core';
+import { areaGrid, checkArea, isWalkable, partCells, reachableCells, roomPositions } from '../../src/core';
 import { A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
@@ -98,5 +98,14 @@ describe('新しい1-2 の入口（段階312）', () => {
     expect(all.size).toBe(12);
     const keys = sets.filter((x) => x.length > 0).map((x) => [...x].sort().join(','));
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('段階319：地面に貼る物は平ら（flat）で、足もとを通れなくしない', () => {
+    const flats = area.rooms.flatMap((r) => (r.parts ?? []).filter((p) => p.part.startsWith('a12d_')));
+    expect(flats.length).toBeGreaterThan(10);
+    for (const p of flats) {
+      expect(p.flat).toBe(true);
+      expect(partCells(p)).toEqual([]);
+    }
   });
 });

@@ -95,6 +95,10 @@ export const A12_GATE_PARTS: RoomPart[] = [
   { part: 'a12p_crates', cell: [23, 5], w: 1, sw: 1.7 },
   // 止めてある自転車は、店先に入らないので通りの中に（電灯・ベンチと同じく、まばらに）
   { part: 'a12p_bikes', cell: [9, 9], w: 3, sw: 2.6 },
+  // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
+  { part: 'a12d_puddle', cell: [15, 12], w: 3, sw: 3, flat: true },
+  { part: 'a12d_manhole', cell: [7, 10], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_litter', cell: [10, 13], w: 2, sw: 1.8, flat: true },
 ];
 
 /**
@@ -135,6 +139,10 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   // 手前：段階317 で入口と違う家に（左右を返した家も混ぜる）
   ...backsRow(['a12b_tile', 'a12b_well'], -2, BACK_FOOT),
   ...backsRow(['~a12b_persimmon', 'a12b_apart'], 14, BACK_FOOT),
+  // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
+  { part: 'a12d_puddle', cell: [5, 9], w: 3, sw: 3, flat: true },
+  { part: 'a12d_litter', cell: [17, 13], w: 2, sw: 1.8, flat: true },
+  { part: 'a12d_manhole', cell: [22, 11], w: 1, sw: 1.1, flat: true },
 ];
 
 /**
@@ -252,6 +260,11 @@ export const A12_BATH_PARTS: RoomPart[] = [
   { part: 'a12p_lamp_flower', cell: [2, 14], w: 1, sw: 2.45 },
   { part: 'a12p_bikes', cell: [16, 13], w: 3, sw: 2.6 },
   { part: 'a12p_ashtray', cell: [9, 15], w: 1, sw: 0.5 },
+  // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
+  { part: 'a12d_chalk', cell: [3, 12], w: 3, sw: 3.2, flat: true },
+  { part: 'a12d_manhole', cell: [12, 10], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_cracks', cell: [18, 13], w: 3, sw: 2.8, flat: true },
+  { part: 'a12d_weeds', cell: [12, 8], w: 5, sw: 5, flat: true },
 ];
 export const A12_STORE_PARTS: RoomPart[] = [
   ...backsRow(['~a12b_apart', 'a12b_stairs'], -2, 7),
@@ -263,6 +276,12 @@ export const A12_STORE_PARTS: RoomPart[] = [
   // 2026-12-01（開発者：台車が大きすぎる）：小さくした
   { part: 'a12p_crates', cell: [8, 16], w: 2, sw: 1.4 },
   { part: 'a12s2_cart', cell: [17, 16], w: 2, sw: 2.2 },
+  // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
+  { part: 'a12d_tires', cell: [3, 11], w: 4, sw: 4, flat: true },
+  { part: 'a12d_puddle', cell: [12, 10], w: 3, sw: 2.6, flat: true },
+  { part: 'a12d_manhole', cell: [19, 12], w: 1, sw: 1.1, flat: true },
+  { part: 'a12d_cracks', cell: [12, 18], w: 3, sw: 3, flat: true },
+  { part: 'a12d_weeds', cell: [17, 19], w: 5, sw: 5, flat: true },
 ];
 /** 横丁：上に自転車屋・花屋・床屋・こめ屋の続き（足もとは 5〜6行）、店先の物は右寄り。手前の家の裏は足もと 20 行（屋根が通りの下の2行にかかる） */
 export const A12_LANE_PARTS: RoomPart[] = [
@@ -278,6 +297,9 @@ export const A12_LANE_PARTS: RoomPart[] = [
   { part: 'a12p_bench', cell: [12, 12], w: 2, sw: 1.9 },
   // 手前の家の裏（段階317：12軒から）
   ...backsRow(['a12b_balcony', 'a12b_greentin', 'a12b_stairs', '~a12b_well', 'a12b_tin', '~a12b_kitchen'], -2, 20),
+  // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
+  { part: 'a12d_puddle', cell: [13, 14], w: 3, sw: 3, flat: true },
+  { part: 'a12d_litter', cell: [3, 9], w: 2, sw: 1.8, flat: true },
 ];
 /** 坂の上：見晴らし台の柵の手前にベンチを2つ（町を見わたす） */
 export const A12_HILL_PARTS: RoomPart[] = [
