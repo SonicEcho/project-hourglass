@@ -5,7 +5,7 @@ import { box } from './rooms';
 import { ITEMS } from './weapons';
 import { A11_CHEST_ART, type CrowdFace } from './a11Rework';
 
-// 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
+// 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」。段階324 で本番にした（AREAS.a12 を差し替える）。
 // 今は6部屋の形と見た目だけ（段階313・314）。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
 // 敵・宝箱・写しの人・会話のきっかけは、ほかの部屋ができてから置く
 
@@ -429,7 +429,8 @@ export const A12_REWORK: AreaDef = {
     // ---- 3晩目：コマは坂の途中・坂の上 2つ ----
     { id: 'a12_e_slope', room: 'a12h_middle', night: 3, patrol: [[3, 12], [9, 12]], battle: 'a12_n3_slope' },
     { id: 'a12_e_slope2', room: 'a12h_hill', night: 3, move: 'chase', patrol: [[6, 9], [17, 9]], battle: 'a12_n3_slope2' },
-    { id: 'a12_e_hill1', room: 'a12h_hill', night: 3, move: 'chase', patrol: [[2, 10], [8, 10]], battle: 'a12_n3_hill1' },
+    // 段階324：コマを持たない砂嵐は、ぬしの近くに置かない（決め所の会話の前に戦闘を強いない。段階99）。中ほどの通りに
+    { id: 'a12_e_hill1', room: 'a12h_middle', night: 3, move: 'chase', patrol: [[16, 12], [21, 12]], battle: 'a12_n3_hill1' },
     { id: 'a12_e_hill2', room: 'a12h_hill', night: 3, patrol: [[14, 11], [19, 11]], battle: 'a12_n3_hill2' },
   ],
   // ぬしは坂の上の見晴らし台
@@ -519,6 +520,12 @@ export const A12_REWORK: AreaDef = {
     t.on === 'checkpoint' ? (t.scene === 'a12_clockshop' ? { ...t, room: 'a12h_middle', cell: [5, 8] } : { ...t, room: 'a12h_gate', cell: [17, 7] }) : t,
   ),
 };
+
+/**
+ * 段階324（docs/milestones/M3_explore_feel.md の 16-21。2026-12-02 開発者：本番にする）：1-2 の区画を新しい1-2 に差し替える。
+ * 物語の流れ・帰す画面・ライブラリ・狩りなど、AREAS.a12 を見る所はすべて新しい1-2 になる（前の 1-2 の部屋の定義は rooms.ts に残す）
+ */
+(AREAS as Record<string, AreaDef>).a12 = A12_REWORK;
 
 /**
  * 通りを行き交う人（2026-11-30。開発者：道の真ん中が空きすぎ）。1-1 の A11_CROWD と同じ仕組み：通り抜けられる写しの人々で、セピア色で少し透かす。

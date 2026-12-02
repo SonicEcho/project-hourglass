@@ -181,4 +181,13 @@ describe('新しい1-2 の入口（段階312）', () => {
     expect(s1.flags!.filter((x) => x.startsWith('follow:f:'))).toHaveLength(1);
     expect(s1.flags).toContain('x');
   });
+
+  it('段階324：新しい1-2 が本番（AREAS.a12）。写真はみなライブラリの一覧にあり、最後の一枚だけが4枚そろえた人の一枚', async () => {
+    const { AREAS, MEMORY_PHOTOS } = await import('../../src/data');
+    expect(AREAS.a12).toBe(area);
+    expect(AREAS.a12.rooms[0].id).toBe('a12h_gate');
+    const photos = area.gadgets!.filter((x) => x.kind === 'photo');
+    for (const g of photos) expect(MEMORY_PHOTOS.find((p) => p.id === g.id)?.area).toBe('a12');
+    expect(MEMORY_PHOTOS.filter((p) => p.area === 'a12' && p.secret).map((p) => p.id)).toEqual(['m12_last']);
+  });
 });

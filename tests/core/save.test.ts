@@ -329,12 +329,20 @@ describe('セーブ：今のデータに合わせて整える', () => {
   });
 
   it('探索の状態を読み戻す。知らない区画なら、探索の途中ではないことにする', () => {
-    // 1-2 の最初の部屋で確かめる（段階66から 1-2 は部屋が4つ）
-    const explore = { area: 'a12', room: 'showa_night', cell: [8, 29], checkpoint: [8, 29], checkpointRoom: 'showa_night', visited: ['showa_night'], openedChests: ['a12_chest_clock'], defeated: ['a12_e_gate'], seen: ['a12_first_koma'], cleared: false, koma: 3 };
+    // 1-2 の最初の部屋で確かめる（段階324 から 1-2 は新しい6部屋）
+    const explore = { area: 'a12', room: 'a12h_gate', cell: [1, 10], checkpoint: [1, 10], checkpointRoom: 'a12h_gate', visited: ['a12h_gate'], openedChests: ['a12_chest_clock'], defeated: ['a12_e_gate'], seen: ['a12_first_koma'], cleared: false, koma: 3 };
     const res = parseEdited((raw) => (raw.run.explore = explore));
     expect(res.ok && res.save.run.explore).toEqual(explore);
     const res2 = parseEdited((raw) => (raw.run.explore = { ...explore, area: 'gone' }));
     expect(res2.ok && res2.save.run.explore).toBeNull();
+    // 段階324：前の 1-2 の部屋のセーブは、新しい1-2 の最初の部屋から。倒した砂嵐・開けた宝箱・コマは残す
+    const old = { ...explore, room: 'showa_night', cell: [8, 29], checkpoint: [8, 29], checkpointRoom: 'showa_night', visited: ['showa_night'] };
+    const res3 = parseEdited((raw) => (raw.run.explore = old));
+    const got = res3.ok ? res3.save.run.explore : null;
+    expect(got?.room).toBe('a12h_gate');
+    expect(got?.defeated).toEqual(['a12_e_gate']);
+    expect(got?.openedChests).toEqual(['a12_chest_clock']);
+    expect(got?.koma).toBe(3);
   });
 
   it('進み具合がないものは読まない', () => {
