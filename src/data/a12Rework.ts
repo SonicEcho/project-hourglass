@@ -115,11 +115,11 @@ export const A12_GATE_PARTS: RoomPart[] = [
 
 /**
  * 段階313（docs/milestones/M3_explore_feel.md の 16-10）：商店街の中ほど。地面は入口の地面に、坂の上への石段（11〜16列）だけを貼った絵（map.a12h_middle_ground）。
- * 歩ける所は入口と同じで、上の店の帯の石段（12〜15列）だけ上の端まで上れる（坂の上の部屋ができたら、上の出入口にする。3晩目まで柵で閉じる）
+ * 歩ける所は入口と同じで、上の店の帯の石段（11〜15列。2026-12-02 左の縁まで広げた）だけ上の端まで上れる（坂の上の部屋ができたら、上の出入口にする。3晩目まで柵で閉じる）
  */
 const MIDDLE_GROUND = mark(
   Array.from({ length: 24 }, (_, r) =>
-    r < 5 ? '#'.repeat(12) + '.'.repeat(4) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
+    r < 5 ? '#'.repeat(11) + '.'.repeat(5) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
   ),
   [[7, 6, 'P'], [13, 6, 'P']],
 );
@@ -391,7 +391,8 @@ export const A12_REWORK: AreaDef = {
     { id: 'a12_wall_middle', room: 'a12h_gate', cells: box(23, 23, 6, 14), opens: 2 },
     { id: 'a12_wall_store', room: 'a12h_store', cells: box(7, 9, 1, 1), opens: 2 },
     // 中ほどの石段（坂の上へ）は3晩目から。2晩目までは柵の絵
-    { id: 'a12_wall_stairs', room: 'a12h_middle', cells: box(12, 15, 3, 4), opens: 3 },
+    // 2026-12-02（開発者：もう1マス左にもノイズ）：石段の左の縁（11列）まで
+    { id: 'a12_wall_stairs', room: 'a12h_middle', cells: box(11, 15, 3, 4), opens: 3 },
   ],
   hunt: {
     gathers: [
@@ -418,7 +419,8 @@ export const A12_REWORK: AreaDef = {
     { id: 'a12_e_runner', room: 'a12h_bath', until: 1, move: 'flee', patrol: [[11, 15]], battle: 'a12_runner' },
     // ---- 2晩目：コマは時計屋の前・電器屋の前の番人・坂の上り口 ----
     { id: 'a12_e_upper', room: 'a12h_middle', night: 2, patrol: [[3, 7], [9, 7]], battle: 'a12_n2_upper' },
-    { id: 'a12_e_alley2', room: 'a12h_middle', night: 2, patrol: [[11, 6], [16, 6]], battle: 'a12_n2_alley2' },
+    // 段階321：外れたチェーンを直すと、坂の上り口に現れる（地図の出来事 ev_chain）
+    { id: 'a12_e_alley2', room: 'a12h_middle', night: 2, hidden: true, patrol: [[11, 6], [16, 6]], battle: 'a12_n2_alley2' },
     { id: 'a12_e_guard', room: 'a12h_middle', night: 2, move: 'guard', patrol: [[19, 7]], look: [[0, 1], [0, 1], [-1, 0], [0, 1], [0, 1], [1, 0]], battle: 'a12_n2_guard', scene: 'a12_guard' },
     { id: 'a12_e_alley1', room: 'a12h_store', night: 2, until: 2, move: 'chase', patrol: [[2, 10], [20, 10]], battle: 'a12_n2_alley1' },
     { id: 'a12_e_lane1', room: 'a12h_lane', night: 2, until: 2, patrol: [[2, 14], [19, 14]], battle: 'a12_n2_lane1' },
@@ -439,9 +441,35 @@ export const A12_REWORK: AreaDef = {
     { id: 'a12_voice_tv', room: 'a12h_middle', cell: [17, 10], night: 2, until: 2, scene: 'a12_voice_tv', label: '電器屋の子ども', gift: { kind: 'weak', enemy: 'phoneNoise', element: 'ice', text: '電器屋の子ども「黒電話のおばけ、冷たくすると鳴りやむんだよ」\n（黒電話ノイズの弱点：氷 が分かった）' } },
     { id: 'a12_voice2_grocer', room: 'a12h_lane', cell: [5, 13], night: 2, until: 2, scene: 'a12_voice2_grocer', label: '八百屋', gift: { kind: 'weak', enemy: 'menkoNoise', element: 'fire', text: '八百屋「めんこの砂嵐は、火にくべりゃ一発さ」\n（めんこノイズの弱点：火 が分かった）' } },
     { id: 'a12_voice2_candy', room: 'a12h_store', cell: [10, 12], night: 2, until: 2, scene: 'a12_voice2_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「倉庫で冷やしてたラムネだよ。お飲み」\n（HP・MP が少し回復した）' } },
-    { id: 'a12_voice2_tobacco', room: 'a12h_middle', cell: [22, 7], night: 2, until: 2, scene: 'a12_voice2_tobacco', label: 'たばこ屋', gift: { kind: 'rest', rate: 0.3, text: 'たばこ屋「まあ座りな。ひと息ついてからでいい」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice2_tobacco', room: 'a12h_middle', cell: [22, 7], night: 2, until: 2, scene: 'a12_voice2_tobacco', label: 'たばこ屋', gift: { kind: 'hint', target: 'p_bikeshop', text: 'たばこ屋「坂の下で、自転車が止まってたよ。チェーンなら、横丁の自転車屋に頼むといい」\n（右上の地図に印が付いた）' } },
     { id: 'a12_voice3_grocer', room: 'a12h_middle', cell: [5, 8], night: 3, scene: 'a12_voice3_grocer', label: '八百屋', gift: { kind: 'rest', rate: 0.3, text: '八百屋「冷やしトマト、かじっていきな」\n（HP・MP が少し回復した）' } },
     { id: 'a12_voice3_candy', room: 'a12h_hill', cell: [18, 10], night: 3, scene: 'a12_voice3_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ここまで来たんだ。もうひと踏ん張りだよ」\n（HP・MP が少し回復した）' } },
+  ],
+  // 段階321（docs/milestones/M3_explore_feel.md の 16-18）：仕掛け。2晩目の外れたチェーン（横丁の自転車屋の主人を呼ぶ → 坂の上り口の砂嵐が出る）。
+  // 2晩目の番人（電器屋の前）は、見つかる範囲で出し抜く（仕組みは 1-1 と同じ）。1晩目の「清志さんについていく」は次の段階
+  gadgets: [
+    { id: 'p_bikeshop', room: 'a12h_lane', night: 2, cell: [1, 8], kind: 'item', mark: '工', label: '自転車屋の主人', done: '自転車屋の主人「チェーンが外れた？ 坂の手前だな。よし、道具を持っていってやる」\n（自転車屋の主人が、坂の上り口へ向かった）' },
+    { id: 'p_chain', room: 'a12h_middle', night: 2, cell: [10, 6], kind: 'use', needs: 'p_bikeshop', mark: '輪', label: '止まった自転車', need: '写しの二人の自転車が止まっている。……チェーンが外れているみたいだ', done: '自転車屋の主人が、手早くチェーンをかけ直した！' },
+    // 思い出の一枚（4枚＋最後の一枚）。絵とライブラリの一覧は、新しい1-2 を本番にする時に（今の 1-2 で「？？？」が出ないように）
+    { id: 'm12_tomato', room: 'a12h_gate', cell: [3, 6], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（八百屋の前）\n店先に、赤いトマトが山のように積んである。「退院祝いだ、持っていきな！」' },
+    { id: 'm12_ramune', room: 'a12h_store', cell: [21, 16], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（倉庫の前）\n氷の箱の中で、ラムネのびんが冷えている。「富美さんの好きなやつ、とっといたよ」' },
+    { id: 'm12_carrier', room: 'a12h_lane', night: 2, cell: [19, 12], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（横丁）\n自転車の荷台に、座布団がくくりつけてある。……乗る人のために、だれかが用意したらしい' },
+    { id: 'm12_radio', room: 'a12h_middle', night: 2, cell: [21, 12], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（電器屋の前）\nラジオを抱えた男の子が、自転車の二人に手をふっている。「おばちゃん、おかえり！」' },
+    { id: 'm12_last', room: 'a12h_hill', night: 3, cell: [16, 6], kind: 'photo', after: ['m12_tomato', 'm12_ramune', 'm12_carrier', 'm12_radio'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n夕焼けの坂の上で、自転車をこぐ人が、荷台のほうを振り返っている' },
+  ],
+  events: [
+    {
+      id: 'ev_chain',
+      room: 'a12h_middle',
+      when: { on: 'solved', flag: 'p_chain' },
+      steps: [
+        { do: 'camera', to: [13, 5], ms: 450 },
+        { do: 'say', name: 'あかり', text: 'チェーンが直った……あ、自転車が坂のほうへ' },
+        { do: 'shake' },
+        { do: 'spawn', enemy: 'a12_e_alley2' },
+        { do: 'say', name: 'ハルト', text: '待て、坂の前に砂嵐だ！' },
+      ],
+    },
   ],
   // 途中の会話は今の 1-2 のまま。チェックポイントは、入口の駄菓子屋の前（1晩目）・中ほどの時計屋の前（2晩目の始まり）・石段の下（3晩目の始まり）
   triggers: base.triggers.map((t) =>

@@ -133,4 +133,24 @@ describe('新しい1-2 の入口（段階312）', () => {
   it('段階320：コマを持たない砂嵐は、その晩だけ（until）', () => {
     for (const e of area.enemies) if (!(AREA_BATTLES[e.battle]?.koma ?? 0)) expect(e.until ?? e.night ?? 3).toBe(e.night ?? 1);
   });
+
+  it('段階321：外れたチェーンは、自転車屋の主人を呼んでから直す。直すと坂の上り口のコマを持つ砂嵐が出る', () => {
+    const g = (id: string) => area.gadgets!.find((x) => x.id === id)!;
+    expect(g('p_chain').needs).toBe('p_bikeshop');
+    const ev = area.events!.find((e) => e.id === 'ev_chain')!;
+    expect(ev.when).toEqual({ on: 'solved', flag: 'p_chain' });
+    const spawn = ev.steps.find((x) => x.do === 'spawn') as { enemy: string };
+    const e = area.enemies.find((x) => x.id === spawn.enemy)!;
+    expect(e.hidden).toBe(true);
+    expect(AREA_BATTLES[e.battle]?.koma).toBe(1);
+    // たばこ屋が、自転車屋の場所を教えてくれる
+    expect(area.talkers.some((t) => t.gift?.kind === 'hint' && t.gift.target === 'p_bikeshop')).toBe(true);
+  });
+
+  it('段階321：思い出の一枚は4枚と、4枚そろえた人だけの最後の一枚', () => {
+    const photos = area.gadgets!.filter((x) => x.kind === 'photo');
+    expect(photos).toHaveLength(5);
+    const last = photos.find((x) => x.after)!;
+    expect(last.after).toEqual(photos.filter((x) => !x.after).map((x) => x.id));
+  });
 });
