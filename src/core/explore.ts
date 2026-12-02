@@ -287,8 +287,9 @@ export interface AreaDef {
  */
 export interface AreaFollow extends InNight {
   id: string;
-  /** 歩く人の絵（台帳の id）と名前 */
+  /** 歩く人の絵（台帳の id。後ろ姿）と名前。side は横向きで右へ歩く絵（段階323。横へ歩く時に使い、左へは左右を返す） */
   image: string;
+  side?: string;
   label: string;
   near: number;
   lose: number;

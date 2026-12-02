@@ -1,6 +1,6 @@
 # 絵の「そのまま貼る一覧」
 
-**まだの絵：63 枚**（済んだ絵 432 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
+**まだの絵：69 枚**（済んだ絵 432 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
 
 - 枠の中の文を全部コピーして、ChatGPT に貼る。「添付」に書いたファイルを一緒に送る（リポジトリの中の場所。スマホなら GitHub の画面から保存して添付）
 - できた絵は「保存名」の名前で保存して、まとめて Claude に送る（Claude は、立ち絵の背景を抜いた後に `scripts/shrink_portraits.py` で縮め、差分は `scripts/portrait_parts.py` で作る）。切り抜き・縮小・台帳への記入・ゲームへのつなぎは Claude がする
@@ -11,7 +11,7 @@
 ## まだの絵
 
 - [AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）](#ar-新しい1-2地面の絵6枚と昭和の商店街の部品の箱3枚段階306)：7 枚
-- [AP. 地面も部品で組む試し：裏通りの部品の箱（段階291）](#ap-地面も部品で組む試し裏通りの部品の箱段階291)：20 枚
+- [AP. 地面も部品で組む試し：裏通りの部品の箱（段階291）](#ap-地面も部品で組む試し裏通りの部品の箱段階291)：26 枚
 - [AE. 新しい1-1 の仕掛け・宝箱の小物と部屋の絵（段階270）](#ae-新しい1-1-の仕掛け宝箱の小物と部屋の絵段階270)：1 枚
 - [AC. 脇役のまばたき・口パク（基本の1枚）](#ac-脇役のまばたき口パク基本の1枚)：13 枚
 - [AD. 口を開けた顔の、口を閉じた絵（口パク用）](#ad-口を開けた顔の口を閉じた絵口パク用)：22 枚
@@ -591,7 +591,103 @@ Draw each one completely FLAT on the ground, seen from the same camera (about 50
 Match the attached sheet EXACTLY in anime art style, warm sunset lighting and scale (one step is about one person's shoulder width). No people. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 27. 部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）
+#### 27. 1-2 の写しの人の二頭身（話せる人4人と清志さん）
+
+- 添付：`public/assets/sprites/walk_akari.webp（歩く二頭身のあかり。絵柄と大きさの見本）`、`crowd_a12_chibi.png（届いた昭和の通行人。時代の服装と大きさの見本）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志。顔・髪・服の見本）`
+- 保存名：`talkers_a12_chibi.png`
+- メモ：上の段と下の段の左が、新しい1-2 の話せる写しの人（駄菓子屋のおばあちゃん・八百屋・たばこ屋・電器屋の子ども）。下の段の真ん中と右が、1晩目についていく清志さん（後ろ姿・横向きで歩く）。清志さんの顔は描かない（富美が覚えているのは後ろ姿だけ）
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A sheet of chibi characters for a top-down 2D RPG on mobile. Match the attached chibi sprite sheets EXACTLY in art style, two-heads-tall proportions, outline thickness and the size of the character in each cell.
+Layout: a grid of 2 rows by 3 columns on a plain pure white background, every cell exactly the same size (square), one character standing in the middle of each cell, feet on the same baseline about three quarters down the cell, at exactly the same scale. No ground, no shadow, no text, no grid lines.
+These are people of a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era), seen in the warm sunset light. Everyday clothes of the late 1980s.
+- Row 1, column 1: a small, kind old woman who runs a candy shop (dagashiya): white hair in a bun, a plain summer kimono-style top with a white apron (kappogi), holding a bottle of ramune. Front view, smiling, a small friendly gesture.
+- Row 1, column 2: a loud, cheerful greengrocer in his fifties: a twisted towel headband, a dark apron with a big front pocket over a white undershirt, rubber boots, holding up a red tomato. Front view.
+- Row 1, column 3: a quiet old tobacco shop keeper in his seventies: round glasses, a gray cardigan over a white shirt, a small cigarette box in his hand (no letters). Front view, a gentle nod.
+- Row 2, column 1: an 8-year-old boy, the son of the electronics shop: short hair, a striped T-shirt and shorts, hugging a small portable transistor radio with both arms (no letters). Front view, beaming.
+- Row 2, column 2: the man in the attached portrait (Kiyoshi, about 45 years old), seen from BEHIND (back view): the same hair and clothes as the portrait (a short-sleeved shirt and work trousers), shoulders a little stiff, walking away. We do not see his face.
+- Row 2, column 3: the same man Kiyoshi seen from the SIDE, walking to the RIGHT with a steady stride, his face mostly turned away from the viewer.
+Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.
+```
+
+#### 28. 思い出の一枚（1-2）：八百屋の前
+
+- 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
+- 保存名：`photo_m12_tomato.png`
+- メモ：1晩目（入口）。清志さんが富美さんを迎えに行く前の支度
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A single nostalgic memory photograph for a story RPG. Landscape 4:3 image. It should look like an old printed photo taken in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era): warm faded sepia tones with only soft hints of the original colors, slight film grain, gentle light leaks and soft focus at the edges, as if remembered. Do not draw a photo frame or border; the picture fills the whole image.
+The couple are the man and the woman in the attached portraits: Kiyoshi, a man of about 45, and Fumi, his wife of about 42, who has just come home from a month in hospital. Keep their hairstyles and clothes as in the portraits, drawn as small figures in a scene (not close-up portraits). Kiyoshi is always seen from behind or from the side with his face turned away, unless the scene says otherwise.
+Scene: in front of a greengrocer's shop at sunset, with crates of vegetables and a mountain of red tomatoes. The cheerful greengrocer in a towel headband pushes a paper bag full of tomatoes into Kiyoshi's hands, laughing ("a gift for her homecoming"). Kiyoshi, seen from behind, bows his head a little, embarrassed. Shoppers blurred in the background.
+Absolutely no letters or text anywhere, no watermark.
+```
+
+#### 29. 思い出の一枚（1-2）：倉庫の前の冷えたラムネ
+
+- 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
+- 保存名：`photo_m12_ramune.png`
+- メモ：1晩目（倉庫の路地）。富美さんの好きなラムネ
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A single nostalgic memory photograph for a story RPG. Landscape 4:3 image. It should look like an old printed photo taken in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era): warm faded sepia tones with only soft hints of the original colors, slight film grain, gentle light leaks and soft focus at the edges, as if remembered. Do not draw a photo frame or border; the picture fills the whole image.
+The couple are the man and the woman in the attached portraits: Kiyoshi, a man of about 45, and Fumi, his wife of about 42, who has just come home from a month in hospital. Keep their hairstyles and clothes as in the portraits, drawn as small figures in a scene (not close-up portraits). Kiyoshi is always seen from behind or from the side with his face turned away, unless the scene says otherwise.
+Scene: behind a small candy shop, in front of an old tin warehouse at sunset. A small old woman in a white apron lifts two bottles of ramune out of a cooler box full of ice and hands them to Kiyoshi, seen from behind. Drops of water shine on the cold glass bottles.
+Absolutely no letters or text anywhere, no watermark.
+```
+
+#### 30. 思い出の一枚（1-2）：荷台の座布団
+
+- 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
+- 保存名：`photo_m12_carrier.png`
+- メモ：2晩目（横丁）。乗る人のために、だれかが用意した
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A single nostalgic memory photograph for a story RPG. Landscape 4:3 image. It should look like an old printed photo taken in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era): warm faded sepia tones with only soft hints of the original colors, slight film grain, gentle light leaks and soft focus at the edges, as if remembered. Do not draw a photo frame or border; the picture fills the whole image.
+The couple are the man and the woman in the attached portraits: Kiyoshi, a man of about 45, and Fumi, his wife of about 42, who has just come home from a month in hospital. Keep their hairstyles and clothes as in the portraits, drawn as small figures in a scene (not close-up portraits). Kiyoshi is always seen from behind or from the side with his face turned away, unless the scene says otherwise.
+Scene: a black, sturdy old bicycle parked on its stand in a narrow side street, in front of a small bicycle shop at sunset. A soft flat floor cushion (zabuton) with a faded flower pattern is carefully tied onto the rear carrier with a cord, so that someone can sit on it comfortably. No people in the picture, only the bicycle and the long evening shadows.
+Absolutely no letters or text anywhere, no watermark.
+```
+
+#### 31. 思い出の一枚（1-2）：ラジオを抱えた男の子
+
+- 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
+- 保存名：`photo_m12_radio.png`
+- メモ：2晩目（中ほど）。商店街じゅうが「おかえり」と迎える
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A single nostalgic memory photograph for a story RPG. Landscape 4:3 image. It should look like an old printed photo taken in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era): warm faded sepia tones with only soft hints of the original colors, slight film grain, gentle light leaks and soft focus at the edges, as if remembered. Do not draw a photo frame or border; the picture fills the whole image.
+The couple are the man and the woman in the attached portraits: Kiyoshi, a man of about 45, and Fumi, his wife of about 42, who has just come home from a month in hospital. Keep their hairstyles and clothes as in the portraits, drawn as small figures in a scene (not close-up portraits). Kiyoshi is always seen from behind or from the side with his face turned away, unless the scene says otherwise.
+Scene: in front of an electronics shop with boxy televisions in the window, at sunset. An 8-year-old boy hugging a small transistor radio waves happily at a bicycle passing by. On the bicycle, Kiyoshi pedals, seen from behind, and Fumi sits sideways on the cushion on the rear carrier, holding his shirt, smiling and waving back at the boy. Shopkeepers in the background turn to watch them, smiling.
+Absolutely no letters or text anywhere, no watermark.
+```
+
+#### 32. 思い出の一枚（1-2）：最後の一枚
+
+- 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
+- 保存名：`photo_m12_last.png`
+- メモ：3晩目（坂の上）。4枚そろえた人だけ。清志さんの顔が、ここで初めて見える（逆光で半分）
+
+```
+Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, warm dusk-toned palette (amber orange and indigo), nostalgic and emotional mood. No text, no watermark, no signature.
+
+A single nostalgic memory photograph for a story RPG. Landscape 4:3 image. It should look like an old printed photo taken in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era): warm faded sepia tones with only soft hints of the original colors, slight film grain, gentle light leaks and soft focus at the edges, as if remembered. Do not draw a photo frame or border; the picture fills the whole image.
+The couple are the man and the woman in the attached portraits: Kiyoshi, a man of about 45, and Fumi, his wife of about 42, who has just come home from a month in hospital. Keep their hairstyles and clothes as in the portraits, drawn as small figures in a scene (not close-up portraits). Kiyoshi is always seen from behind or from the side with his face turned away, unless the scene says otherwise.
+Scene: at the top of a gentle hill road above the town, at sunset, with the whole town glowing orange below. Kiyoshi, on the bicycle, has stopped pedaling and turns his head back over his shoulder toward Fumi sitting on the rear carrier; we see his face only in soft profile, half hidden by the backlight, a little embarrassed. Fumi looks at him, surprised, her eyes shining. The long shadows of the two stretch down the hill.
+Absolutely no letters or text anywhere, no watermark.
+```
+
+#### 33. 部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）
 
 - 添付：`parts_a12_shops_front.png（届いた正面向きの店8軒。絵柄・角度・大きさ・幅の見本）`、`docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。並べた様子の見本）`
 - 保存名：`parts_a12_shops_front2.png`
@@ -616,7 +712,7 @@ Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50
 
 新しい1-1（デバッグメニューの「試しの切り替え」の「新しい1-1」）は、部屋の絵がなく、仕掛けと宝箱も仮の印（ひし形・四角）で、良さが伝わりにくかった（2026-11-23 開発者）。`docs/milestones/M3_explore_feel.md` の 7.。**先に小物の3枚**（届けばマス目の部屋のままでも絵に替わる）、**次に部屋の6枚**。小物は白い背景のまま送ってくれればよい（Claude が1つずつ切り出す）。部屋の絵は、毎回その部屋の下絵（`docs/sketches/a11_art/room_<部屋>.png`）と、絵柄の見本の今の入口の地図（`public/assets/maps/fest_gate.webp`）を添付する
 
-#### 28. 部屋4：縁日の広場（作り直し）
+#### 34. 部屋4：縁日の広場（作り直し）
 
 - 添付：`map_fest2_gate.png（届いた縁日の入口の絵）`
 - 保存名：`map_fest2_plaza.png`
@@ -646,7 +742,7 @@ Absolutely no letters or text anywhere: signs, banners and posters are blank or 
 
 基本の1枚の絵をそのまま直して、目だけ閉じた絵と、口だけ開けた絵を作る（けんたと同じ作り方。`scripts/portrait_parts.py`）。台詞の多い人から順。目を閉じて笑っている絵（五郎・初江）は、まばたきが要らない。口を開けて笑っている絵は、口パクが要らない。表情違いが届いたら、その表情の分は後で足す。毎回その人の基本の1枚を添付する。構図が少しでも動いたら作り直す
 
-#### 29. 写しのしおり：口を開けた絵（作り直し）
+#### 35. 写しのしおり：口を開けた絵（作り直し）
 
 - 添付：`public/assets/portraits/past_shiori_normal.webp`
 - 保存名：`past_shiori_talk_src.png`
@@ -657,7 +753,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 30. 写しの勇夫：目を閉じた絵
+#### 36. 写しの勇夫：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp`
 - 保存名：`past_isamu_blink_src.png`
@@ -667,7 +763,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 31. 写しの勇夫：口を開けた絵
+#### 37. 写しの勇夫：口を開けた絵
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp`
 - 保存名：`past_isamu_talk_src.png`
@@ -677,7 +773,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 32. 写しの昇平：目を閉じた絵
+#### 38. 写しの昇平：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_blink_src.png`
@@ -687,7 +783,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 33. 写しの昇平：口を開けた絵
+#### 39. 写しの昇平：口を開けた絵
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_talk_src.png`
@@ -697,7 +793,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 34. 善次：目を閉じた絵
+#### 40. 善次：目を閉じた絵
 
 - 添付：`public/assets/portraits/zenji_smile.webp`
 - 保存名：`zenji_blink_src.png`
@@ -707,7 +803,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 35. 善次：口を開けた絵
+#### 41. 善次：口を開けた絵
 
 - 添付：`public/assets/portraits/zenji_smile.webp`
 - 保存名：`zenji_talk_src.png`
@@ -717,7 +813,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 36. 写しの寿美：目を閉じた絵
+#### 42. 写しの寿美：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_sumi_smile.webp`
 - 保存名：`past_sumi_blink_src.png`
@@ -727,7 +823,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 37. 写しの寿美：口を開けた絵
+#### 43. 写しの寿美：口を開けた絵
 
 - 添付：`public/assets/portraits/past_sumi_smile.webp`
 - 保存名：`past_sumi_talk_src.png`
@@ -737,7 +833,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 38. 写しのおじいちゃん：目を閉じた絵
+#### 44. 写しのおじいちゃん：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_grandpa_normal.webp`
 - 保存名：`past_grandpa_blink_src.png`
@@ -747,7 +843,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 39. 写しのおじいちゃん：口を開けた絵
+#### 45. 写しのおじいちゃん：口を開けた絵
 
 - 添付：`public/assets/portraits/past_grandpa_normal.webp`
 - 保存名：`past_grandpa_talk_src.png`
@@ -757,7 +853,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 40. だいち：目を閉じた絵
+#### 46. だいち：目を閉じた絵
 
 - 添付：`public/assets/portraits/daichi_smile.webp`
 - 保存名：`daichi_blink_src.png`
@@ -767,7 +863,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 41. だいち：口を開けた絵
+#### 47. だいち：口を開けた絵
 
 - 添付：`public/assets/portraits/daichi_smile.webp`
 - 保存名：`daichi_talk_src.png`
@@ -781,7 +877,7 @@ Change only the mouth: open it slightly, as in the middle of speaking a word (a 
 
 元の絵が口を開けている表情は、話していても口が止まって見える（開発者と決めた：口を閉じた絵を足す）。ゲームは、話していない時にこの絵を重ね、話す間は重ねたり外したりして開け閉めする。台詞の多い順。大笑い・泣き顔のように、開いているのが自然な顔は頼まない。毎回その表情の絵を添付する。構図が少しでも動いたら作り直す
 
-#### 42. みお：smileの口を閉じた絵（台本で204行）
+#### 48. みお：smileの口を閉じた絵（台本で204行）
 
 - 添付：`public/assets/portraits/mio_smile.webp`
 - 保存名：`mio_smile_closed_src.png`
@@ -791,7 +887,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 43. あかり：smileの口を閉じた絵（台本で85行）
+#### 49. あかり：smileの口を閉じた絵（台本で85行）
 
 - 添付：`public/assets/portraits/akari_smile.webp`
 - 保存名：`akari_smile_closed_src.png`
@@ -801,7 +897,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 44. 富美：smileの口を閉じた絵（台本で35行）
+#### 50. 富美：smileの口を閉じた絵（台本で35行）
 
 - 添付：`public/assets/portraits/fumi_smile.webp`
 - 保存名：`fumi_smile_closed_src.png`
@@ -811,7 +907,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 45. ゆうま：smileの口を閉じた絵（台本で32行）
+#### 51. ゆうま：smileの口を閉じた絵（台本で32行）
 
 - 添付：`public/assets/portraits/yuma_smile.webp`
 - 保存名：`yuma_smile_closed_src.png`
@@ -821,7 +917,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 46. 写しの正雄：smileの口を閉じた絵（台本で26行）
+#### 52. 写しの正雄：smileの口を閉じた絵（台本で26行）
 
 - 添付：`public/assets/portraits/past_masaru_smile.webp`
 - 保存名：`past_masaru_smile_closed_src.png`
@@ -831,7 +927,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 47. 写しのゆうま：smileの口を閉じた絵（台本で18行）
+#### 53. 写しのゆうま：smileの口を閉じた絵（台本で18行）
 
 - 添付：`public/assets/portraits/past_yuma_smile.webp`
 - 保存名：`past_yuma_smile_closed_src.png`
@@ -841,7 +937,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 48. 写しの静江：smileの口を閉じた絵（台本で18行）
+#### 54. 写しの静江：smileの口を閉じた絵（台本で18行）
 
 - 添付：`public/assets/portraits/past_shizue_smile.webp`
 - 保存名：`past_shizue_smile_closed_src.png`
@@ -851,7 +947,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 49. 子りく：proudの口を閉じた絵（台本で16行）
+#### 55. 子りく：proudの口を閉じた絵（台本で16行）
 
 - 添付：`public/assets/portraits/young_riku_proud.webp`
 - 保存名：`young_riku_proud_closed_src.png`
@@ -861,7 +957,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 50. 写しのひなの：smileの口を閉じた絵（台本で16行）
+#### 56. 写しのひなの：smileの口を閉じた絵（台本で16行）
 
 - 添付：`public/assets/portraits/past_hinano_smile.webp`
 - 保存名：`past_hinano_smile_closed_src.png`
@@ -871,7 +967,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 51. 正雄：smileの口を閉じた絵（台本で15行）
+#### 57. 正雄：smileの口を閉じた絵（台本で15行）
 
 - 添付：`public/assets/portraits/masaru_smile.webp`
 - 保存名：`masaru_smile_closed_src.png`
@@ -881,7 +977,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 52. 子あかり：smileの口を閉じた絵（台本で14行）
+#### 58. 子あかり：smileの口を閉じた絵（台本で14行）
 
 - 添付：`public/assets/portraits/young_akari_smile.webp`
 - 保存名：`young_akari_smile_closed_src.png`
@@ -891,7 +987,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 53. 写しの富美：smileの口を閉じた絵（台本で14行）
+#### 59. 写しの富美：smileの口を閉じた絵（台本で14行）
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp`
 - 保存名：`past_fumi_smile_closed_src.png`
@@ -901,7 +997,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 54. 勇夫：smileの口を閉じた絵（台本で12行）
+#### 60. 勇夫：smileの口を閉じた絵（台本で12行）
 
 - 添付：`public/assets/portraits/isamu_smile.webp`
 - 保存名：`isamu_smile_closed_src.png`
@@ -911,7 +1007,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 55. 昇平：smileの口を閉じた絵（台本で11行）
+#### 61. 昇平：smileの口を閉じた絵（台本で11行）
 
 - 添付：`public/assets/portraits/noboru_smile.webp`
 - 保存名：`noboru_smile_closed_src.png`
@@ -921,7 +1017,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 56. さき：smileの口を閉じた絵（台本で9行）
+#### 62. さき：smileの口を閉じた絵（台本で9行）
 
 - 添付：`public/assets/portraits/saki_smile.webp`
 - 保存名：`saki_smile_closed_src.png`
@@ -931,7 +1027,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 57. しおり：smileの口を閉じた絵（台本で9行）
+#### 63. しおり：smileの口を閉じた絵（台本で9行）
 
 - 添付：`public/assets/portraits/shiori_smile.webp`
 - 保存名：`shiori_smile_closed_src.png`
@@ -941,7 +1037,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 58. 茂雄：smileの口を閉じた絵（台本で8行）
+#### 64. 茂雄：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/shigeru_smile.webp`
 - 保存名：`shigeru_smile_closed_src.png`
@@ -951,7 +1047,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 59. 写しの千代：smileの口を閉じた絵（台本で8行）
+#### 65. 写しの千代：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_chiyo_smile.webp`
 - 保存名：`past_chiyo_smile_closed_src.png`
@@ -961,7 +1057,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 60. 写しの昇平：smileの口を閉じた絵（台本で8行）
+#### 66. 写しの昇平：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_smile_closed_src.png`
@@ -971,7 +1067,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 61. 写しのたいち：smileの口を閉じた絵（台本で8行）
+#### 67. 写しのたいち：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_taichi_smile.webp`
 - 保存名：`past_taichi_smile_closed_src.png`
@@ -981,7 +1077,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 62. ペトラ：smileの口を閉じた絵（台本で5行）
+#### 68. ペトラ：smileの口を閉じた絵（台本で5行）
 
 - 添付：`public/assets/portraits/petra_smile.webp`
 - 保存名：`petra_smile_closed_src.png`
@@ -991,7 +1087,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 63. 写しのしおり：smileの口を閉じた絵（台本で5行）
+#### 69. 写しのしおり：smileの口を閉じた絵（台本で5行）
 
 - 添付：`public/assets/portraits/past_shiori_smile.webp`
 - 保存名：`past_shiori_smile_closed_src.png`
