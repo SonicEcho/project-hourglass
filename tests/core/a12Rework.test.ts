@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, checkNights, isWalkable, nightArea, partCells, reachableCells, roomPositions } from '../../src/core';
+import { areaGrid, checkArea, checkNights, followIndex, followRestart, followWaits, isWalkable, nightArea, partCells, reachableCells, roomPositions, setFollowIndex } from '../../src/core';
 import { AREA_BATTLES, A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
@@ -152,5 +152,31 @@ describe('新しい1-2 の入口（段階312）', () => {
     expect(photos).toHaveLength(5);
     const last = photos.find((x) => x.after)!;
     expect(last.after).toEqual(photos.filter((x) => !x.after).map((x) => x.id));
+  });
+
+  it('段階322：清志さんについていく。最初と部屋の出入口で待ち、見失ったら最後の店から。着くと倉庫の前のコマを持つ砂嵐が出る', () => {
+    const f = area.follow![0];
+    expect(f.stops[0].room).toBe('a12h_gate');
+    expect(f.stops.at(-1)!.room).toBe('a12h_store');
+    // 部屋が変わる所は、つながった出入口の順（入口 → 銭湯の裏 → 倉庫の路地）
+    expect([...new Set(f.stops.map((x) => x.room))]).toEqual(['a12h_gate', 'a12h_bath', 'a12h_store']);
+    expect(followWaits(f, 0)).toBe(true);
+    expect(followWaits(f, 2)).toBe(true);
+    expect(followWaits(f, 1)).toBe(false);
+    expect(followRestart(f, 3)).toBe(1);
+    expect(followRestart(f, 7)).toBe(4);
+    expect(followRestart(f, 0)).toBe(0);
+    const ev = area.events!.find((e) => e.when.on === 'solved' && e.when.flag === f.id)!;
+    const spawn = ev.steps.find((x) => x.do === 'spawn') as { enemy: string };
+    expect(AREA_BATTLES[area.enemies.find((e) => e.id === spawn.enemy)!.battle]?.koma).toBe(1);
+  });
+
+  it('段階322：ついていく進み具合は、状態の flag に覚え、書き換えると前のものは消える', () => {
+    const s0 = { area: 'a12', room: 'a12h_gate', cell: [1, 10] as [number, number], checkpoint: [1, 10] as [number, number], defeated: [], openedChests: [], koma: 0, visited: [], flags: ['x'] } as unknown as Parameters<typeof followIndex>[0];
+    expect(followIndex(s0, 'f')).toBe(0);
+    const s1 = setFollowIndex(setFollowIndex(s0, 'f', 2), 'f', 4);
+    expect(followIndex(s1, 'f')).toBe(4);
+    expect(s1.flags!.filter((x) => x.startsWith('follow:f:'))).toHaveLength(1);
+    expect(s1.flags).toContain('x');
   });
 });

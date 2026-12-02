@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { battleSceneFor, keepChainWeak, knownChainWeak } from './chainEncounter';
 import { ensureDigHero, type DigHeroSprite } from './digArt';
 import { applyMapBlur, followMapBlur } from './exploreLook';
-import type { AreaDef, AreaEnemy, AreaEvent, AreaTrigger, EnemyMind, EnemyMove, ExploreState, GridCell, GridMap, RoomDef } from '../core';
+import type { AreaDef, AreaEnemy, AreaEvent, AreaFollow, AreaTrigger, EnemyMind, EnemyMove, ExploreState, GridCell, GridMap, RoomDef } from '../core';
+import { followIndex, followRestart, followWaits, setFollowIndex } from '../core';
 import {
   closedWalls,
   unvisitedDoors,
@@ -232,6 +233,8 @@ export class ExploreScene extends Phaser.Scene {
   private messageTimer?: Phaser.Time.TimerEvent;
   /** 案内が消えた後に、帯に出す「もう一度見る」（段階98） */
   private messageHint?: Phaser.GameObjects.Text;
+  /** ついていく仕掛け（段階322）：今の部屋を歩いている写しの人 */
+  private follower?: { def: AreaFollow; sprite: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Ellipse; i: number; cell: GridCell; mode: 'wait' | 'walk' | 'pause' | 'gone' };
   /** 案内の帯（段階318：新しい地図の部屋では、案内が消えたら薄くする） */
   private messageBand?: Phaser.GameObjects.Rectangle;
   /** 最後に出した案内（帯をタップすると、もう一度出す） */
@@ -291,6 +294,8 @@ export class ExploreScene extends Phaser.Scene {
     this.eventRunning = false;
     this.world = undefined;
     this.pausedTweens = [];
+    // 段階322：開き直した時に、前の画面のついていく人を残さない
+    this.follower = undefined;
 
     let state = run.explore?.area === area.id ? run.explore : startExplore(area);
     // 段階262：今の1-1 と新しい1-1 を切り替えた時、部屋が合わなければ、残せる物（倒した敵・開けた宝箱・コマ）を残して最初の部屋から
@@ -805,6 +810,7 @@ export class ExploreScene extends Phaser.Scene {
       this.moveDancers(0);
     }
     this.paintCrowd();
+    this.placeFollower(room, sortLayer);
     // ボスの印
     if (this.bossHere()) {
       const [bc, br] = area.boss.cell;
@@ -1101,6 +1107,7 @@ export class ExploreScene extends Phaser.Scene {
       }
       this.updateSight();
     }
+    this.updateFollower();
     for (const e of this.enemies) {
       if (Phaser.Math.Distance.Between(e.sprite.x, e.sprite.y, this.player.x, this.player.y) < T * 0.6) {
         // 段階263：見つかる前に触れたら不意打ち
@@ -1704,6 +1711,138 @@ export class ExploreScene extends Phaser.Scene {
       const target = behind ? 0.45 : 1;
       if (im.alpha !== target) im.setAlpha(Math.abs(target - im.alpha) < 0.03 ? target : Phaser.Math.Linear(im.alpha, target, 0.25));
     }
+  }
+
+  /** 段階322：ついていく仕掛けの写しの人を、最後に着いた場所に置く（その場所が今の部屋の時だけ） */
+  private placeFollower(room: RoomDef, layer: Phaser.GameObjects.Container): void {
+    this.follower = undefined;
+    for (const f of this.area.follow ?? []) {
+      if (!inNight(f, this.night) || (this.state.flags ?? []).includes(f.id) || !hasImage(this, f.image)) continue;
+      const i = followIndex(this.state, f.id);
+      const stop = f.stops[i];
+      if (!stop || stop.room !== room.id) continue;
+      const [x, y] = [(stop.cell[0] + 0.5) * T, (stop.cell[1] + 1) * T - 2];
+      const ring = this.add.ellipse(x, y - 3, T * 1.1, T * 0.42, CROWD_LOOK.talkerGlow.color, CROWD_LOOK.talkerGlow.alpha).setStrokeStyle(2, CROWD_LOOK.talkerGlow.ring, 0.9);
+      ring.setData('foot', y - 1);
+      const im = this.add.image(x, y, f.image).setOrigin(0.5, 1);
+      im.setScale((T * 1.5) / im.height).setTint(0xf2e2c8).setAlpha(0.92);
+      im.setData('foot', y);
+      layer.add([ring, im]);
+      this.tweens.add({ targets: ring, alpha: 0.35, yoyo: true, repeat: -1, duration: 800 });
+      this.follower = { def: f, sprite: im, ring, i, cell: stop.cell, mode: 'wait' };
+    }
+  }
+
+  /** 段階322：ついていく仕掛け。待つ場所では主人公が近づくと歩き出し、歩いている間に離れすぎると見失う */
+  private updateFollower(): void {
+    const F = this.follower;
+    if (!F || F.mode === 'gone') return;
+    const f = F.def;
+    const [pc, pr] = this.state.cell;
+    const d = Math.max(Math.abs(pc - F.cell[0]), Math.abs(pr - F.cell[1]));
+    if (F.mode === 'wait') {
+      if (d > f.near) return;
+      const next = f.stops[F.i + 1];
+      // 部屋の出入口：次の部屋へ（主人公が同じ出入口を通ると、次の部屋で待っている）
+      if (next && next.room !== f.stops[F.i].room) {
+        F.mode = 'gone';
+        this.tweens.add({ targets: [F.sprite, F.ring], alpha: 0, duration: 500 });
+        this.state = setFollowIndex(this.state, f.id, F.i + 1);
+        this.keep(this.state);
+        return;
+      }
+      this.followNext();
+      return;
+    }
+    if (d > f.lose) this.followLose();
+  }
+
+  /** 次の場所へ歩く */
+  private followNext(): void {
+    const F = this.follower;
+    if (!F) return;
+    const f = F.def;
+    const to = f.stops[F.i + 1];
+    if (!to) return;
+    const path = findPath(this.map, F.cell, to.cell) ?? [];
+    F.mode = 'walk';
+    const step = (k: number): void => {
+      if (this.follower !== F || F.mode !== 'walk') return;
+      if (k >= path.length) {
+        this.followArrive();
+        return;
+      }
+      const [c, r] = path[k];
+      if (c !== F.cell[0]) F.sprite.setFlipX(c < F.cell[0]);
+      const y = (r + 1) * T - 2;
+      this.tweens.add({ targets: F.sprite, x: (c + 0.5) * T, y, duration: f.stepMs, onUpdate: () => F.sprite.setData('foot', F.sprite.y) });
+      this.tweens.add({ targets: F.ring, x: (c + 0.5) * T, y: y - 3, duration: f.stepMs, onUpdate: () => F.ring.setData('foot', F.ring.y - 1), onComplete: () => {
+        F.cell = [c, r];
+        step(k + 1);
+      } });
+    };
+    step(0);
+  }
+
+  /** 次の場所に着いた：覚えて、最後なら終わり、出入口なら待つ、店なら立ち止まってから次へ */
+  private followArrive(): void {
+    const F = this.follower;
+    if (!F) return;
+    const f = F.def;
+    F.i += 1;
+    this.state = setFollowIndex(this.state, f.id, F.i);
+    this.keep(this.state);
+    if (F.i >= f.stops.length - 1) {
+      this.followDone();
+      return;
+    }
+    if (followWaits(f, F.i)) {
+      F.mode = 'wait';
+      return;
+    }
+    F.mode = 'pause';
+    this.time.delayedCall(f.stops[F.i].pause ?? 0, () => {
+      if (this.follower === F && F.mode === 'pause') this.followNext();
+    });
+  }
+
+  /** 見失った：消えて、最後に立ち寄った店の前にまた現れる（その店が今の部屋の時） */
+  private followLose(): void {
+    const F = this.follower;
+    if (!F) return;
+    const f = F.def;
+    F.mode = 'gone';
+    this.tweens.killTweensOf([F.sprite, F.ring]);
+    this.tweens.add({ targets: [F.sprite, F.ring], alpha: 0, duration: 400 });
+    const back = followRestart(f, F.i);
+    this.state = setFollowIndex(this.state, f.id, back);
+    this.keep(this.state);
+    this.say(f.lost);
+    const stop = f.stops[back];
+    if (stop.room !== this.room.id) return;
+    this.time.delayedCall(900, () => {
+      if (this.follower !== F) return;
+      const [x, y] = [(stop.cell[0] + 0.5) * T, (stop.cell[1] + 1) * T - 2];
+      F.sprite.setPosition(x, y).setData('foot', y);
+      F.ring.setPosition(x, y - 3).setData('foot', y - 1);
+      F.i = back;
+      F.cell = stop.cell;
+      this.tweens.add({ targets: F.sprite, alpha: 0.92, duration: 500 });
+      this.tweens.add({ targets: F.ring, alpha: CROWD_LOOK.talkerGlow.alpha, duration: 500 });
+      F.mode = 'wait';
+    });
+  }
+
+  /** 最後の場所に着いた：消えて、flag を付け、続きの地図の出来事を起こす */
+  private followDone(): void {
+    const F = this.follower;
+    if (!F) return;
+    F.mode = 'gone';
+    this.tweens.add({ targets: [F.sprite, F.ring], alpha: 0, duration: 700 });
+    this.state = { ...this.state, flags: [...(this.state.flags ?? []), F.def.id] };
+    this.keep(this.state);
+    const ev = pendingEvent(this.area, this.state, this.night, this.state.room, { on: 'solved', flag: F.def.id });
+    if (ev) this.time.delayedCall(700, () => void this.runEvent(ev));
   }
 
   /** 段階319：地面にじかに描く平らな物（足もとの下の端・真ん中にそろえる。before があれば、その前に入れる） */

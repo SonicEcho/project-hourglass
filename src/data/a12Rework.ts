@@ -412,7 +412,8 @@ export const A12_REWORK: AreaDef = {
     // ---- 1晩目：コマは八百屋の前・駄菓子屋の前・倉庫の奥 ----
     { id: 'a12_e_gate', room: 'a12h_gate', patrol: [[2, 8], [8, 8]], battle: 'a12_n1_gate' },
     { id: 'a12_e_lower', room: 'a12h_gate', move: 'chase', patrol: [[14, 7], [10, 7]], battle: 'a12_n1_lower' },
-    { id: 'a12_e_middle', room: 'a12h_store', patrol: [[12, 17], [21, 17]], battle: 'a12_n1_mid' },
+    // 段階322：清志さんについていくと、倉庫の前に現れる（地図の出来事 ev_follow）
+    { id: 'a12_e_middle', room: 'a12h_store', hidden: true, patrol: [[12, 17], [21, 17]], battle: 'a12_n1_mid' },
     { id: 'a12_e_entry', room: 'a12h_gate', until: 1, patrol: [[14, 13], [21, 13]], battle: 'a12_n1_entry' },
     { id: 'a12_e_tobacco', room: 'a12h_bath', until: 1, move: 'chase', patrol: [[4, 10], [14, 10]], battle: 'a12_n1_tobacco' },
     // 銭湯の裏の空き地の逃げる砂嵐（段階59）
@@ -446,7 +447,7 @@ export const A12_REWORK: AreaDef = {
     { id: 'a12_voice3_candy', room: 'a12h_hill', cell: [18, 10], night: 3, scene: 'a12_voice3_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ここまで来たんだ。もうひと踏ん張りだよ」\n（HP・MP が少し回復した）' } },
   ],
   // 段階321（docs/milestones/M3_explore_feel.md の 16-18）：仕掛け。2晩目の外れたチェーン（横丁の自転車屋の主人を呼ぶ → 坂の上り口の砂嵐が出る）。
-  // 2晩目の番人（電器屋の前）は、見つかる範囲で出し抜く（仕組みは 1-1 と同じ）。1晩目の「清志さんについていく」は次の段階
+  // 2晩目の番人（電器屋の前）は、見つかる範囲で出し抜く（仕組みは 1-1 と同じ）。1晩目の「清志さんについていく」は follow
   gadgets: [
     { id: 'p_bikeshop', room: 'a12h_lane', night: 2, cell: [1, 8], kind: 'item', mark: '工', label: '自転車屋の主人', done: '自転車屋の主人「チェーンが外れた？ 坂の手前だな。よし、道具を持っていってやる」\n（自転車屋の主人が、坂の上り口へ向かった）' },
     { id: 'p_chain', room: 'a12h_middle', night: 2, cell: [10, 6], kind: 'use', needs: 'p_bikeshop', mark: '輪', label: '止まった自転車', need: '写しの二人の自転車が止まっている。……チェーンが外れているみたいだ', done: '自転車屋の主人が、手早くチェーンをかけ直した！' },
@@ -457,7 +458,47 @@ export const A12_REWORK: AreaDef = {
     { id: 'm12_radio', room: 'a12h_middle', night: 2, cell: [21, 12], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（電器屋の前）\nラジオを抱えた男の子が、自転車の二人に手をふっている。「おばちゃん、おかえり！」' },
     { id: 'm12_last', room: 'a12h_hill', night: 3, cell: [16, 6], kind: 'photo', after: ['m12_tomato', 'm12_ramune', 'm12_carrier', 'm12_radio'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n夕焼けの坂の上で、自転車をこぐ人が、荷台のほうを振り返っている' },
   ],
+  // 段階322（docs/milestones/M3_explore_feel.md の 16-19）：1晩目、写しの清志さんの後ろ姿についていく。
+  // 入口の八百屋 → 駄菓子屋 → 下の脇道 → 銭湯の裏 → 倉庫の路地の倉庫の前。店では立ち止まり、部屋の出入口では主人公を待つ。6マスより離れると見失う。
+  // 清志さんの絵は、まだないので通行人の会社帰りの人を仮に使う
+  follow: [
+    {
+      id: 'f_kiyoshi',
+      night: 1,
+      until: 1,
+      image: 'person.a12c_salaryman',
+      label: '清志さんの写し',
+      near: 3,
+      lose: 6,
+      stepMs: 460,
+      lost: '清志さんを見失った……\n最後に立ち寄った店の前に、戻ってみよう',
+      stops: [
+        { room: 'a12h_gate', cell: [3, 7], shop: true },
+        { room: 'a12h_gate', cell: [12, 7], shop: true, pause: 1800 },
+        { room: 'a12h_gate', cell: [11, 17] },
+        { room: 'a12h_bath', cell: [8, 3] },
+        { room: 'a12h_bath', cell: [12, 12], shop: true, pause: 1500 },
+        { room: 'a12h_bath', cell: [22, 10] },
+        { room: 'a12h_store', cell: [2, 10] },
+        { room: 'a12h_store', cell: [12, 12] },
+        { room: 'a12h_store', cell: [20, 15] },
+      ],
+    },
+  ],
   events: [
+    {
+      id: 'ev_follow',
+      room: 'a12h_store',
+      when: { on: 'solved', flag: 'f_kiyoshi' },
+      steps: [
+        { do: 'camera', to: [20, 16], ms: 450 },
+        { do: 'say', name: 'あかり', text: '清志さん、倉庫の前で……消えちゃった' },
+        { do: 'say', name: 'ハルト', text: '冷えたラムネの箱……ここで、何か買っていったのか' },
+        { do: 'shake' },
+        { do: 'spawn', enemy: 'a12_e_middle' },
+        { do: 'say', name: 'ハルト', text: '砂嵐だ。コマを持ってる！' },
+      ],
+    },
     {
       id: 'ev_chain',
       room: 'a12h_middle',
@@ -518,5 +559,6 @@ export const A12_REWORK_IMAGES: string[] = [
     ...A12_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A12_DECOR.map((d) => d.image),
     ...A12_CROWD.map((c) => c.image),
+    ...(A12_REWORK.follow ?? []).map((f) => f.image),
   ]),
 ];

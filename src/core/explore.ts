@@ -276,6 +276,64 @@ export interface AreaDef {
   gadgets?: AreaGadget[];
   /** 地図の出来事（段階266）：会話の画面に切り替えず、地図の上で起きる出来事（1回だけ） */
   events?: AreaEvent[];
+  /** ついていく仕掛け（段階322）：写しの人が店から店へ歩く後ろ姿についていく */
+  follow?: AreaFollow[];
+}
+
+/**
+ * ついていく仕掛け（段階322。docs/milestones/M3_explore_feel.md の 16-19）：写しの人が stops を順に歩く。
+ * 最初の場所と、部屋の出入口（次の場所が別の部屋）では、主人公が near マスまで来るのを待つ。それ以外は待たずに歩き、店（shop）では pause ミリ秒立ち止まる。
+ * 主人公が lose マスより離れると見失い、最後に立ち寄った店からやり直し。最後の場所に着くと id の flag が付く（地図の出来事の solved で続きを起こす）
+ */
+export interface AreaFollow extends InNight {
+  id: string;
+  /** 歩く人の絵（台帳の id）と名前 */
+  image: string;
+  label: string;
+  near: number;
+  lose: number;
+  /** 1マス歩く時間（ミリ秒） */
+  stepMs: number;
+  stops: FollowStop[];
+  /** 見失った時の言葉 */
+  lost: string;
+}
+
+export interface FollowStop {
+  room: string;
+  cell: GridCell;
+  /** 店（見失ったら、ここからやり直す） */
+  shop?: boolean;
+  /** 立ち止まる時間（ミリ秒） */
+  pause?: number;
+}
+
+const FOLLOW_FLAG = 'follow:';
+
+/** ついていく仕掛けの、最後に着いた場所の番号（始めは 0。状態の flag に「follow:<id>:<番号>」で覚える） */
+export function followIndex(state: ExploreState, id: string): number {
+  const head = `${FOLLOW_FLAG}${id}:`;
+  const f = (state.flags ?? []).find((x) => x.startsWith(head));
+  const n = f ? Number(f.slice(head.length)) : 0;
+  return Number.isInteger(n) && n >= 0 ? n : 0;
+}
+
+/** 最後に着いた場所の番号を覚える */
+export function setFollowIndex(state: ExploreState, id: string, index: number): ExploreState {
+  const head = `${FOLLOW_FLAG}${id}:`;
+  return { ...state, flags: [...(state.flags ?? []).filter((x) => !x.startsWith(head)), `${head}${index}`] };
+}
+
+/** 見失った時に戻る場所：index までで最後の店（なければ最初の場所） */
+export function followRestart(follow: AreaFollow, index: number): number {
+  for (let i = Math.min(index, follow.stops.length - 1); i >= 0; i--) if (follow.stops[i].shop) return i;
+  return 0;
+}
+
+/** その場所で、主人公が来るのを待つか（最初の場所と、部屋の出入口） */
+export function followWaits(follow: AreaFollow, index: number): boolean {
+  const next = follow.stops[index + 1];
+  return index === 0 || (!!next && next.room !== follow.stops[index].room);
 }
 
 /**
@@ -1020,6 +1078,11 @@ export function checkArea(area: AreaDef): string[] {
     if (t.on === 'checkpoint' && t.cell && !isCheckpoint(area, t.cell, t.room ?? startRoom(area))) errors.push(`${area.id}：会話 ${t.scene} のチェックポイント（${t.cell}）が P のマスではない`);
     if (t.on === 'wins' && t.after && !area.triggers.some((x) => x.scene === t.after)) errors.push(`${area.id}：会話 ${t.scene} の先に見る会話 ${t.after} がない`);
     if (t.on === 'room' && !roomIds.includes(t.room)) errors.push(`${area.id}：会話 ${t.scene} の部屋 ${t.room} がない`);
+  }
+  // 段階322：ついていく仕掛けの場所は、通れるマス。最後の場所に着いた flag で起きる地図の出来事がある
+  for (const f of area.follow ?? []) {
+    for (const s of f.stops) if (!area.rooms.some((r) => r.id === s.room) || !isWalkable(areaGrid(area, s.room), s.cell)) errors.push(`${area.id}：ついていく ${f.id} の場所（${s.room} ${s.cell}）が通れない`);
+    if (!(area.events ?? []).some((e) => e.when.on === 'solved' && e.when.flag === f.id)) errors.push(`${area.id}：ついていく ${f.id} の終わりの地図の出来事がない`);
   }
   errors.push(...checkNights(area));
   return errors;
