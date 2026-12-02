@@ -263,7 +263,8 @@ export class ExploreScene extends Phaser.Scene {
   create(data: ExploreData): void {
     // 段階262：デバッグの切り替えで、新しい1-1（マス目の試し）
     // 段階312：新しい1-2（入口の部屋だけの試し）も同じ作り（地面の絵と部品・出し抜く・一緒に歩く仲間）
-    const rework12 = data.area === 'a12' && trialOn('a12rework');
+    // 段階324：新しい1-2 は本番（AREAS.a12 が新しい1-2）。部品で組む部屋の見せ方を入れる
+    const rework12 = data.area === 'a12';
     const rework = (data.area === 'a11' && trialOn('a11rework')) || rework12;
     const raw = rework12 ? A12_REWORK : rework ? A11_REWORK : (AREAS[data.area] ?? TRIAL_AREAS[data.area]);
     if (!raw) throw new Error(`unknown area ${data.area}`);

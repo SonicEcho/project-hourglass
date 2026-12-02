@@ -416,6 +416,6 @@ describe('思い出の一枚をそろえる（段階302）', () => {
     const { MEMORY_PHOTOS, ASSETS } = await import('../../src/data');
     for (const g of area.gadgets!.filter((x) => x.kind === 'photo')) expect(MEMORY_PHOTOS.some((p) => p.id === g.id), g.id).toBe(true);
     for (const p of MEMORY_PHOTOS.filter((x) => x.image)) expect(ASSETS.some((a) => a.id === p.image), p.id).toBe(true);
-    expect(MEMORY_PHOTOS.filter((p) => p.secret).map((p) => p.id)).toEqual(['m_last']);
+    expect(MEMORY_PHOTOS.filter((p) => p.secret && p.area === 'a11').map((p) => p.id)).toEqual(['m_last']);
   });
 });
