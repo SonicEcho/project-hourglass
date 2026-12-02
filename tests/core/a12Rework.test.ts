@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, checkNights, followIndex, followRestart, followWaits, isWalkable, nightArea, partCells, reachableCells, roomPositions, setFollowIndex } from '../../src/core';
+import { areaGrid, gadgetArea, patrolRoute, startExplore, checkArea, checkNights, followIndex, followRestart, followWaits, isWalkable, nightArea, partCells, reachableCells, roomPositions, setFollowIndex } from '../../src/core';
 import { AREA_BATTLES, A12_CROWD, A12_TALKER_ART, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
@@ -189,5 +189,15 @@ describe('新しい1-2 の入口（段階312）', () => {
     const photos = area.gadgets!.filter((x) => x.kind === 'photo');
     for (const g of photos) expect(MEMORY_PHOTOS.find((p) => p.id === g.id)?.area).toBe('a12');
     expect(MEMORY_PHOTOS.filter((p) => p.area === 'a12' && p.secret).map((p) => p.id)).toEqual(['m12_last']);
+  });
+
+  it('2026-12-02：どの晩も、仕掛けや写真の印を残したままでも、砂嵐の見回りの道がつながる（つながらないと画面が止まる）', () => {
+    for (const n of [1, 2, 3]) {
+      const a = gadgetArea(nightArea(area, n), startExplore(area), n);
+      for (const e of a.enemies) {
+        if (e.patrol.length < 2) continue;
+        expect(patrolRoute(areaGrid(a, e.room), e.patrol).length, `${n}晩目 ${e.id}`).toBeGreaterThan(1);
+      }
+    }
   });
 });
