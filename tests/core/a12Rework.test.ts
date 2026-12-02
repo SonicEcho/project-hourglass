@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, checkNights, followIndex, followRestart, followWaits, isWalkable, nightArea, partCells, reachableCells, roomPositions, setFollowIndex } from '../../src/core';
-import { AREA_BATTLES, A12_CROWD, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
+import { AREA_BATTLES, A12_CROWD, A12_TALKER_ART, A12_DECOR, A12_GATE_PARTS, A12_MIDDLE_PARTS, A12_REWORK, A12_REWORK_IMAGES, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2 の入口（横に走る商店街）
 const area = A12_REWORK;
@@ -55,7 +55,9 @@ describe('新しい1-2 の入口（段階312）', () => {
   });
 
   it('通りを行き交う人は、電灯・ベンチ・店先の物にぶつからない行を歩き、立っている人も歩ける所にいる（2026-11-30）', () => {
-    expect(A12_CROWD.filter((c) => c.room === 'a12h_gate').length).toBe(12);
+    // 2026-12-02：話せる人の仮の絵と同じ通行人4組は外した
+    expect(A12_CROWD.filter((c) => c.room === 'a12h_gate').length).toBe(8);
+    for (const art of Object.values(A12_TALKER_ART)) expect(A12_CROWD.some((c) => c.image === art)).toBe(false);
     for (const c of A12_CROWD) {
       const g = areaGrid(area, c.room);
       expect(isWalkable(g, c.cell)).toBe(true);
