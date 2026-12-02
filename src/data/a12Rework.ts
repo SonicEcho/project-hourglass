@@ -158,6 +158,9 @@ export const A12_MIDDLE_PARTS: RoomPart[] = [
   { part: 'a12d_puddle', cell: [5, 9], w: 3, sw: 3, flat: true },
   { part: 'a12d_litter', cell: [17, 13], w: 2, sw: 1.8, flat: true },
   { part: 'a12d_manhole', cell: [22, 11], w: 1, sw: 0.8, flat: true },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：入口のほかの部屋にも足した
+  { part: 'a12p_phone', cell: [7, 5], w: 1, sw: 0.85 },
+  { part: 'a12p_crates', cell: [21, 5], w: 1, sw: 1.4 },
 ];
 
 /**
@@ -280,6 +283,8 @@ export const A12_BATH_PARTS: RoomPart[] = [
   { part: 'a12d_manhole', cell: [12, 10], w: 1, sw: 0.8, flat: true },
   { part: 'a12d_cracks', cell: [18, 13], w: 3, sw: 2.8, flat: true },
   { part: 'a12d_weeds', cell: [12, 8], w: 5, sw: 5, flat: true },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：入口のほかの部屋にも足した
+  { part: 'a12p_crates', cell: [21, 8], w: 1, sw: 1.4 },
 ];
 export const A12_STORE_PARTS: RoomPart[] = [
   ...backsRow(['~a12b_apart', 'a12b_stairs'], -2, 7),
@@ -297,6 +302,12 @@ export const A12_STORE_PARTS: RoomPart[] = [
   { part: 'a12d_manhole', cell: [19, 12], w: 1, sw: 0.8, flat: true },
   { part: 'a12d_cracks', cell: [12, 18], w: 3, sw: 3, flat: true },
   { part: 'a12d_weeds', cell: [17, 19], w: 5, sw: 5, flat: true },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：入口のほかの部屋にも足した
+  { part: 'a12p_bikes', cell: [2, 8], w: 3, sw: 2.6 },
+  { part: 'a12p_vending', cell: [14, 8], w: 1, sw: 1.25 },
+  { part: 'a12p_ashtray', cell: [15, 8], w: 1, sw: 0.5 },
+  { part: 'a12p_lamp_flower', cell: [18, 13], w: 1, sw: 2.45 },
+  { part: 'a12p_pots', cell: [3, 14], w: 2, sw: 1.4 },
 ];
 /** 横丁：上に自転車屋・花屋・床屋・こめ屋の続き（足もとは 5〜6行）、店先の物は右寄り。手前の家の裏は足もと 20 行（屋根が通りの下の2行にかかる） */
 export const A12_LANE_PARTS: RoomPart[] = [
@@ -315,11 +326,18 @@ export const A12_LANE_PARTS: RoomPart[] = [
   // 段階319：地面にじかに描く平らな物（通れなくしない。敷石には水たまり・マンホール・落ち葉、アスファルトには落書き・打ち水・ひび割れ・タイヤの跡・かべぎわの草）
   { part: 'a12d_puddle', cell: [13, 14], w: 3, sw: 3, flat: true },
   { part: 'a12d_litter', cell: [3, 9], w: 2, sw: 1.8, flat: true },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：入口のほかの部屋にも足した
+  { part: 'a12p_sign', cell: [11, 7], w: 1, sw: 0.95 },
+  { part: 'a12p_vending', cell: [17, 7], w: 1, sw: 1.25 },
+  { part: 'a12p_ashtray', cell: [14, 12], w: 1, sw: 0.5 },
 ];
 /** 坂の上：見晴らし台の柵の手前にベンチを2つ（町を見わたす） */
 export const A12_HILL_PARTS: RoomPart[] = [
   { part: 'a12p_bench', cell: [4, 7], w: 2, sw: 1.9 },
   { part: 'a12p_bench', cell: [18, 7], w: 2, sw: 1.9, flip: true },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：入口のほかの部屋にも足した
+  { part: 'a12p_lamp_flower', cell: [2, 7], w: 1, sw: 2.45 },
+  { part: 'a12p_lamp_flower', cell: [21, 7], w: 1, sw: 2.45 },
 ];
 
 /** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅。1-1 の A11_DECOR と同じ形） */
@@ -430,7 +448,7 @@ export const A12_REWORK: AreaDef = {
     { id: 'a12_e_slope', room: 'a12h_middle', night: 3, patrol: [[3, 12], [9, 12]], battle: 'a12_n3_slope' },
     { id: 'a12_e_slope2', room: 'a12h_hill', night: 3, move: 'chase', patrol: [[6, 9], [17, 9]], battle: 'a12_n3_slope2' },
     // 段階324：コマを持たない砂嵐は、ぬしの近くに置かない（決め所の会話の前に戦闘を強いない。段階99）。中ほどの通りに
-    { id: 'a12_e_hill1', room: 'a12h_middle', night: 3, move: 'chase', patrol: [[16, 12], [21, 12]], battle: 'a12_n3_hill1' },
+    { id: 'a12_e_hill1', room: 'a12h_middle', night: 3, move: 'chase', patrol: [[15, 13], [20, 13]], battle: 'a12_n3_hill1' },
     { id: 'a12_e_hill2', room: 'a12h_hill', night: 3, patrol: [[14, 11], [19, 11]], battle: 'a12_n3_hill2' },
   ],
   // ぬしは坂の上の見晴らし台
@@ -557,6 +575,27 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   { room: 'a12h_bath', image: 'person.a12c_mother', cell: [20, 10], face: 'left', walk: [3, 20] },
   { room: 'a12h_lane', image: 'person.a12c_icegirl', cell: [9, 8], face: 'front' },
   { room: 'a12h_lane', image: 'person.a12c_bikeman', cell: [3, 12], face: 'right', walk: [3, 11] },
+  // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：商店街の通り（中ほど・横丁）は入口に近いにぎわい、
+  // 裏の道（銭湯の裏・倉庫の路地）は少し静かに、坂の上は夕焼けを見にきた数人
+  { room: 'a12h_middle', image: 'person.a12c_mother', cell: [9, 14], face: 'left', walk: [2, 9] },
+  { room: 'a12h_middle', image: 'person.a12c_elders', cell: [12, 13], face: 'right', walk: [12, 20] },
+  { room: 'a12h_middle', image: 'person.a12c_bikeman', cell: [14, 14], face: 'right', walk: [14, 22] },
+  { room: 'a12h_middle', image: 'person.a12c_icegirl', cell: [18, 9], face: 'front' },
+  { room: 'a12h_middle', image: 'person.a12c_headphones', cell: [1, 11], face: 'back' },
+  { room: 'a12h_lane', image: 'person.a12c_elders', cell: [3, 15], face: 'right', walk: [3, 15] },
+  { room: 'a12h_lane', image: 'person.a12c_schoolgirl', cell: [16, 10], face: 'left', walk: [5, 16] },
+  { room: 'a12h_lane', image: 'person.a12c_parasol', cell: [19, 11], face: 'front' },
+  { room: 'a12h_lane', image: 'person.a12c_headphones', cell: [7, 9], face: 'back' },
+  { room: 'a12h_bath', image: 'person.a12c_schoolgirl', cell: [20, 9], face: 'left', walk: [2, 20] },
+  { room: 'a12h_bath', image: 'person.a12c_bugboys', cell: [6, 17], face: 'back' },
+  { room: 'a12h_bath', image: 'person.a12c_icegirl', cell: [19, 12], face: 'front' },
+  { room: 'a12h_store', image: 'person.a12c_bikeman', cell: [2, 11], face: 'right', walk: [2, 20] },
+  { room: 'a12h_store', image: 'person.a12c_housewife', cell: [20, 9], face: 'left', walk: [5, 20] },
+  { room: 'a12h_store', image: 'person.a12c_uchiwa', cell: [16, 15], face: 'front' },
+  { room: 'a12h_store', image: 'person.a12c_bugboys', cell: [9, 13], face: 'back' },
+  { room: 'a12h_hill', image: 'person.a12c_elders', cell: [8, 6], face: 'right' },
+  { room: 'a12h_hill', image: 'person.a12c_icegirl', cell: [15, 6], face: 'front' },
+  { room: 'a12h_hill', image: 'person.a12c_headphones', cell: [13, 7], face: 'back' },
 ];
 
 /**
