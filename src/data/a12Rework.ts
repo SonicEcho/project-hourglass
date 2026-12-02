@@ -3,7 +3,7 @@ import { composeLayout } from '../core/explore';
 import { AREAS } from './areas';
 import { box } from './rooms';
 import { ITEMS } from './weapons';
-import type { CrowdFace } from './a11Rework';
+import { A11_CHEST_ART, type CrowdFace } from './a11Rework';
 
 // 段階312（docs/milestones/M3_explore_feel.md の 16-9）：新しい1-2「夕暮れの二人乗り」の試し。デバッグメニューの「新しい1-2」で、今の 1-2 の代わりに使う。
 // 今は6部屋の形と見た目だけ（段階313・314）。商店街は横に走る通りで、上に正面向きの店、手前に背の高い店の裏を並べる（写し docs/sketches/a12_v1/gate_h_backs.png）。
@@ -31,7 +31,7 @@ const GATE_GROUND = mark(
   Array.from({ length: 24 }, (_, r) =>
     r < 5 ? '#'.repeat(24) : r <= STREET_END ? (r === 10 ? '.S' + '.'.repeat(22) : '.'.repeat(24)) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
   ),
-  [[11, 6, 'P']],
+  [[17, 7, 'P']],
 );
 
 /**
@@ -121,7 +121,7 @@ const MIDDLE_GROUND = mark(
   Array.from({ length: 24 }, (_, r) =>
     r < 5 ? '#'.repeat(11) + '.'.repeat(5) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
   ),
-  [[7, 6, 'P'], [13, 6, 'P']],
+  [[5, 8, 'P'], [13, 8, 'P']],
 );
 
 /** 中ほどの部品。上の店は石段（11〜16.3列）にかからないように、左右に2軒ずつ。店先の物は、入口と同じく各店の右寄り */
@@ -382,9 +382,9 @@ export const A12_REWORK: AreaDef = {
   // 1晩目：入口・銭湯の裏・倉庫の路地。2晩目：中ほど（時計屋の休憩所から）・横丁も。3晩目：中ほどの石段から坂の上
   nights: [
     // 1晩目は中ほどへ行けないので、帰り口は入口の駄菓子屋の前の休憩所
-    { koma: 3, goal: '清志さんの支度を追う', exit: { room: 'a12h_gate', cell: [11, 6] } },
-    { koma: 6, goal: '二人の帰り道をたどる', start: { room: 'a12h_middle', cell: [7, 6] } },
-    { goal: '坂の上の言葉を取り戻す', start: { room: 'a12h_middle', cell: [13, 6] } },
+    { koma: 3, goal: '清志さんの支度を追う', exit: { room: 'a12h_gate', cell: [17, 7] } },
+    { koma: 6, goal: '二人の帰り道をたどる', start: { room: 'a12h_middle', cell: [5, 8] } },
+    { goal: '坂の上の言葉を取り戻す', start: { room: 'a12h_middle', cell: [13, 8] } },
   ],
   walls: [
     // 入口の右（中ほどへ）と、倉庫の路地の上の脇道（中ほどへ）は2晩目から
@@ -512,9 +512,10 @@ export const A12_REWORK: AreaDef = {
       ],
     },
   ],
-  // 途中の会話は今の 1-2 のまま。チェックポイントは、入口の駄菓子屋の前（1晩目）・中ほどの時計屋の前（2晩目の始まり）・石段の下（3晩目の始まり）
+  // 途中の会話は今の 1-2 のまま。チェックポイント（休憩所）は、入口の通り（1晩目）・中ほどの時計屋の前の通り（2晩目の始まり）・石段の下の通り（3晩目の始まり）。
+  // 2026-12-02（開発者：休憩所が隠れて分かりにくい）：店の前のすぐ下は店先の物に光の柱が隠れるので、通りの開けた所に
   triggers: base.triggers.map((t) =>
-    t.on === 'checkpoint' ? (t.scene === 'a12_clockshop' ? { ...t, room: 'a12h_middle', cell: [7, 6] } : { ...t, room: 'a12h_gate', cell: [11, 6] }) : t,
+    t.on === 'checkpoint' ? (t.scene === 'a12_clockshop' ? { ...t, room: 'a12h_middle', cell: [5, 8] } : { ...t, room: 'a12h_gate', cell: [17, 7] }) : t,
   ),
 };
 
@@ -531,26 +532,29 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   { room: 'a12h_gate', image: 'person.a12c_mother', cell: [8, 13], face: 'left', walk: [1, 8] },
   { room: 'a12h_gate', image: 'person.a12c_elders', cell: [22, 13], face: 'right', walk: [14, 22] },
   // 立ち止まっている人：魚屋の入口で呼び込み、駄菓子屋の前でアイス、灰皿のわきでうちわ、電灯の下で日傘、虫取りの子ども、ヘッドホンの若者
-  { room: 'a12h_gate', image: 'person.a12c_fishmonger', cell: [6, 6], face: 'front' },
   { room: 'a12h_gate', image: 'person.a12c_icegirl', cell: [10, 7], face: 'front' },
-  { room: 'a12h_gate', image: 'person.a12c_uchiwa', cell: [10, 12], face: 'front' },
-  { room: 'a12h_gate', image: 'person.a12c_parasol', cell: [17, 8], face: 'front' },
-  { room: 'a12h_gate', image: 'person.a12c_bugboys', cell: [22, 10], face: 'back' },
   { room: 'a12h_gate', image: 'person.a12c_headphones', cell: [5, 9], face: 'back' },
   // 中ほど：入口より少し落ち着いた人の流れ。時計屋の前に日傘のおばあさん、たばこ屋の前にうちわのおじいさん
   { room: 'a12h_middle', image: 'person.a12c_salaryman', cell: [1, 7], face: 'right', walk: [1, 11] },
   { room: 'a12h_middle', image: 'person.a12c_housewife', cell: [22, 10], face: 'left', walk: [12, 22] },
   { room: 'a12h_middle', image: 'person.a12c_schoolgirl', cell: [9, 13], face: 'left', walk: [9, 18] },
-  { room: 'a12h_middle', image: 'person.a12c_parasol', cell: [7, 6], face: 'front' },
-  { room: 'a12h_middle', image: 'person.a12c_uchiwa', cell: [22, 6], face: 'front' },
-  { room: 'a12h_middle', image: 'person.a12c_bugboys', cell: [13, 6], face: 'back' },
   // 段階314：裏の道は静か。銭湯へ向かうおじいさん、横丁に子どもと女の子
-  { room: 'a12h_bath', image: 'person.a12c_uchiwa', cell: [12, 11], face: 'front' },
   { room: 'a12h_bath', image: 'person.a12c_mother', cell: [20, 10], face: 'left', walk: [3, 20] },
-  { room: 'a12h_bath', image: 'person.a12c_parasol', cell: [4, 17], face: 'front' },
   { room: 'a12h_lane', image: 'person.a12c_icegirl', cell: [9, 8], face: 'front' },
   { room: 'a12h_lane', image: 'person.a12c_bikeman', cell: [3, 12], face: 'right', walk: [3, 11] },
 ];
+
+/**
+ * 話せる写しの人の二頭身（2026-12-02。開発者：1-1 で決めた話せる人の見せ方が 1-2 にない）。label から台帳の id。
+ * 絵があると、1-1 と同じく、はっきり描いて足元に光の輪、頭上は「…」、画面を切り替えず地図の上で話す。
+ * 専用の絵が届くまで、昭和の通行人の絵を仮に使う（その絵の通行人は、まぎらわしいので置かない）。新しい1-2 の時だけ使う（今の 1-2 は変えない）
+ */
+export const A12_TALKER_ART: Record<string, string> = {
+  駄菓子屋のおばあちゃん: 'person.a12c_parasol',
+  八百屋: 'person.a12c_fishmonger',
+  たばこ屋: 'person.a12c_uchiwa',
+  電器屋の子ども: 'person.a12c_bugboys',
+};
 
 /** 新しい1-2 で読む絵 */
 export const A12_REWORK_IMAGES: string[] = [
@@ -560,5 +564,8 @@ export const A12_REWORK_IMAGES: string[] = [
     ...A12_DECOR.map((d) => d.image),
     ...A12_CROWD.map((c) => c.image),
     ...(A12_REWORK.follow ?? []).map((f) => f.image),
+    ...Object.values(A12_TALKER_ART),
+    A11_CHEST_ART.closed,
+    A11_CHEST_ART.open,
   ]),
 ];

@@ -79,7 +79,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -233,6 +233,8 @@ export class ExploreScene extends Phaser.Scene {
   private messageTimer?: Phaser.Time.TimerEvent;
   /** 案内が消えた後に、帯に出す「もう一度見る」（段階98） */
   private messageHint?: Phaser.GameObjects.Text;
+  /** 話せる写しの人の二頭身（label から絵の id） */
+  private talkerArt: Record<string, string> = TALKER_ART;
   /** ついていく仕掛け（段階322）：今の部屋を歩いている写しの人 */
   private follower?: { def: AreaFollow; sprite: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Ellipse; i: number; cell: GridCell; mode: 'wait' | 'walk' | 'pause' | 'gone' };
   /** 案内の帯（段階318：新しい地図の部屋では、案内が消えたら薄くする） */
@@ -275,6 +277,8 @@ export class ExploreScene extends Phaser.Scene {
     this.area = area;
     this.trial = !AREAS[data.area];
     this.stealth = rework;
+    // 話せる写しの人の二頭身（新しい1-2 は、その区画の絵も）
+    this.talkerArt = rework12 ? { ...TALKER_ART, ...A12_TALKER_ART } : TALKER_ART;
     this.walkers = rework;
     this.tune = data.tune ?? null;
     stopAmbience();
@@ -748,7 +752,7 @@ export class ExploreScene extends Phaser.Scene {
       const x = t.cell[0] * T + T / 2;
       const y = t.cell[1] * T + T / 2;
       // 段階280：写しの人の二頭身の絵（label から）。少しセピア色にして、すこし透かす（写し）。絵がなければ今までの灰色の人影
-      const art = TALKER_ART[t.label ?? ''];
+      const art = this.talkerArt[t.label ?? ''];
       const figure = art && hasImage(this, art) ? this.add.image(x, (t.cell[1] + 1) * T - 2, art).setOrigin(0.5, 1) : null;
       if (figure) {
         // 段階284：話せる写しの人は、セピアにせずはっきり描き、足元にうすい光の輪（色の戻りかけの通行人と見分ける）
@@ -1221,7 +1225,7 @@ export class ExploreScene extends Phaser.Scene {
     // 段階280：二頭身の絵の人は、頭（1つ上のマス）をタップしても話せる（仲間と重なっていても）
     const talker = plain
       ? undefined
-      : this.area.talkers.find((t) => this.here(t) && (near(t.cell, cell, 0) || (!!TALKER_ART[t.label ?? ''] && near([t.cell[0], t.cell[1] - 1], cell, 0))));
+      : this.area.talkers.find((t) => this.here(t) && (near(t.cell, cell, 0) || (!!this.talkerArt[t.label ?? ''] && near([t.cell[0], t.cell[1] - 1], cell, 0))));
     // まだ開けていない宝箱は、タップした時だけ開ける（通っただけでは開かない）
     const chest = talker || plain ? null : chestAt(this.area, this.state, cell);
     // 仕掛け（段階264）：隣まで歩いてから。押す物は、押すマス（from）まで
@@ -1436,7 +1440,7 @@ export class ExploreScene extends Phaser.Scene {
       const talker = this.area.talkers.find((t) => t.id === goal.id);
       if (!talker) return;
       // 段階280（開発者：立ち絵がないのに画面が切り替わる）：二頭身の絵がある写しの人は、画面を切り替えず地図の上の帯で話す
-      if (TALKER_ART[talker.label ?? '']) void this.talkOnMap(talker);
+      if (this.talkerArt[talker.label ?? '']) void this.talkOnMap(talker);
       else this.openScene(talker.scene, { area: this.area.id, talked: talker.id });
       return;
     }
@@ -2475,7 +2479,7 @@ export class ExploreScene extends Phaser.Scene {
     this.eventRunning = true;
     this.updateActionButton();
     const scene = SCENES.find((x) => x.id === talker.scene);
-    const art = TALKER_ART[talker.label ?? ''];
+    const art = this.talkerArt[talker.label ?? ''];
     for (const step of scene?.steps ?? []) {
       if (step.kind !== 'line') continue;
       await this.eventLine(talker.label ?? step.speaker ?? '', step.text, art);
