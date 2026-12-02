@@ -460,13 +460,14 @@ export const A12_REWORK: AreaDef = {
   ],
   // 段階322（docs/milestones/M3_explore_feel.md の 16-19）：1晩目、写しの清志さんの後ろ姿についていく。
   // 入口の八百屋 → 駄菓子屋 → 下の脇道 → 銭湯の裏 → 倉庫の路地の倉庫の前。店では立ち止まり、部屋の出入口では主人公を待つ。6マスより離れると見失う。
-  // 清志さんの絵は、まだないので通行人の会社帰りの人を仮に使う
+  // 清志さんの二頭身は、後ろ姿と横向き（段階323）
   follow: [
     {
       id: 'f_kiyoshi',
       night: 1,
       until: 1,
-      image: 'person.a12c_salaryman',
+      image: 'person.a12t_kiyoshi_back',
+      side: 'person.a12t_kiyoshi_side',
       label: '清志さんの写し',
       near: 3,
       lose: 6,
@@ -534,6 +535,13 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   // 立ち止まっている人：魚屋の入口で呼び込み、駄菓子屋の前でアイス、灰皿のわきでうちわ、電灯の下で日傘、虫取りの子ども、ヘッドホンの若者
   { room: 'a12h_gate', image: 'person.a12c_icegirl', cell: [10, 7], face: 'front' },
   { room: 'a12h_gate', image: 'person.a12c_headphones', cell: [5, 9], face: 'back' },
+  // 段階323：話せる人が専用の絵になったので、仮の絵に使っていた通行人を戻す
+  { room: 'a12h_gate', image: 'person.a12c_fishmonger', cell: [6, 6], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_uchiwa', cell: [10, 12], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_parasol', cell: [20, 8], face: 'front' },
+  { room: 'a12h_gate', image: 'person.a12c_bugboys', cell: [22, 10], face: 'back' },
+  { room: 'a12h_middle', image: 'person.a12c_parasol', cell: [9, 7], face: 'front' },
+  { room: 'a12h_bath', image: 'person.a12c_uchiwa', cell: [12, 11], face: 'front' },
   // 中ほど：入口より少し落ち着いた人の流れ。時計屋の前に日傘のおばあさん、たばこ屋の前にうちわのおじいさん
   { room: 'a12h_middle', image: 'person.a12c_salaryman', cell: [1, 7], face: 'right', walk: [1, 11] },
   { room: 'a12h_middle', image: 'person.a12c_housewife', cell: [22, 10], face: 'left', walk: [12, 22] },
@@ -547,13 +555,25 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
 /**
  * 話せる写しの人の二頭身（2026-12-02。開発者：1-1 で決めた話せる人の見せ方が 1-2 にない）。label から台帳の id。
  * 絵があると、1-1 と同じく、はっきり描いて足元に光の輪、頭上は「…」、画面を切り替えず地図の上で話す。
- * 専用の絵が届くまで、昭和の通行人の絵を仮に使う（その絵の通行人は、まぎらわしいので置かない）。新しい1-2 の時だけ使う（今の 1-2 は変えない）
+ * 段階323：専用の二頭身が届いた（talkers_a12_chibi.png）。新しい1-2 の時だけ使う（今の 1-2 は変えない）
  */
 export const A12_TALKER_ART: Record<string, string> = {
-  駄菓子屋のおばあちゃん: 'person.a12c_parasol',
-  八百屋: 'person.a12c_fishmonger',
-  たばこ屋: 'person.a12c_uchiwa',
-  電器屋の子ども: 'person.a12c_bugboys',
+  駄菓子屋のおばあちゃん: 'person.a12t_candy',
+  八百屋: 'person.a12t_grocer',
+  たばこ屋: 'person.a12t_tobacco',
+  電器屋の子ども: 'person.a12t_tvboy',
+};
+
+/**
+ * 段階323：新しい1-2 の思い出の一枚の絵（仕掛けの id → 台帳の id）。ライブラリの一覧（MEMORY_PHOTOS）には、新しい1-2 を本番にする時に入れる。
+ * それまでは、拾った時の札にだけ出す
+ */
+export const A12_PHOTO_ART: Record<string, string> = {
+  m12_tomato: 'photo.m12_tomato',
+  m12_ramune: 'photo.m12_ramune',
+  m12_carrier: 'photo.m12_carrier',
+  m12_radio: 'photo.m12_radio',
+  m12_last: 'photo.m12_last',
 };
 
 /** 新しい1-2 で読む絵 */
@@ -563,7 +583,8 @@ export const A12_REWORK_IMAGES: string[] = [
     ...A12_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A12_DECOR.map((d) => d.image),
     ...A12_CROWD.map((c) => c.image),
-    ...(A12_REWORK.follow ?? []).map((f) => f.image),
+    ...(A12_REWORK.follow ?? []).flatMap((f) => [f.image, ...(f.side ? [f.side] : [])]),
+    ...Object.values(A12_PHOTO_ART),
     ...Object.values(A12_TALKER_ART),
     A11_CHEST_ART.closed,
     A11_CHEST_ART.open,

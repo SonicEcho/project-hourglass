@@ -55,8 +55,8 @@ describe('新しい1-2 の入口（段階312）', () => {
   });
 
   it('通りを行き交う人は、電灯・ベンチ・店先の物にぶつからない行を歩き、立っている人も歩ける所にいる（2026-11-30）', () => {
-    // 2026-12-02：話せる人の仮の絵と同じ通行人4組は外した
-    expect(A12_CROWD.filter((c) => c.room === 'a12h_gate').length).toBe(8);
+    // 2026-12-02：話せる人の絵と同じ絵の通行人は置かない（段階323 で話せる人は専用の絵に）
+    expect(A12_CROWD.filter((c) => c.room === 'a12h_gate').length).toBe(12);
     for (const art of Object.values(A12_TALKER_ART)) expect(A12_CROWD.some((c) => c.image === art)).toBe(false);
     for (const c of A12_CROWD) {
       const g = areaGrid(area, c.room);

@@ -79,7 +79,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, A12_PHOTO_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -1547,7 +1547,7 @@ export class ExploreScene extends Phaser.Scene {
     if (!this.ui) return;
     const [head, ...body] = text.split('\n');
     // 段階302：絵が届いた写真は、絵で
-    const art = MEMORY_PHOTOS.find((p) => p.id === id)?.image;
+    const art = MEMORY_PHOTOS.find((p) => p.id === id)?.image ?? A12_PHOTO_ART[id];
     const box = this.add.container(0, 0);
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.6).setOrigin(0).setInteractive();
     const cx = GAME_WIDTH / 2;
@@ -1565,7 +1565,9 @@ export class ExploreScene extends Phaser.Scene {
       box.add(addText(this, cx, cy - 30, body.join('\n'), { size: 15, bold: true, color: '#fff4dc', align: 'center', wrap: 236, ja: true }).setOrigin(0.5).setAngle(-2).setLineSpacing(6));
       box.add(addText(this, cx, cy + 118, head.replace('思い出の一枚', '').replace(/[（）]/g, ''), { size: 14, bold: true, color: '#5a4630' }).setOrigin(0.5).setAngle(-2));
     }
-    box.add(addText(this, cx, cy + 186, `${count}　ライブラリの「思い出」で読める　タップで閉じる`, { size: 11, color: '#e6e9f5' }).setOrigin(0.5));
+    // 段階323：ライブラリの一覧にまだない写真（新しい1-2）は、ライブラリの案内を出さない
+    const inLibrary = MEMORY_PHOTOS.some((p) => p.id === id);
+    box.add(addText(this, cx, cy + 186, inLibrary ? `${count}　ライブラリの「思い出」で読める　タップで閉じる` : `${count}　タップで閉じる`, { size: 11, color: '#e6e9f5' }).setOrigin(0.5));
     box.setAlpha(0);
     this.ui.add(box);
     this.tweens.add({ targets: box, alpha: 1, duration: 220 });
@@ -1777,7 +1779,12 @@ export class ExploreScene extends Phaser.Scene {
         return;
       }
       const [c, r] = path[k];
-      if (c !== F.cell[0]) F.sprite.setFlipX(c < F.cell[0]);
+      // 段階323：横へ歩く時は横向きの絵（左へは左右を返す）、奥（上）へ歩く時は後ろ姿
+      const h = F.sprite.displayHeight;
+      if (c !== F.cell[0] && f.side && hasImage(this, f.side)) F.sprite.setTexture(f.side).setFlipX(c < F.cell[0]);
+      else if (r < F.cell[1]) F.sprite.setTexture(f.image).setFlipX(false);
+      else if (c !== F.cell[0]) F.sprite.setFlipX(c < F.cell[0]);
+      F.sprite.setScale(h / F.sprite.height);
       const y = (r + 1) * T - 2;
       this.tweens.add({ targets: F.sprite, x: (c + 0.5) * T, y, duration: f.stepMs, onUpdate: () => F.sprite.setData('foot', F.sprite.y) });
       this.tweens.add({ targets: F.ring, x: (c + 0.5) * T, y: y - 3, duration: f.stepMs, onUpdate: () => F.ring.setData('foot', F.ring.y - 1), onComplete: () => {
