@@ -35,16 +35,16 @@ describe('まだ入っていない部屋への出入口（段階112）', () => {
     const { startExplore, unvisitedDoors } = await import('../src/core');
     const area = AREAS.a11;
     const s0 = startExplore(area);
-    // 1晩目の縁日の広場：上（社の森）は3晩目まで壁でふさがっている
+    // 1晩目の縁日の広場：上（社の森）は3晩目まで壁でふさがっている（段階326：新しい1-1 の部屋）
     const night1 = nightArea(area, 1);
-    const fresh = { ...s0, visited: ['fest_gate', 'festival_night'] };
-    const doors = unvisitedDoors(night1, fresh, 'festival_night').map((d) => d.toRoom).sort();
-    expect(doors).not.toContain('fest_gate');
-    expect(doors).not.toContain('fest_woods');
+    const fresh = { ...s0, visited: ['fest2_gate', 'fest2_plaza'] };
+    const doors = unvisitedDoors(night1, fresh, 'fest2_plaza').map((d) => d.toRoom).sort();
+    expect(doors).not.toContain('fest2_gate');
+    expect(doors).not.toContain('fest2_woods');
     // 3晩目は壁が開くので、社の森への出入口も出す
     const night3 = nightArea(area, 3);
-    expect(unvisitedDoors(night3, fresh, 'festival_night').map((d) => d.toRoom)).toContain('fest_woods');
+    expect(unvisitedDoors(night3, fresh, 'fest2_plaza').map((d) => d.toRoom)).toContain('fest2_woods');
     // 入った後は出さない
-    expect(unvisitedDoors(night3, { ...fresh, visited: [...fresh.visited, 'fest_woods'] }, 'festival_night').map((d) => d.toRoom)).not.toContain('fest_woods');
+    expect(unvisitedDoors(night3, { ...fresh, visited: [...fresh.visited, 'fest2_woods'] }, 'fest2_plaza').map((d) => d.toRoom)).not.toContain('fest2_woods');
   });
 });

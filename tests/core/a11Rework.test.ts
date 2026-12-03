@@ -304,7 +304,8 @@ describe('部品で組む部屋（段階273）', () => {
     const { BACKYARD_PARTS, ASSETS } = await import('../../src/data');
     const { partCells } = await import('../../src/core');
     const room = area.rooms.find((r) => r.id === 'fest2_backyard')!;
-    expect(room.parts).toBe(BACKYARD_PARTS);
+    // 段階326：地面の小物（flat）を後ろに足した
+    expect(room.parts!.filter((p) => !p.flat)).toEqual(BACKYARD_PARTS);
     for (const p of BACKYARD_PARTS) {
       expect(ASSETS.some((a) => a.id === `part.${p.part}`), p.part).toBe(true);
       for (const [c, r] of partCells(p)) expect(room.layout[r][c], `${p.part} ${c},${r}`).toBe('#');
@@ -417,5 +418,35 @@ describe('思い出の一枚をそろえる（段階302）', () => {
     for (const g of area.gadgets!.filter((x) => x.kind === 'photo')) expect(MEMORY_PHOTOS.some((p) => p.id === g.id), g.id).toBe(true);
     for (const p of MEMORY_PHOTOS.filter((x) => x.image)) expect(ASSETS.some((a) => a.id === p.image), p.id).toBe(true);
     expect(MEMORY_PHOTOS.filter((p) => p.secret && p.area === 'a11').map((p) => p.id)).toEqual(['m_last']);
+  });
+});
+
+describe('新しい1-1 を本番に（段階326）', () => {
+  it('AREAS.a11 が新しい1-1。6部屋とも足もとと夕日の影を描き、地面の小物は台帳にあって、歩ける所に平らに置く', async () => {
+    const { AREAS, ASSETS, A11_REWORK_IMAGES } = await import('../../src/data');
+    expect(AREAS.a11).toBe(area);
+    expect(AREAS.a11.rooms[0].id).toBe('fest2_gate');
+    for (const room of area.rooms) {
+      expect(room.shadows, room.id).toBe(true);
+      const flats = (room.parts ?? []).filter((p) => p.flat);
+      expect(flats.length, room.id).toBeGreaterThan(0);
+      for (const p of flats) {
+        expect(ASSETS.some((a) => a.id === `part.${p.part}`), p.part).toBe(true);
+        expect(A11_REWORK_IMAGES).toContain(`part.${p.part}`);
+        // 平らな物の足もと（下の行）は、歩ける所の上
+        for (let c = p.cell[0]; c < p.cell[0] + p.w; c++) expect(room.layout[p.cell[1]][c], `${room.id} ${p.part} ${c},${p.cell[1]}`).not.toBe('#');
+      }
+    }
+  });
+
+  it('前の 1-1 の部屋のセーブは、新しい1-1 の最初の部屋から。倒した砂嵐・開けた宝箱・コマは残す', async () => {
+    const { normalizeExplore } = await import('../../src/core');
+    const old = { area: 'a11', room: 'festival_night', cell: [8, 20], checkpoint: [8, 20], checkpointRoom: 'festival_night', visited: ['festival_night'], openedChests: ['a11_chest_gate'], defeated: [area.enemies[0].id], seen: [], cleared: false, koma: 2 };
+    const got = normalizeExplore(area, old);
+    expect(got?.room).toBe('fest2_gate');
+    expect(got?.checkpointRoom).toBe('fest2_gate');
+    expect(got?.defeated).toEqual([area.enemies[0].id]);
+    expect(got?.openedChests).toEqual(['a11_chest_gate']);
+    expect(got?.koma).toBe(2);
   });
 });

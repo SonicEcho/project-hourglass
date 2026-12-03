@@ -201,3 +201,27 @@ describe('新しい1-2 の入口（段階312）', () => {
     }
   });
 });
+
+describe('1-2 の小物の絵と、清志さんの見つけやすさ（2026-12-03。M3_explore_feel.md の 17-3）', () => {
+  it('1-1・1-2 の仕掛けは、どれも小物の絵があり（文字の印で描かない）、絵は台帳と読み込む絵の一覧にある', async () => {
+    const { AREAS, ASSETS, A11_PROP_ART, A12_PROP_ART, A11_REWORK_IMAGES, A12_REWORK_IMAGES } = await import('../../src/data');
+    for (const [id, art, images] of [['a11', A11_PROP_ART, A11_REWORK_IMAGES], ['a12', A12_PROP_ART, A12_REWORK_IMAGES]] as const) {
+      for (const g of AREAS[id].gadgets ?? []) {
+        const a = art[g.id];
+        expect(a, `${id} ${g.id}`).toBeDefined();
+        for (const key of [a.off, ...(a.on ? [a.on] : [])]) {
+          expect(ASSETS.some((x) => x.id === key), key).toBe(true);
+          expect(images, key).toContain(key);
+        }
+      }
+    }
+  });
+
+  it('清志さんの最初の待つ場所は、1晩目の始まりから近づく距離より離れている（始まってすぐ歩き出さない）', () => {
+    const f = area.follow![0];
+    const start = startExplore(area);
+    const first = f.stops[0];
+    expect(first.room).toBe(start.room);
+    expect(Math.max(Math.abs(first.cell[0] - start.cell[0]), Math.abs(first.cell[1] - start.cell[1]))).toBeGreaterThan(f.near);
+  });
+});
