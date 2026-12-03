@@ -575,8 +575,7 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   // 段階314：裏の道は静か。銭湯へ向かうおじいさん、横丁に子どもと女の子
   { room: 'a12h_bath', image: 'person.a12c_mother', cell: [20, 10], face: 'left', walk: [3, 20] },
   { room: 'a12h_lane', image: 'person.a12c_icegirl', cell: [9, 8], face: 'front' },
-  // 2026-12-03：自転車を押す人の絵は、2晩目の自転車屋の主人（仕掛け p_bikeshop）に使うので、横丁の通行人は会社帰りの人に
-  { room: 'a12h_lane', image: 'person.a12c_salaryman', cell: [3, 12], face: 'right', walk: [3, 11] },
+  { room: 'a12h_lane', image: 'person.a12c_bikeman', cell: [3, 12], face: 'right', walk: [3, 11] },
   // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：商店街の通り（中ほど・横丁）は入口に近いにぎわい、
   // 裏の道（銭湯の裏・倉庫の路地）は少し静かに、坂の上は夕焼けを見にきた数人
   { room: 'a12h_middle', image: 'person.a12c_mother', cell: [9, 14], face: 'left', walk: [2, 9] },
@@ -626,11 +625,12 @@ export const A12_PHOTO_ART: Record<string, string> = {
 
 /**
  * 2026-12-03（M3_explore_feel.md の 17-3。開発者：1-2 は写しなど文字のアイコンのまま）：新しい1-2 の仕掛けの小物の絵（1-1 の A11_PROP_ART と同じ形）。
- * 思い出の一枚は 1-1 と同じ落ちている写真、自転車屋の主人は自転車を押す人の二頭身（専用の絵は後で）、止まった自転車は商店街の自転車3台から荷台の大きい1台を切り出した絵。
+ * 思い出の一枚は 1-1 と同じ落ちている写真、自転車屋の主人は専用の二頭身、止まった自転車は商店街の自転車3台から荷台の大きい1台を切り出した絵。
  * gone：解いた後は描かない（自転車屋の主人は坂の上り口へ向かう）
  */
 export const A12_PROP_ART: Record<string, { off: string; on?: string; w: number; gone?: boolean }> = {
-  p_bikeshop: { off: 'person.a12c_bikeman', w: 1.7, gone: true },
+  // 2026-12-03（17-4）：専用の二頭身が届いた（talker_a12_bikeshop.png）。話せる人と同じ背の高さ（1.55マス）になる幅
+  p_bikeshop: { off: 'person.a12t_bikeshop', w: 1.1, gone: true },
   p_chain: { off: 'prop.a12_bike', w: 1.2 },
   m12_tomato: { off: 'prop.photo', w: 0.8 },
   m12_ramune: { off: 'prop.photo', w: 0.8 },
