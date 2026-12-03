@@ -4,7 +4,7 @@ import { AREAS } from './areas';
 import { box } from './rooms';
 import { ITEMS } from './weapons';
 
-// 段階262（docs/milestones/M3_explore_feel.md の 5.・5-7）：1-1 の新しい配置の試し。デバッグメニューの「新しい1-1」で、今の 1-1 の代わりに使う。
+// 段階262（docs/milestones/M3_explore_feel.md の 5.・5-7）：1-1 の新しい配置。段階326 で本番にした（AREAS.a11 を差し替える）。
 // 部屋の絵はまだないので、マス目で描く（部屋の絵がない時の描き方）。文字の地図は scripts/a11_rework_layouts.py が作った
 // docs/sketches/a11_rework/<部屋>.txt と同じ（見取り図は docs/sketches/a11_rework/overview.png）。
 // 敵の戦闘・コマ・写しの人の台詞・途中の会話・ぬしは今の 1-1 のまま使い、置く所だけ変える。
@@ -342,15 +342,59 @@ export const WOODS_PARTS: RoomPart[] = [
 
 const room = (id: string, layout: string[], exits: RoomDef['exits'], exitAt?: RoomDef['exitAt'], image?: string): RoomDef => ({ id, layout, exits, era: 'heisei_late', ...(exitAt ? { exitAt } : {}), ...(image ? { image } : {}) });
 
+/**
+ * 段階326（docs/milestones/M3_explore_feel.md の 17-2）：地面にじかに描く平らな小物（1-2 の段階319 の部品を使う）。
+ * 土と敷石の縁日には、水たまり・落ち葉とびんのふた・かべぎわの草だけ（マンホール・チョーク・側溝・タイヤの跡は昭和の通りの物なので使わない）
+ */
+const DECALS: Record<string, RoomPart[]> = {
+  fest2_gate: [
+    { part: 'a12d_puddle', cell: [3, 9], w: 3, sw: 2.8, flat: true },
+    { part: 'a12d_litter', cell: [16, 8], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_litter', cell: [6, 19], w: 2, sw: 1.6, flat: true },
+    { part: 'a12d_weeds', cell: [17, 19], w: 4, sw: 4, flat: true },
+  ],
+  fest2_backyard: [
+    { part: 'a12d_puddle', cell: [8, 10], w: 3, sw: 2.6, flat: true },
+    { part: 'a12d_litter', cell: [16, 8], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_weeds', cell: [6, 14], w: 4, sw: 4, flat: true },
+  ],
+  fest2_lane: [
+    { part: 'a12d_litter', cell: [6, 10], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_puddle', cell: [14, 12], w: 3, sw: 2.6, flat: true },
+    { part: 'a12d_weeds', cell: [3, 5], w: 5, sw: 5, flat: true },
+  ],
+  fest2_plaza: [
+    { part: 'a12d_puddle', cell: [4, 16], w: 3, sw: 3, flat: true },
+    { part: 'a12d_litter', cell: [17, 11], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_litter', cell: [11, 7], w: 2, sw: 1.6, flat: true },
+    { part: 'a12d_weeds', cell: [16, 17], w: 4, sw: 4, flat: true },
+  ],
+  fest2_east: [
+    { part: 'a12d_puddle', cell: [3, 8], w: 3, sw: 2.6, flat: true },
+    { part: 'a12d_litter', cell: [12, 9], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_weeds', cell: [8, 17], w: 4, sw: 4, flat: true },
+  ],
+  fest2_woods: [
+    { part: 'a12d_litter', cell: [2, 11], w: 2, sw: 1.8, flat: true },
+    { part: 'a12d_weeds', cell: [5, 18], w: 5, sw: 5, flat: true },
+  ],
+};
+
+/** 段階326：1-2 の見た目の直しを 1-1 にもそろえる（足もとと夕日の影 `shadows`、地面の小物 DECALS） */
+const finish = <K extends string>(rooms: Record<K, RoomDef>): Record<K, RoomDef> =>
+  Object.fromEntries(
+    Object.entries<RoomDef>(rooms).map(([k, r]) => [k, { ...r, shadows: true, parts: [...(r.parts ?? []), ...(DECALS[r.id] ?? [])] }]),
+  ) as Record<K, RoomDef>;
+
 /** 新しい1-1の部屋（6つ。屋台の裏通りは新しい部屋） */
-export const A11_REWORK_ROOMS = {
+export const A11_REWORK_ROOMS = finish({
   gate: { ...room('fest2_gate', composeLayout(GATE_LAYOUT, GATE_PARTS), ['top', 'left'], { left: 7 }, 'map.fest3_gate_ground'), parts: GATE_PARTS },
   backyard: { ...room('fest2_backyard', composeLayout(BACKYARD_GROUND, BACKYARD_PARTS), ['right', 'top'], { right: 7, top: 14 }, 'map.fest2_backyard_ground'), parts: BACKYARD_PARTS },
   lane: { ...room('fest2_lane', composeLayout(LANE_LAYOUT, LANE_PARTS), ['bottom', 'right'], { bottom: 4, right: 10 }, 'map.fest3_lane_ground'), exitWidth: { right: 3 }, parts: LANE_PARTS },
   plaza: { ...room('fest2_plaza', composeLayout(PLAZA_LAYOUT, PLAZA_PARTS), ['bottom', 'left', 'right', 'top'], { left: 10, right: 10 }, 'map.fest3_plaza_ground'), exitWidth: { left: 2, right: 2 }, parts: PLAZA_PARTS },
   east: { ...room('fest2_east', composeLayout(EAST_LAYOUT, EAST_PARTS), ['left'], { left: 8 }, 'map.fest3_east_ground'), exitWidth: { left: 2 }, parts: EAST_PARTS },
   woods: { ...room('fest2_woods', composeLayout(WOODS_LAYOUT, WOODS_PARTS), ['bottom'], undefined, 'map.fest2_woods_ground'), parts: WOODS_PARTS },
-};
+});
 
 /** 部屋の名前（全体の地図と、部屋に入った時の帯） */
 export const A11_REWORK_ROOM_NAMES: Record<string, string> = {
@@ -569,6 +613,12 @@ export const A11_REWORK: AreaDef = {
   // 途中の会話は今のまま（東の屋台に入った時の会話だけ、部屋の id を新しい部屋に）
   triggers: base.triggers.map((t) => (t.on === 'room' && t.room === 'fest_east' ? { ...t, room: 'fest2_east' } : t)),
 };
+
+/**
+ * 段階326（docs/milestones/M3_explore_feel.md の 17-2。2026-12-03 開発者：新しい1-1 も本番に）：1-1 の区画を新しい1-1 に差し替える。
+ * 物語の流れ・帰す画面・ライブラリ・狩り・砂の底など、AREAS.a11 を見る所はすべて新しい1-1 になる（前の 1-1 の部屋の定義は rooms.ts に残す）
+ */
+(AREAS as Record<string, AreaDef>).a11 = A11_REWORK;
 
 /**
  * 段階271（docs/milestones/M3_explore_feel.md の 7.）：仕掛けの小物の絵（台帳の id）。off は解く前、on は解いた後（なければ同じ絵）。

@@ -1,5 +1,5 @@
 import { playtimeReport, resetPlaytime } from './playtime';
-import { debugAutoStory, setDebugAutoStory, setTrialOff, setTrialOn, trialOff, trialOn } from './debugFlag';
+import { debugAutoStory, setDebugAutoStory, setTrialOff, trialOff } from './debugFlag';
 import { addFragments, addItems, addKoma, capItems, addParts, countOf, defeatEnemy, evolveLevelFor, flowEvents, gainSnaps, nextEvent, nightExit } from '../core';
 import { AREA_BATTLES, AREAS, ROOM_NAMES, TRIAL_AREAS, ITEMS, FRAGMENTS, NAVI_PARTS, SCENES, SLICE_FLOW, WEAPON_DATA, CHAIN_SNAPS } from '../data';
 import type { GrowthTier } from '../sim/presets';
@@ -364,15 +364,7 @@ export function installDebugMenu(nav: DebugNavigator): void {
         render(`回復と負けの重み：${tension ? '切（前の形）' : '入'}にしました`);
       }),
     );
-    // 段階262（docs/milestones/M3_explore_feel.md の 5.）：新しい1-1（マス目の試し）。次に 1-1 の探索に入った時から
-    const rework = trialOn('a11rework');
-    trials.append(
-      button(`新しい1-1（マス目の試し）：${rework ? '入' : '切（今の1-1）'}`, () => {
-        setTrialOn('a11rework', !rework);
-        render(`新しい1-1：${rework ? '切（今の1-1）' : '入'}にしました。1-1 の探索に入り直すと変わります（探索の途中の場所は、最初の部屋からになります）`);
-      }),
-    );
-    // 段階316（docs/milestones/M3_explore_feel.md の 16-13）：部品の足もとの影（新しい1-2）。切って見比べられる
+    // 段階316（docs/milestones/M3_explore_feel.md の 16-13）：部品の足もとの影（新しい1-1・1-2）。切って見比べられる
     const shadowOff = trialOff('partshadow');
     trials.append(
       button(`部品の足もとの影：${shadowOff ? '切' : '入'}`, () => {

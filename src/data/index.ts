@@ -1,4 +1,5 @@
-// 段階324：新しい1-2 を本番に。a12Rework が AREAS.a12 を差し替えるので、AREAS から計算するほかのデータより先に読む
+// 段階324・326：新しい1-1・1-2 を本番に。a11Rework・a12Rework が AREAS.a11・a12 を差し替えるので、AREAS から計算するほかのデータより先に読む
+export * from './a11Rework';
 export * from './a12Rework';
 export * from './constants';
 export * from './characters';
@@ -49,7 +50,6 @@ export * from './lost';
 export * from './story';
 export * from './daily';
 export * from './areas';
-export * from './a11Rework';
 export * from './memoryPhotos';
 export * from './rooms';
 export * from './minigames';
