@@ -592,10 +592,12 @@ export function roomPositions(area: AreaDef): Record<string, GridCell> {
  * 回復と負けの重み（段階255。docs/milestones/M3_battle_tension.md の課題 B）。書かなければ前の形（チェックポイントに着くたび全回復・負けても失う物なし）。
  * healOncePerNight：チェックポイントの全回復は、そのチェックポイントごとに1晩に1回。
  * reviveOnLose：負けたら、最後に記録した後に倒した敵の印が戻る（keep が true の印は戻さない。コマを持つ砂嵐など）
+ * restOnAction：チェックポイントは踏んでも記録だけ。回復は「休む」（restAt）を押した時だけ（2026-12-03 開発者と決めた。意図せず回復しないように）
  */
 export interface ExploreRules {
   healOncePerNight: boolean;
   reviveOnLose: boolean;
+  restOnAction?: boolean;
 }
 
 /** マスに着いた時の出来事。spent：この晩の回復をもう使ったチェックポイントだった（段階255） */
@@ -621,12 +623,26 @@ export function arrive(area: AreaDef, state: ExploreState, cell: GridCell, rules
     const recorded: ExploreState = { ...next, checkpoint: cell, checkpointRoom: state.room, sinceCheckpoint: [] };
     // 段階255：この晩にもう回復を使ったチェックポイントでは、記録だけ（HP・MP はそのまま）
     if (!checkpointHealLeft(state, state.room, cell, rules)) return { state: recorded, event: { type: 'checkpoint', first, healed: false, spent: next.vitals !== undefined } };
+    // 2026-12-03：「休む」で回復する決まりなら、踏んだだけでは記録だけ
+    if (rules?.restOnAction) return { state: recorded, event: { type: 'checkpoint', first, healed: false } };
     // チェックポイントに着くと、HP・MP が全回復する（段階32b 調整3）。段階255：回復を使ったことを覚える（減っていない時は使わない）
     const { vitals, ...rest } = recorded;
     const used = rules?.healOncePerNight && vitals !== undefined ? { healedCheckpoints: [...(state.healedCheckpoints ?? []), checkpointKey(nightOf(state), state.room, cell)] } : {};
     return { state: { ...rest, ...used }, event: { type: 'checkpoint', first, healed: vitals !== undefined } };
   }
   return { state: next, event: { type: 'none' } };
+}
+
+/** 今いるチェックポイントで「休む」ことができるか（2026-12-03。HP・MP の記録があり＝減っていて、この晩の回復が残っている） */
+export function canRest(area: AreaDef, state: ExploreState, rules?: ExploreRules): boolean {
+  return state.vitals !== undefined && isCheckpoint(area, state.cell, state.room) && checkpointHealLeft(state, state.room, state.cell, rules);
+}
+
+/** 今いるチェックポイントで休む：HP・MP を全回復し、この晩の回復を使ったことにする（休めない時は null） */
+export function restAt(area: AreaDef, state: ExploreState, rules?: ExploreRules): ExploreState | null {
+  if (!canRest(area, state, rules)) return null;
+  const { vitals: _, ...rest } = state;
+  return rules?.healOncePerNight ? { ...rest, healedCheckpoints: [...(state.healedCheckpoints ?? []), checkpointKey(nightOf(state), state.room, state.cell)] } : rest;
 }
 
 /** そのマスにある、まだ開けていない宝箱（なければ null） */
@@ -1338,7 +1354,6 @@ export function checkNights(area: AreaDef): string[] {
       errors.push(`${area.id}：${night}晩目を始める所が通れない`);
       return;
     }
-    if (n.start && !isCheckpoint(area, n.start.cell, from.room)) errors.push(`${area.id}：${night}晩目を始める所が P のマスではない`);
     const reach = reachableCells(a, from);
     const ok = (thing: InRoom, cell: GridCell) => reach[thing.room ?? startRoom(area)]?.has(`${cell[0]},${cell[1]}`) ?? false;
     const near = (thing: InRoom, cell: GridCell) =>

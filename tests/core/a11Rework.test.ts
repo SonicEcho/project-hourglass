@@ -178,10 +178,9 @@ describe('仕掛けと仲間の力（段階264）', () => {
 });
 
 describe('写しの人がくれる物と思い出の一枚（段階265）', () => {
-  it('写しの人はみんな、くれる物がある。おじさん＝弱点、わたあめ屋＝一息、浴衣の女の人＝場所の手がかり。手がかりの先は、ある仕掛け', () => {
-    const kind: Record<string, string> = { 金魚すくいのおじさん: 'weak', わたあめ屋: 'rest', 浴衣の女の人: 'hint' };
+  it('写しの人はみんな、くれる物がある。弱点か場所の手がかりで、ひと休みの回復はない（2026-12-03）。手がかりの先は、ある仕掛け', () => {
     for (const t of area.talkers) {
-      expect(t.gift?.kind, t.id).toBe(kind[t.label]);
+      expect(['weak', 'hint'], t.id).toContain(t.gift?.kind);
       if (t.gift?.kind === 'hint') expect(area.gadgets!.some((g) => g.id === (t.gift as { target: string }).target), t.id).toBe(true);
       if (t.gift?.kind === 'weak') {
         const g = t.gift;

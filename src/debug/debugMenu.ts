@@ -296,7 +296,7 @@ export function installDebugMenu(nav: DebugNavigator): void {
           nav.openExplore(exArea.id);
         }),
       );
-      // 晩に分けた区画（段階67）：今夜のコマをそろえて、帰り口（光る砂時計）へ移る
+      // 晩に分けた区画（段階67）：今夜のコマをそろえて、帰り口（金色の光の柱）へ移る
       const night = ex.night ?? 1;
       const exit = nightExit(exArea, night);
       const need = exArea.nights?.[night - 1]?.koma;

@@ -494,14 +494,14 @@ export const A11_REWORK: AreaDef = {
   // 写しの人（段階265 のくれる物つき）：1つの部屋の1つの晩に1人まで（広場の1晩目と社の森は2人）
   talkers: [
     { id: 'a11_voice_yukata', room: 'fest2_gate', cell: [6, 18], until: 1, scene: 'a11_voice_yukata', label: '浴衣の女の人', gift: { kind: 'hint', target: 'p_fuel', text: '浴衣の女の人「さっき小さな女の子が、屋台の裏の暗がりへ走っていったの。発電機が止まって、裏は真っ暗よ。燃料なら物置の木箱にあるって、屋台の人が言ってたわ」\n（右上の地図に印が付いた）' } },
-    { id: 'a11_voice_cotton', room: 'fest2_plaza', cell: [19, 7], until: 1, scene: 'a11_voice_cotton', label: 'わたあめ屋', gift: { kind: 'rest', rate: 0.3, text: 'わたあめ屋「甘いの食べて、ひと休みしな」\n（HP・MP が少し回復した）' } },
+    { id: 'a11_voice_cotton', room: 'fest2_plaza', cell: [19, 7], until: 1, scene: 'a11_voice_cotton', label: 'わたあめ屋', gift: { kind: 'hint', target: 'm_yagura', text: 'わたあめ屋「やぐらの下に、写真が一枚落ちてたよ。誰のだろうね」\n（思い出の一枚のありかが地図に出た）' } },
     { id: 'a11_voice_goldfish', room: 'fest2_plaza', cell: [6, 17], until: 1, scene: 'a11_voice_goldfish', label: '金魚すくいのおじさん', gift: { kind: 'weak', enemy: 'goldfishNoise', element: 'ice', text: '金魚すくいのおじさん「さっきの金魚みたいな砂嵐、冷たいのが苦手みたいだったよ」\n（金魚ノイズの弱点：氷 が分かった）' } },
-    { id: 'a11_voice2_cotton', room: 'fest2_plaza', cell: [18, 7], night: 2, until: 2, scene: 'a11_voice2_cotton', label: 'わたあめ屋', gift: { kind: 'rest', rate: 0.3, text: 'わたあめ屋「疲れた顔してるね。ほら、ひと口」\n（HP・MP が少し回復した）' } },
+    { id: 'a11_voice2_cotton', room: 'fest2_plaza', cell: [18, 7], night: 2, until: 2, scene: 'a11_voice2_cotton', label: 'わたあめ屋', gift: { kind: 'hint', target: 'm_shooting', text: 'わたあめ屋「東の射的の屋台のあたりにも、写真が落ちてたっけ」\n（思い出の一枚のありかが地図に出た）' } },
     { id: 'a11_voice2_yukata', room: 'fest2_lane', cell: [19, 12], night: 2, until: 2, scene: 'a11_voice2_yukata', label: '浴衣の女の人', gift: { kind: 'hint', target: 'p_mask', text: '浴衣の女の人「東の屋台のお面屋さん、白い狐のお面をなくして困ってたわ」\n（右上の地図に印が付いた）' } },
     { id: 'a11_voice2_goldfish', room: 'fest2_east', cell: [8, 18], night: 2, until: 2, scene: 'a11_voice2_goldfish', label: '金魚すくいのおじさん', gift: { kind: 'weak', enemy: 'maskNoise', element: 'fire', text: '金魚すくいのおじさん「お面の砂嵐は、火に弱いらしいぜ」\n（お面ノイズの弱点：火 が分かった）' } },
     { id: 'a11_voice3_yukata', room: 'fest2_plaza', cell: [8, 7], night: 3, scene: 'a11_voice3_yukata', label: '浴衣の女の人', gift: { kind: 'hint', target: 'm_pond', text: '浴衣の女の人「社の森の池？ 霧の近くに、いやな砂嵐がうろついてたわ。あの霧、あれのせいじゃないかしら」\n（右上の地図に印が付いた）' } },
     { id: 'a11_voice3_goldfish', room: 'fest2_woods', cell: [7, 18], night: 3, scene: 'a11_voice3_goldfish', label: '金魚すくいのおじさん', gift: { kind: 'weak', enemy: 'cottonNoise', element: 'thunder', text: '金魚すくいのおじさん「わたあめの砂嵐は、ビリッとくるのが苦手でな」\n（わたあめノイズの弱点：雷 が分かった）' } },
-    { id: 'a11_voice3_cotton', room: 'fest2_woods', cell: [17, 17], night: 3, scene: 'a11_voice3_cotton', label: 'わたあめ屋', gift: { kind: 'rest', rate: 0.3, text: 'わたあめ屋「ここまで来たんだ、もうひと踏ん張り」\n（HP・MP が少し回復した）' } },
+    { id: 'a11_voice3_cotton', room: 'fest2_woods', cell: [17, 17], night: 3, scene: 'a11_voice3_cotton', label: 'わたあめ屋', gift: { kind: 'weak', enemy: 'balloonNoise', element: 'physical', text: 'わたあめ屋「水風船の砂嵐？ 思いきり叩けば、ぱちんと割れるさ」\n（水風船ノイズの弱点：物理 が分かった）' } },
   ],
   // 仕掛けの扉（段階264）：仕掛けを解くまで通れない
   gates: [

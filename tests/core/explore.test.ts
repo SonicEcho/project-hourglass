@@ -10,6 +10,8 @@ import {
   komaLeft,
   komaVars,
   arrive,
+  canRest,
+  restAt,
   bossReady,
   chestAt,
   checkArea,
@@ -442,6 +444,28 @@ describe('回復と負けの重み（段階255）', () => {
     expect(s.vitals).toBeUndefined();
     expect(s.healedCheckpoints).toEqual(['2:main:3,3']);
     expect(arrive(nightly, { ...s, vitals: hurt }, [3, 3], rules).state.vitals).toEqual(hurt);
+  });
+
+  it('「休む」で回復する決まり（2026-12-03）：踏んだだけでは記録だけ。休むと全回復し、その晩はそこでもう休めない', () => {
+    const resting = { ...rules, restOnAction: true };
+    const r1 = arrive(area, { ...startExplore(area), vitals: hurt }, [3, 3], resting);
+    expect(r1.event).toEqual({ type: 'checkpoint', first: true, healed: false });
+    expect(r1.state.vitals).toEqual(hurt);
+    expect(r1.state.checkpoint).toEqual([3, 3]);
+    expect(r1.state.healedCheckpoints).toBeUndefined();
+    expect(canRest(area, r1.state, resting)).toBe(true);
+    const rested = restAt(area, r1.state, resting)!;
+    expect(rested.vitals).toBeUndefined();
+    expect(rested.healedCheckpoints).toEqual(['1:main:3,3']);
+    // 同じ晩にまた減っても、そこではもう休めない（踏むと「使った」と分かる）
+    expect(canRest(area, { ...rested, vitals: hurt }, resting)).toBe(false);
+    expect(restAt(area, { ...rested, vitals: hurt }, resting)).toBeNull();
+    expect(arrive(area, { ...rested, vitals: hurt }, [3, 3], resting).event).toEqual({ type: 'checkpoint', first: false, healed: false, spent: true });
+    // 減っていない時・チェックポイントでない所では休めない
+    expect(canRest(area, { ...r1.state, vitals: undefined }, resting)).toBe(false);
+    expect(canRest(area, { ...r1.state, cell: [1, 1] }, resting)).toBe(false);
+    // 次の晩は、また休める
+    expect(canRest(area, { ...rested, night: 2, vitals: hurt }, resting)).toBe(true);
   });
 
   it('セーブから読み直しても、回復を使った所と、記録の後に倒した敵を覚えている', () => {

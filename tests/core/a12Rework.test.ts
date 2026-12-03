@@ -225,3 +225,20 @@ describe('1-2 の小物の絵と、清志さんの見つけやすさ（2026-12-0
     expect(Math.max(Math.abs(first.cell[0] - start.cell[0]), Math.abs(first.cell[1] - start.cell[1]))).toBeGreaterThan(f.near);
   });
 });
+
+describe('1-2 の回復できる所（2026-12-03。M3_explore_feel.md の 17-6）', () => {
+  it('休憩所は入口と中ほどの時計屋の前の2つ。3晩目を始める石段の下は休憩所ではないが、歩いて始められる', () => {
+    const ps = area.rooms.flatMap((r) => r.layout.flatMap((line, y) => [...line].flatMap((ch, x) => (ch === 'P' ? [`${r.id}:${x},${y}`] : []))));
+    expect(ps.sort()).toEqual(['a12h_gate:17,7', 'a12h_middle:5,8']);
+    expect(area.nights?.[2]?.start).toEqual({ room: 'a12h_middle', cell: [13, 8] });
+    expect(isWalkable(areaGrid(area, 'a12h_middle'), [13, 8])).toBe(true);
+    expect(checkNights(area)).toEqual([]);
+  });
+
+  it('写しの人は、ひと休みの回復をくれない（弱点か場所の手がかり。手がかりの先は、ある仕掛け）', () => {
+    for (const t of area.talkers) {
+      expect(['weak', 'hint'], t.id).toContain(t.gift?.kind);
+      if (t.gift?.kind === 'hint') expect(area.gadgets!.some((g) => g.id === (t.gift as { target: string }).target), t.id).toBe(true);
+    }
+  });
+});
