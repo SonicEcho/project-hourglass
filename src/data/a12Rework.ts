@@ -493,7 +493,8 @@ export const A12_REWORK: AreaDef = {
       stepMs: 460,
       lost: '清志さんを見失った……\n最後に立ち寄った店の前に、戻ってみよう',
       stops: [
-        { room: 'a12h_gate', cell: [3, 7], shop: true },
+        // 2026-12-03：晩の始まり（1,10）から3マスだと、始まってすぐ歩き出して見失っていた → 4マス離れた八百屋の前の右寄りで待つ
+        { room: 'a12h_gate', cell: [4, 6], shop: true },
         { room: 'a12h_gate', cell: [12, 7], shop: true, pause: 1800 },
         { room: 'a12h_gate', cell: [11, 17] },
         { room: 'a12h_bath', cell: [8, 3] },
@@ -574,7 +575,8 @@ export const A12_CROWD: { room: string; image: string; cell: [number, number]; f
   // 段階314：裏の道は静か。銭湯へ向かうおじいさん、横丁に子どもと女の子
   { room: 'a12h_bath', image: 'person.a12c_mother', cell: [20, 10], face: 'left', walk: [3, 20] },
   { room: 'a12h_lane', image: 'person.a12c_icegirl', cell: [9, 8], face: 'front' },
-  { room: 'a12h_lane', image: 'person.a12c_bikeman', cell: [3, 12], face: 'right', walk: [3, 11] },
+  // 2026-12-03：自転車を押す人の絵は、2晩目の自転車屋の主人（仕掛け p_bikeshop）に使うので、横丁の通行人は会社帰りの人に
+  { room: 'a12h_lane', image: 'person.a12c_salaryman', cell: [3, 12], face: 'right', walk: [3, 11] },
   // 2026-12-02（開発者：部屋によって小物や人にかたよりがある）：商店街の通り（中ほど・横丁）は入口に近いにぎわい、
   // 裏の道（銭湯の裏・倉庫の路地）は少し静かに、坂の上は夕焼けを見にきた数人
   { room: 'a12h_middle', image: 'person.a12c_mother', cell: [9, 14], face: 'left', walk: [2, 9] },
@@ -622,6 +624,21 @@ export const A12_PHOTO_ART: Record<string, string> = {
   m12_last: 'photo.m12_last',
 };
 
+/**
+ * 2026-12-03（M3_explore_feel.md の 17-3。開発者：1-2 は写しなど文字のアイコンのまま）：新しい1-2 の仕掛けの小物の絵（1-1 の A11_PROP_ART と同じ形）。
+ * 思い出の一枚は 1-1 と同じ落ちている写真、自転車屋の主人は自転車を押す人の二頭身（専用の絵は後で）、止まった自転車は商店街の自転車3台から荷台の大きい1台を切り出した絵。
+ * gone：解いた後は描かない（自転車屋の主人は坂の上り口へ向かう）
+ */
+export const A12_PROP_ART: Record<string, { off: string; on?: string; w: number; gone?: boolean }> = {
+  p_bikeshop: { off: 'person.a12c_bikeman', w: 1.7, gone: true },
+  p_chain: { off: 'prop.a12_bike', w: 1.2 },
+  m12_tomato: { off: 'prop.photo', w: 0.8 },
+  m12_ramune: { off: 'prop.photo', w: 0.8 },
+  m12_carrier: { off: 'prop.photo', w: 0.8 },
+  m12_radio: { off: 'prop.photo', w: 0.8 },
+  m12_last: { off: 'prop.photo', w: 0.8 },
+};
+
 /** 新しい1-2 で読む絵 */
 export const A12_REWORK_IMAGES: string[] = [
   ...new Set([
@@ -631,6 +648,7 @@ export const A12_REWORK_IMAGES: string[] = [
     ...A12_CROWD.map((c) => c.image),
     ...(A12_REWORK.follow ?? []).flatMap((f) => [f.image, ...(f.side ? [f.side] : [])]),
     ...Object.values(A12_PHOTO_ART),
+    ...Object.values(A12_PROP_ART).flatMap((a) => [a.off, ...(a.on ? [a.on] : [])]),
     ...Object.values(A12_TALKER_ART),
     A11_CHEST_ART.closed,
     A11_CHEST_ART.open,

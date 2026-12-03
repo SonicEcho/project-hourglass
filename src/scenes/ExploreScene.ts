@@ -79,7 +79,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, A12_PHOTO_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -236,7 +236,20 @@ export class ExploreScene extends Phaser.Scene {
   /** 話せる写しの人の二頭身（label から絵の id） */
   private talkerArt: Record<string, string> = TALKER_ART;
   /** ついていく仕掛け（段階322）：今の部屋を歩いている写しの人 */
-  private follower?: { def: AreaFollow; sprite: Phaser.GameObjects.Image; ring: Phaser.GameObjects.Ellipse; i: number; cell: GridCell; mode: 'wait' | 'walk' | 'pause' | 'gone' };
+  private follower?: {
+    def: AreaFollow;
+    sprite: Phaser.GameObjects.Image;
+    ring: Phaser.GameObjects.Ellipse;
+    i: number;
+    cell: GridCell;
+    mode: 'wait' | 'walk' | 'pause' | 'gone';
+    /** 2026-12-03：頭の上の名札と、画面の外にいる時に端に出す矢印（ぼかさないカメラで描く） */
+    tag?: Phaser.GameObjects.Container;
+    arrow?: Phaser.GameObjects.Container;
+    paused?: boolean;
+  };
+  /** 下の HP の帯の高さ（画面の外の矢印を帯の上に収める） */
+  private bottomBand = 0;
   /** 案内の帯（段階318：新しい地図の部屋では、案内が消えたら薄くする） */
   private messageBand?: Phaser.GameObjects.Rectangle;
   /** 最後に出した案内（帯をタップすると、もう一度出す） */
@@ -919,6 +932,7 @@ export class ExploreScene extends Phaser.Scene {
     // 動ける範囲は、地図の上と下に帯の高さの分だけ広げる（地図の上の端と下の端が、帯に隠れたままにならないように。段階58）
     const cam = this.cameras.main;
     const bottomBand = vitalsBandHeight(currentParty(storyBattleLineup()).length);
+    this.bottomBand = bottomBand;
     cam
       .setZoom(RENDER_SCALE)
       .setBounds(0, -TOP_BAND, this.map.cols * T, this.map.rows * T + TOP_BAND + bottomBand)
@@ -1100,6 +1114,9 @@ export class ExploreScene extends Phaser.Scene {
       this.sortLayer.list.sort((a, b) => footOf(a) - footOf(b));
       this.fadeCovers();
     }
+    // 2026-12-03：会話や説明の間は、ついていく人の歩きも止める（話し終えたら見失っていた、とならないように）
+    this.pauseFollower(this.tipOpen || this.eventRunning);
+    this.placeFollowMarks();
     if (this.leaving || !this.player || this.tipOpen || this.editor || this.tune || this.eventRunning) return;
     if (this.time.now < this.graceUntil) return;
     if (this.stealth) {
@@ -1680,7 +1697,9 @@ export class ExploreScene extends Phaser.Scene {
       }
       const photo = g.kind === 'photo';
       // 段階271：小物の絵が読めていれば、絵で（解いた後の絵があれば替える。拾った思い出の一枚は薄く）
-      const art = A11_PROP_ART[g.id];
+      // 2026-12-03：新しい1-2 の小物の絵も（A12_PROP_ART。解くと居なくなる物は gone）
+      const art: { off: string; on?: string; w: number; gone?: boolean } | undefined = A11_PROP_ART[g.id] ?? A12_PROP_ART[g.id];
+      if (art?.gone && lit) continue;
       const key = art ? this.propArt(lit && art.on ? art.on : art.off) : undefined;
       if (art && key) {
         const im = this.propImage(key, g.cell, art.w);
@@ -1730,15 +1749,85 @@ export class ExploreScene extends Phaser.Scene {
       const stop = f.stops[i];
       if (!stop || stop.room !== room.id) continue;
       const [x, y] = [(stop.cell[0] + 0.5) * T, (stop.cell[1] + 1) * T - 2];
-      const ring = this.add.ellipse(x, y - 3, T * 1.1, T * 0.42, CROWD_LOOK.talkerGlow.color, CROWD_LOOK.talkerGlow.alpha).setStrokeStyle(2, CROWD_LOOK.talkerGlow.ring, 0.9);
+      // 2026-12-03（開発者：清志さんがどこにいるか分かりにくい）：通行人と同じセピアで透かすと人混みにまぎれるので、話せる人と同じくはっきり描き、
+      // 光の輪を大きく濃く、頭の上に名札、画面の外にいる時は端に矢印を出す
+      const ring = this.add.ellipse(x, y - 3, T * 1.4, T * 0.55, CROWD_LOOK.talkerGlow.color, 0.6).setStrokeStyle(3, CROWD_LOOK.talkerGlow.ring, 1);
       ring.setData('foot', y - 1);
       const im = this.add.image(x, y, f.image).setOrigin(0.5, 1);
-      im.setScale((T * 1.5) / im.height).setTint(0xf2e2c8).setAlpha(0.92);
+      im.setScale((T * 1.55) / im.height);
       im.setData('foot', y);
       layer.add([ring, im]);
-      this.tweens.add({ targets: ring, alpha: 0.35, yoyo: true, repeat: -1, duration: 800 });
-      this.follower = { def: f, sprite: im, ring, i, cell: stop.cell, mode: 'wait' };
+      this.tweens.add({ targets: ring, alpha: 0.35, yoyo: true, repeat: -1, duration: 700 });
+      const name = f.label.replace(/の写し$/, '');
+      const tag = this.followTag(name);
+      const arrow = this.followArrow(name);
+      this.bubbleLayer?.add([tag, arrow]);
+      this.follower = { def: f, sprite: im, ring, i, cell: stop.cell, mode: 'wait', tag, arrow };
+      this.placeFollowMarks();
     }
+  }
+
+  /** ついていく人の歩き（移動の動き）を止める・続ける */
+  private pauseFollower(stop: boolean): void {
+    const F = this.follower;
+    if (!F || F.mode !== 'walk' || F.paused === stop) return;
+    F.paused = stop;
+    for (const tw of this.tweens.getTweensOf([F.sprite, F.ring])) {
+      // 光の輪の明滅は止めない（止めるのは x・y の移動だけ）
+      if (!tw.data.some((d) => 'key' in d && (d as Phaser.Tweens.TweenData).key === 'x')) continue;
+      if (stop) tw.pause();
+      else tw.resume();
+    }
+  }
+
+  /** 頭の上の名札：金の札に名前、下に小さな三角（上下にゆれる） */
+  private followTag(name: string): Phaser.GameObjects.Container {
+    const box = this.add.container(0, 0);
+    const label = addText(this, 0, 0, name, { size: 11, bold: true, color: '#3a2a20' }).setOrigin(0.5);
+    const w = label.width + 14;
+    box.add(this.add.rectangle(0, 0, w, 18, 0xffe9a8, 0.95).setStrokeStyle(1.5, 0x7a4a10));
+    box.add(this.add.triangle(0, 13, -5, 0, 5, 0, 0, 6, 0xffd84a, 1).setStrokeStyle(1, 0x7a4a10));
+    box.add(label);
+    const inner = this.add.container(0, 0, [box]);
+    this.tweens.add({ targets: box, y: -4, yoyo: true, repeat: -1, duration: 600, ease: 'Sine.easeInOut' });
+    return inner;
+  }
+
+  /** 画面の外にいる時の矢印：画面の端に、向きを指す金の三角と名前 */
+  private followArrow(name: string): Phaser.GameObjects.Container {
+    const box = this.add.container(0, 0).setVisible(false);
+    const head = this.add.triangle(0, 0, 12, 0, -7, -9, -7, 9, 0xffd84a, 1).setStrokeStyle(2, 0x7a4a10);
+    head.setName('head');
+    box.add(this.add.circle(0, 0, 15, 0x1a1410, 0.6));
+    box.add(head);
+    box.add(addText(this, 0, 22, name, { size: 10, bold: true, color: '#ffe9a8' }).setOrigin(0.5).setStroke('#1a1410', 3));
+    return box;
+  }
+
+  /** 名札を頭の上に、画面の外なら端に矢印を（毎フレーム） */
+  private placeFollowMarks(): void {
+    const F = this.follower;
+    if (!F?.tag || !F.arrow) return;
+    const shown = F.mode !== 'gone' && F.sprite.alpha > 0.05;
+    F.tag.setPosition(F.sprite.x, F.sprite.y - F.sprite.displayHeight - 12).setAlpha(F.sprite.alpha).setVisible(shown);
+    const view = this.cameras.main.worldView;
+    if (!shown || view.width === 0) {
+      F.arrow.setVisible(false);
+      return;
+    }
+    const m = 26;
+    const [left, right] = [view.x + m, view.right - m];
+    const [top, bottom] = [view.y + TOP_BAND + m, view.bottom - this.bottomBand - m - 14];
+    const [sx, sy] = [F.sprite.x, F.sprite.y - F.sprite.displayHeight / 2];
+    const inside = sx > view.x && sx < view.right && sy > view.y + TOP_BAND && sy < view.bottom - this.bottomBand;
+    F.arrow.setVisible(!inside);
+    if (inside) return;
+    // 画面の真ん中から清志さんへの向きで、端の四角に当たる所
+    const [cx, cy] = [(left + right) / 2, (top + bottom) / 2];
+    const [dx, dy] = [sx - cx, sy - cy];
+    const k = Math.min(dx !== 0 ? Math.abs((right - cx) / dx) : Infinity, dy !== 0 ? Math.abs((bottom - cy) / dy) : Infinity, 1);
+    F.arrow.setPosition(cx + dx * k, cy + dy * k);
+    (F.arrow.getByName('head') as Phaser.GameObjects.Triangle).setRotation(Math.atan2(dy, dx));
   }
 
   /** 段階322：ついていく仕掛け。待つ場所では主人公が近づくと歩き出し、歩いている間に離れすぎると見失う */
@@ -1840,7 +1929,7 @@ export class ExploreScene extends Phaser.Scene {
       F.ring.setPosition(x, y - 3).setData('foot', y - 1);
       F.i = back;
       F.cell = stop.cell;
-      this.tweens.add({ targets: F.sprite, alpha: 0.92, duration: 500 });
+      this.tweens.add({ targets: F.sprite, alpha: 1, duration: 500 });
       this.tweens.add({ targets: F.ring, alpha: CROWD_LOOK.talkerGlow.alpha, duration: 500 });
       F.mode = 'wait';
     });
