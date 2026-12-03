@@ -1564,6 +1564,13 @@ These are people of a Japanese shopping street (shotengai) on a summer evening i
 - Row 2, column 2: the man in the attached portrait (Kiyoshi, about 45 years old), seen from BEHIND (back view): the same hair and clothes as the portrait (a short-sleeved shirt and work trousers), shoulders a little stiff, walking away. We do not see his face.
 - Row 2, column 3: the same man Kiyoshi seen from the SIDE, walking to the RIGHT with a steady stride, his face mostly turned away from the viewer.
 Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.""", '上の段と下の段の左が、新しい1-2 の話せる写しの人（駄菓子屋のおばあちゃん・八百屋・たばこ屋・電器屋の子ども）。下の段の真ん中と右が、1晩目についていく清志さん（後ろ姿・横向きで歩く）。清志さんの顔は描かない（富美が覚えているのは後ろ姿だけ）')
+# 2026-12-03（M3_explore_feel.md の 17-4）：1-2 の2晩目の自転車屋の主人。今は通行人の「自転車を押す人」を仮に借りている
+add('1-2 の写しの人の二頭身：自転車屋の主人', ['talkers_a12_chibi.png（届いた1-2 の話せる人。絵柄・大きさ・時代の服装の見本）', 'public/assets/sprites/parts/a12f_bicycle.webp（横丁の自転車屋の店先。店の雰囲気の見本）'], 'talker_a12_bikeshop.png', f"""{STYLE}
+
+A single chibi character for a top-down 2D RPG on mobile. Match the attached chibi sprite sheet EXACTLY in art style, two-heads-tall proportions, outline thickness and character size.
+Square image on a plain pure white background, the character standing in the middle, feet about three quarters down the image. No ground, no shadow, no text.
+A bicycle shop owner in a Japanese shopping street (shotengai) on a summer evening in 1988 (late Showa era), in his sixties: short gray crew-cut hair, a sturdy build, a navy work apron with a few oil stains over a white short-sleeved shirt, sleeves a little rolled, a towel around his neck. He holds a big spanner (wrench) in one hand and a small oil can in the other, ready to fix something. Front view, a confident, kind grin.
+Soft cel shading, clear dark outline so he reads at a very small size. Absolutely no letters, numbers or logos anywhere.""", '2晩目に横丁の店先に立ち、話しかけると坂の上り口の止まった自転車のチェーンを直しに来てくれる人。今は通行人の「自転車を押す人」の絵を借りていて、横丁を歩く通行人と見分けにくい')
 AR12_REF = ['public/assets/portraits/past_fumi_smile.webp（写しの富美）', 'public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）']
 AR12_HEAD = f"""{STYLE}
 
