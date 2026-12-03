@@ -3,7 +3,7 @@ import { battleSceneFor, keepChainWeak, knownChainWeak } from './chainEncounter'
 import { ensureDigHero, type DigHeroSprite } from './digArt';
 import { applyMapBlur, followMapBlur } from './exploreLook';
 import type { AreaDef, AreaEnemy, AreaEvent, AreaFollow, AreaTrigger, EnemyMind, EnemyMove, ExploreState, GridCell, GridMap, RoomDef } from '../core';
-import { followIndex, followRestart, followWaits, setFollowIndex } from '../core';
+import { followIndex, followRestart, followWaits, isWalkable, setFollowIndex } from '../core';
 import {
   closedWalls,
   unvisitedDoors,
@@ -145,6 +145,12 @@ interface Enemy {
   facing: GridCell;
   spotted: boolean;
 }
+
+/**
+ * 2026-12-03（開発者：仕掛けが動くたびに敵の位置がリセットされる）：仕掛けが解けて同じ部屋を開き直す時、敵の位置と動きの状態を引き継ぐ。
+ * セーブには書かない（戦闘や部屋の行き来の後は、今までどおり見回りの最初から）
+ */
+let carriedEnemies: { room: string; at: Map<string, { mind: EnemyMind; spotted: boolean; facing: GridCell }> } | null = null;
 
 export class ExploreScene extends Phaser.Scene {
   private area!: AreaDef;
@@ -871,6 +877,8 @@ export class ExploreScene extends Phaser.Scene {
       if (!enemyActive(this.state, e.id) || !this.here(e) || !enemyShown(this.state, e)) continue;
       this.addEnemy(e, sortLayer);
     }
+    // 引き継いだ敵の位置は、この1回だけ使う
+    carriedEnemies = null;
     // 仲間（ハルト）：小さくした立ち絵を足元の影の上に（歩くアニメーションは作らない。docs/ART.md）
     const [pc, pr] = this.state.cell;
     this.party = [];
@@ -1558,7 +1566,29 @@ export class ExploreScene extends Phaser.Scene {
     this.cameras.main.flash(260, 255, 240, 200);
     // 地図の出来事（段階266）：仕掛けが解けた時の地図の出来事は、開き直した後に起こす
     const ev = r.solved.map((flag) => pendingEvent(this.area, this.state, this.night, this.state.room, { on: 'solved', flag })).find((x) => !!x);
-    this.time.delayedCall(280, () => this.scene.restart(this.back({ notice: r.text, ...(ev ? { event: ev.id } : {}) })));
+    this.time.delayedCall(280, () => {
+      this.carryEnemies();
+      this.scene.restart(this.back({ notice: r.text, ...(ev ? { event: ev.id } : {}) }));
+    });
+  }
+
+  /** 開き直す前の、この部屋の敵の位置と動きの状態を覚える（次に同じ部屋を作る時だけ使う） */
+  private carryEnemies(): void {
+    carriedEnemies = { room: this.state.room, at: new Map(this.enemies.map((e) => [e.id, { mind: { ...e.mind }, spotted: e.spotted, facing: e.facing }])) };
+  }
+
+  /**
+   * 2026-12-03（開発者：通行人との会話中は敵の動きも止めてほしい）：敵の歩き（今動いている物）を止め、続ける関数を返す。
+   * 地図の上で話す間・思い出の一枚の札を見ている間に使う（地図の出来事・説明の窓は、もとから止めている）
+   */
+  private freezeEnemies(): () => void {
+    const paused = this.tweens.getTweens().filter((t) => !t.isPaused() && this.enemies.some((e) => t.targets.includes(e.sprite)));
+    for (const t of paused) t.pause();
+    return () => {
+      for (const t of paused) t.resume();
+      // 動き出してすぐ触れても戦闘にしない（地図の出来事の後と同じ間）
+      this.graceUntil = this.time.now + AREA_GRACE_MS;
+    };
   }
 
   /** 思い出の一枚（段階265）：セピアの写真の札を画面の真ん中に。タップで閉じる（絵が届くまでは、場面を言葉で） */
@@ -1591,8 +1621,10 @@ export class ExploreScene extends Phaser.Scene {
     this.ui.add(box);
     this.tweens.add({ targets: box, alpha: 1, duration: 220 });
     this.tipOpen = true;
+    const resume = this.freezeEnemies();
     shade.on('pointerup', () => {
       this.tipOpen = false;
+      resume();
       box.destroy();
     });
   }
@@ -2397,12 +2429,16 @@ export class ExploreScene extends Phaser.Scene {
     const room = this.room;
     const move = e.move ?? 'patrol';
     const route = e.patrol.length >= 2 ? patrolRoute(this.map, e.patrol) : [e.patrol[0]];
-    const sprite = this.enemySprite(e.battle, move, route[0]);
-    this.shadeSprite(sprite, isShade(room, route[0]));
+    // 仕掛けで開き直す前にいた所から続ける（その所が今も歩ける時だけ）
+    const kept = carriedEnemies?.room === room.id ? carriedEnemies.at.get(e.id) : undefined;
+    const carry = kept && isWalkable(this.map, kept.mind.cell) ? kept : undefined;
+    const at = carry?.mind.cell ?? route[0];
+    const sprite = this.enemySprite(e.battle, move, at);
+    this.shadeSprite(sprite, isShade(room, at));
     // コマを持つ砂嵐の印（段階67。物語の探索だけ。狩りではコマは手に入らない）
     if ((AREA_BATTLES[e.battle]?.koma ?? 0) > 0) sprite.add(this.komaMark(T * 0.45, -T * 0.6));
     world.add(sprite);
-    const enemy: Enemy = { id: e.id, battle: e.battle, move, sprite, route, mind: startMind(route), facing: startFacing(route), spotted: false };
+    const enemy: Enemy = { id: e.id, battle: e.battle, move, sprite, route, mind: carry ? { ...carry.mind } : startMind(route), facing: carry?.facing ?? startFacing(route), spotted: carry?.spotted ?? false };
     if (move === 'chase' || (this.stealth && move === 'patrol')) {
       enemy.alert = addText(this, 0, -T * 0.95, '！', { size: 16, bold: true, color: '#ffd84a' }).setOrigin(0.5).setVisible(false);
       enemy.alert.setStroke('#5a1a00', 4);
@@ -2575,6 +2611,7 @@ export class ExploreScene extends Phaser.Scene {
   private async talkOnMap(talker: AreaDef['talkers'][number]): Promise<void> {
     if (this.eventRunning) return;
     this.eventRunning = true;
+    const resume = this.freezeEnemies();
     this.updateActionButton();
     const scene = SCENES.find((x) => x.id === talker.scene);
     const art = this.talkerArt[talker.label ?? ''];
@@ -2613,6 +2650,7 @@ export class ExploreScene extends Phaser.Scene {
         else await this.eventLine('', line.replace(/^（|）$/g, ''));
       }
     } else this.talkerBubbles.get(talker.id)?.setAlpha(0.35);
+    resume();
     this.eventRunning = false;
     this.updateHubButton();
   }
