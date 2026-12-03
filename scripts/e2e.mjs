@@ -162,8 +162,10 @@ try {
       // 記憶の再生はタップで早送りできる。CI の遅い環境では画面の時間がゆっくり進み、15秒では「次へ」が出ないことがある（2026-10-18）
       await page.waitForTimeout(600);
       await tapAt(195, 400);
-      const next = await until('「^次へ$」が出る（返す演出の後）', () => findText('^次へ$'), 45000);
-      await tapAt(next.x, next.y);
+      // 2026-12-03：返す画面の後ろで探索の敵に追いつかれて戦闘が出た時（CI の遅い環境で 2026-11-27 に止まった）は、次の出来事へ飛ばす
+      const next = await until('「^次へ$」が出る（返す演出の後）', async () => (await findText('^次へ$')) ?? ((await scenes()).includes('ChainBattle') ? 'battle' : null), 45000);
+      if (next === 'battle') await debugButton('次の出来事へ飛ばす');
+      else await tapAt(next.x, next.y);
       sawReturn = true;
     } else if ((await scenes()).includes('ChainBattle') && (await page.evaluate(() => window.__restopia.scene('ChainBattle').areaBattle?.id)) !== 'a23_kai') {
       // 探索の敵に追いつかれて始まった戦闘（段階59から追ってくる敵がいる。探索を飛ばす前に、遅い環境では追いつかれることがある）：次の出来事へ飛ばす
@@ -250,6 +252,9 @@ try {
   const before = await hero();
   await tapAt(195, 600);
   await until('仲間が歩く', async () => { const now = await hero(); return now[0] !== before[0] || now[1] !== before[1]; }, 5000);
+  // 2026-12-03：見た説明を忘れたままだと、この後の拠点などで初めての案内が少し遅れて出て、ボタンを押す前に重なる（CI の遅い環境で、拠点の「星図」が押せずに止まっていた）。
+  // 説明が出ることはここまでで確かめたので、全部見たことに戻す
+  await page.evaluate((ids) => localStorage.setItem('restopia.tips', JSON.stringify(ids)), TIP_IDS);
 
   step('探索の戦闘に勝って、すぐ会話になる時も縁日の曲に戻る');
   const back = { key: 'Explore', data: { area: 'a11', won: undefined, lost: true, seen: undefined } };
@@ -306,8 +311,13 @@ try {
   }
   await waitScene('Hub');
   await skipTips();
-  // 拠点から星図を開き、「レストピアへ戻る」で拠点に戻る
-  await tap('^星図$');
+  // 拠点から星図を開き、「レストピアへ戻る」で拠点に戻る。案内やタイルの出てくる動きに当たって開かない時は、案内を閉じて押し直す（2026-12-03）
+  for (let k = 0; k < 4 && !(await scenes()).includes('Growth'); k++) {
+    await page.waitForTimeout(600);
+    await skipTips();
+    await tap('^星図$').catch(() => {});
+    await page.waitForTimeout(1500);
+  }
   await waitScene('Growth');
   await skipTips();
   // 段階202：落とし物の棚の出てくる動きの途中で押すと届かないことがあるので、拠点に戻るまで押し直す
