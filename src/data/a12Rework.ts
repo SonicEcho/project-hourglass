@@ -121,7 +121,8 @@ const MIDDLE_GROUND = mark(
   Array.from({ length: 24 }, (_, r) =>
     r < 5 ? '#'.repeat(11) + '.'.repeat(5) + '#'.repeat(8) : r <= STREET_END ? '.'.repeat(24) : '#'.repeat(9) + '.'.repeat(5) + '#'.repeat(10),
   ),
-  [[5, 8, 'P'], [13, 8, 'P']],
+  // 2026-12-03（開発者：狭い区画に回復できる所が多すぎる）：石段の下（13,8）の休憩所はやめ、3晩目を始める所としてだけ使う
+  [[5, 8, 'P']],
 );
 
 /** 中ほどの部品。上の店は石段（11〜16.3列）にかからないように、左右に2軒ずつ。店先の物は、入口と同じく各店の右寄り */
@@ -453,17 +454,17 @@ export const A12_REWORK: AreaDef = {
   ],
   // ぬしは坂の上の見晴らし台
   boss: { ...base.boss, room: 'a12h_hill', cell: [11, 8] },
-  // 写しの人（今の 1-2 と同じ4人。くれる物は 1-1 と同じ形：弱点・一息）
+  // 写しの人（今の 1-2 と同じ4人。くれる物は 1-1 と同じ形：弱点・手がかり。2026-12-03：ひと休みの回復はやめた）
   talkers: [
-    { id: 'a12_voice_candy', room: 'a12h_gate', cell: [13, 7], until: 1, scene: 'a12_voice_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ラムネ、冷えてるよ。ひと休みしていきな」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice_candy', room: 'a12h_gate', cell: [13, 7], until: 1, scene: 'a12_voice_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'hint', target: 'm12_ramune', text: '駄菓子屋のおばあちゃん「倉庫の路地の奥に、写真が一枚落ちてたよ」\n（思い出の一枚のありかが地図に出た）' } },
     { id: 'a12_voice_grocer', room: 'a12h_gate', cell: [1, 7], until: 1, scene: 'a12_voice_grocer', label: '八百屋', gift: { kind: 'weak', enemy: 'ramuneNoise', element: 'physical', text: '八百屋「ラムネの砂嵐？ 思いきり叩けば、びんみたいに割れちまうよ」\n（ラムネノイズの弱点：物理 が分かった）' } },
     { id: 'a12_voice_tobacco', room: 'a12h_bath', cell: [16, 10], until: 1, scene: 'a12_voice_tobacco', label: 'たばこ屋', gift: { kind: 'weak', enemy: 'tinNoise', element: 'thunder', text: 'たばこ屋「ブリキのやつは、ビリッとくるのが苦手らしいね」\n（ブリキノイズの弱点：雷 が分かった）' } },
     { id: 'a12_voice_tv', room: 'a12h_middle', cell: [17, 10], night: 2, until: 2, scene: 'a12_voice_tv', label: '電器屋の子ども', gift: { kind: 'weak', enemy: 'phoneNoise', element: 'ice', text: '電器屋の子ども「黒電話のおばけ、冷たくすると鳴りやむんだよ」\n（黒電話ノイズの弱点：氷 が分かった）' } },
     { id: 'a12_voice2_grocer', room: 'a12h_lane', cell: [5, 13], night: 2, until: 2, scene: 'a12_voice2_grocer', label: '八百屋', gift: { kind: 'weak', enemy: 'menkoNoise', element: 'fire', text: '八百屋「めんこの砂嵐は、火にくべりゃ一発さ」\n（めんこノイズの弱点：火 が分かった）' } },
-    { id: 'a12_voice2_candy', room: 'a12h_store', cell: [10, 12], night: 2, until: 2, scene: 'a12_voice2_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「倉庫で冷やしてたラムネだよ。お飲み」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice2_candy', room: 'a12h_store', cell: [10, 12], night: 2, until: 2, scene: 'a12_voice2_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'hint', target: 'm12_carrier', text: '駄菓子屋のおばあちゃん「横丁の奥にも、写真が落ちてたっけねえ」\n（思い出の一枚のありかが地図に出た）' } },
     { id: 'a12_voice2_tobacco', room: 'a12h_middle', cell: [22, 7], night: 2, until: 2, scene: 'a12_voice2_tobacco', label: 'たばこ屋', gift: { kind: 'hint', target: 'p_bikeshop', text: 'たばこ屋「坂の下で、自転車が止まってたよ。チェーンなら、横丁の自転車屋に頼むといい」\n（右上の地図に印が付いた）' } },
-    { id: 'a12_voice3_grocer', room: 'a12h_middle', cell: [5, 8], night: 3, scene: 'a12_voice3_grocer', label: '八百屋', gift: { kind: 'rest', rate: 0.3, text: '八百屋「冷やしトマト、かじっていきな」\n（HP・MP が少し回復した）' } },
-    { id: 'a12_voice3_candy', room: 'a12h_hill', cell: [18, 10], night: 3, scene: 'a12_voice3_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'rest', rate: 0.3, text: '駄菓子屋のおばあちゃん「ここまで来たんだ。もうひと踏ん張りだよ」\n（HP・MP が少し回復した）' } },
+    { id: 'a12_voice3_grocer', room: 'a12h_middle', cell: [5, 8], night: 3, scene: 'a12_voice3_grocer', label: '八百屋', gift: { kind: 'hint', target: 'm12_radio', text: '八百屋「電器屋の前に、写真が一枚落ちてたぜ」\n（思い出の一枚のありかが地図に出た）' } },
+    { id: 'a12_voice3_candy', room: 'a12h_hill', cell: [18, 10], night: 3, scene: 'a12_voice3_candy', label: '駄菓子屋のおばあちゃん', gift: { kind: 'weak', enemy: 'phoneNoise', element: 'ice', text: '駄菓子屋のおばあちゃん「坂の上の黒電話のおばけは、冷たいのが苦手だよ」\n（黒電話ノイズの弱点：氷 が分かった）' } },
   ],
   // 段階321（docs/milestones/M3_explore_feel.md の 16-18）：仕掛け。2晩目の外れたチェーン（横丁の自転車屋の主人を呼ぶ → 坂の上り口の砂嵐が出る）。
   // 2晩目の番人（電器屋の前）は、見つかる範囲で出し抜く（仕組みは 1-1 と同じ）。1晩目の「清志さんについていく」は follow
@@ -533,7 +534,7 @@ export const A12_REWORK: AreaDef = {
       ],
     },
   ],
-  // 途中の会話は今の 1-2 のまま。チェックポイント（休憩所）は、入口の通り（1晩目）・中ほどの時計屋の前の通り（2晩目の始まり）・石段の下の通り（3晩目の始まり）。
+  // 途中の会話は今の 1-2 のまま。チェックポイント（休憩所）は、入口の通り（1晩目）・中ほどの時計屋の前の通り（2晩目の始まり）の2つ（3晩目は石段の下の通りから始めるが、休憩所ではない。2026-12-03）。
   // 2026-12-02（開発者：休憩所が隠れて分かりにくい）：店の前のすぐ下は店先の物に光の柱が隠れるので、通りの開けた所に
   triggers: base.triggers.map((t) =>
     t.on === 'checkpoint' ? (t.scene === 'a12_clockshop' ? { ...t, room: 'a12h_middle', cell: [5, 8] } : { ...t, room: 'a12h_gate', cell: [17, 7] }) : t,

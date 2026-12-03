@@ -22,6 +22,8 @@ import {
   markEvent,
   pendingEvent,
   restVitals,
+  canRest,
+  restAt,
   takeGift,
   closedGates,
   gadgetArea,
@@ -423,7 +425,7 @@ export class ExploreScene extends Phaser.Scene {
       this.openTrigger(pending);
       return;
     }
-    // その晩のコマがそろい、途中の会話も見終えても、自動では終わらない。帰り口（光る砂時計）から自分で帰る（段階67）
+    // その晩のコマがそろい、途中の会話も見終えても、自動では終わらない。帰り口（金色の光の柱）から自分で帰る（段階67）
 
     // 段階281：これから起きる地図の出来事に「光らせる」があれば、灯す物は隠しておく
     const queuedEv = data.event ? (this.area.events ?? []).find((x) => x.id === data.event && !(this.state.flags ?? []).includes(`event:${x.id}`)) : undefined;
@@ -583,71 +585,85 @@ export class ExploreScene extends Phaser.Scene {
     // チェックポイント＝休憩所（大きな提灯の手前）。2026-11-26（開発者：もっと目立たせたい）：
     // 地面の光のたまり・立ちのぼる光の柱と粒・「休憩所」の札（札はぼかさない側）。帰り口の金色とまぎれないよう青
     const restLabels: Phaser.GameObjects.GameObject[] = [];
-    if (!this.textures.exists('rest.beam')) {
-      const tex = this.textures.createCanvas('rest.beam', 32, 128);
-      const ctx = tex?.getContext();
-      if (tex && ctx) {
-        // 上ほど薄く、左右の縁もぼかす（四角く見えないように）：縦の濃さを塗ってから、横の濃さで切り抜く
-        const g = ctx.createLinearGradient(0, 0, 0, 128);
-        g.addColorStop(0, 'rgba(200,240,255,0)');
-        g.addColorStop(1, 'rgba(200,240,255,0.75)');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, 32, 128);
-        ctx.globalCompositeOperation = 'destination-in';
-        const h = ctx.createLinearGradient(0, 0, 32, 0);
-        h.addColorStop(0, 'rgba(0,0,0,0)');
-        h.addColorStop(0.5, 'rgba(0,0,0,1)');
-        h.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = h;
-        ctx.fillRect(0, 0, 32, 128);
-        ctx.globalCompositeOperation = 'source-over';
-        tex.refresh();
+    // 2026-12-03（開発者：帰り口の大きい砂時計がチープ）：帰り口は、同じ光の柱を金色にして「帰る」の札。休憩所は青のまま
+    const pillarColors = {
+      blue: { key: '', beam: '200,240,255', mote: ['230,248,255', '170,228,255', '120,210,255'], pool: 0x6bc8ff, ring: 0x9fe0ff, label: '#bfeaff', stroke: '#0b2030' },
+      gold: { key: '.gold', beam: '255,226,140', mote: ['255,248,220', '255,220,120', '255,190,60'], pool: 0xffc94a, ring: 0xffe08a, label: '#ffe08a', stroke: '#3a2400' },
+    };
+    for (const c of Object.values(pillarColors)) {
+      if (!this.textures.exists(`rest.beam${c.key}`)) {
+        const tex = this.textures.createCanvas(`rest.beam${c.key}`, 32, 128);
+        const ctx = tex?.getContext();
+        if (tex && ctx) {
+          // 上ほど薄く、左右の縁もぼかす（四角く見えないように）：縦の濃さを塗ってから、横の濃さで切り抜く
+          const g = ctx.createLinearGradient(0, 0, 0, 128);
+          g.addColorStop(0, `rgba(${c.beam},0)`);
+          g.addColorStop(1, `rgba(${c.beam},0.75)`);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, 32, 128);
+          ctx.globalCompositeOperation = 'destination-in';
+          const h = ctx.createLinearGradient(0, 0, 32, 0);
+          h.addColorStop(0, 'rgba(0,0,0,0)');
+          h.addColorStop(0.5, 'rgba(0,0,0,1)');
+          h.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = h;
+          ctx.fillRect(0, 0, 32, 128);
+          ctx.globalCompositeOperation = 'source-over';
+          tex.refresh();
+        }
+      }
+      if (!this.textures.exists(`rest.mote${c.key}`)) {
+        // 光の粒：真ん中ほど明るい、ぼかした丸
+        const m = this.textures.createCanvas(`rest.mote${c.key}`, 16, 16);
+        const mc = m?.getContext();
+        if (m && mc) {
+          const g = mc.createRadialGradient(8, 8, 0, 8, 8, 8);
+          g.addColorStop(0, `rgba(${c.mote[0]},1)`);
+          g.addColorStop(0.4, `rgba(${c.mote[1]},0.7)`);
+          g.addColorStop(1, `rgba(${c.mote[2]},0)`);
+          mc.fillStyle = g;
+          mc.fillRect(0, 0, 16, 16);
+          m.refresh();
+        }
       }
     }
-    if (!this.textures.exists('rest.mote')) {
-      // 光の粒：真ん中ほど明るい、ぼかした丸
-      const m = this.textures.createCanvas('rest.mote', 16, 16);
-      const mc = m?.getContext();
-      if (m && mc) {
-        const g = mc.createRadialGradient(8, 8, 0, 8, 8, 8);
-        g.addColorStop(0, 'rgba(230,248,255,1)');
-        g.addColorStop(0.4, 'rgba(170,228,255,0.7)');
-        g.addColorStop(1, 'rgba(120,210,255,0)');
-        mc.fillStyle = g;
-        mc.fillRect(0, 0, 16, 16);
-        m.refresh();
-      }
-    }
+    const pillar = (c: number, r: number, gold: boolean, text: string) => {
+      const col = gold ? pillarColors.gold : pillarColors.blue;
+      const x = c * T + T / 2;
+      const y = r * T + T / 2;
+      const pool = this.add.ellipse(x, y + T * 0.2, T * 1.9, T * 0.95, col.pool, 0.32);
+      world.add(pool);
+      this.tweens.add({ targets: pool, scaleX: 1.15, scaleY: 1.15, alpha: 0.18, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
+      const ring = this.add.ellipse(x, y + T * 0.2, T * 1.3, T * 0.6).setStrokeStyle(3, col.ring);
+      world.add(ring);
+      this.tweens.add({ targets: ring, alpha: 0.4, yoyo: true, repeat: -1, duration: 900 });
+      const beam = this.add.image(x, y + T * 0.25, `rest.beam${col.key}`).setOrigin(0.5, 1).setDisplaySize(T * 1.3, T * (gold ? 2.6 : 2.2));
+      world.add(beam);
+      this.tweens.add({ targets: beam, alpha: 0.65, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });
+      const motes = this.add.particles(x, y + T * 0.2, `rest.mote${col.key}`, {
+        lifespan: 1800,
+        frequency: gold ? 180 : 260,
+        speedY: { min: -26, max: -14 },
+        speedX: { min: -5, max: 5 },
+        x: { min: -T * 0.45, max: T * 0.45 },
+        scale: { start: 0.55, end: 0.15 },
+        alpha: { start: 1, end: 0 },
+        blendMode: 'ADD',
+      });
+      world.add(motes);
+      const label = addText(this, x, y - T * (gold ? 2.5 : 2.1), text, { size: gold ? 14 : 12, bold: true, color: col.label }).setOrigin(0.5).setStroke(col.stroke, 4);
+      this.tweens.add({ targets: label, y: label.y - 3, yoyo: true, repeat: -1, duration: 1200, ease: 'Sine.easeInOut' });
+      restLabels.push(label);
+    };
+    // 帰り口（段階67）：今夜のコマがそろったら、そこの柱が金色になる
+    const exit = this.nightOver() ? nightExit(area, this.night) : null;
+    const exitHere = exit && exit.room === room.id ? exit.cell : null;
     room.layout.forEach((line, r) =>
       [...line].forEach((ch, c) => {
-        if (ch !== 'P') return;
-        const x = c * T + T / 2;
-        const y = r * T + T / 2;
-        const pool = this.add.ellipse(x, y + T * 0.2, T * 1.9, T * 0.95, 0x6bc8ff, 0.32);
-        world.add(pool);
-        this.tweens.add({ targets: pool, scaleX: 1.15, scaleY: 1.15, alpha: 0.18, yoyo: true, repeat: -1, duration: 1100, ease: 'Sine.easeInOut' });
-        const ring = this.add.ellipse(x, y + T * 0.2, T * 1.3, T * 0.6).setStrokeStyle(3, 0x9fe0ff);
-        world.add(ring);
-        this.tweens.add({ targets: ring, alpha: 0.4, yoyo: true, repeat: -1, duration: 900 });
-        const beam = this.add.image(x, y + T * 0.25, 'rest.beam').setOrigin(0.5, 1).setDisplaySize(T * 1.3, T * 2.2);
-        world.add(beam);
-        this.tweens.add({ targets: beam, alpha: 0.65, yoyo: true, repeat: -1, duration: 1400, ease: 'Sine.easeInOut' });
-        const motes = this.add.particles(x, y + T * 0.2, 'rest.mote', {
-          lifespan: 1800,
-          frequency: 260,
-          speedY: { min: -26, max: -14 },
-          speedX: { min: -5, max: 5 },
-          x: { min: -T * 0.45, max: T * 0.45 },
-          scale: { start: 0.55, end: 0.15 },
-          alpha: { start: 1, end: 0 },
-          blendMode: 'ADD',
-        });
-        world.add(motes);
-        const label = addText(this, x, y - T * 2.1, '休憩所', { size: 12, bold: true, color: '#bfeaff' }).setOrigin(0.5).setStroke('#0b2030', 4);
-        this.tweens.add({ targets: label, y: label.y - 3, yoyo: true, repeat: -1, duration: 1200, ease: 'Sine.easeInOut' });
-        restLabels.push(label);
+        if (ch === 'P' && !(exitHere && exitHere[0] === c && exitHere[1] === r)) pillar(c, r, false, '休憩所');
       }),
     );
+    if (exitHere) pillar(exitHere[0], exitHere[1], true, '帰る');
     // 足もとの高さの順に重ねる物（段階273）：部品・小物・宝箱・仲間・敵。毎フレーム並べ直す（手前の物ほど上）
     const sortLayer = this.add.container(0, 0);
     this.sortLayer = sortLayer;
@@ -851,17 +867,6 @@ export class ExploreScene extends Phaser.Scene {
       }
       this.sharpLayer.add(boss);
       this.tweens.add({ targets: boss, scale: awake ? 1.1 : 1.04, yoyo: true, repeat: -1, duration: awake ? 800 : 1600 });
-    }
-    // 帰り口（段階67）：今夜のコマがそろったら、次の晩を始めるチェックポイントに光る砂時計
-    const exit = this.nightOver() ? nightExit(area, this.night) : null;
-    if (exit && exit.room === room.id) {
-      const [ec, er] = exit.cell;
-      const glow = this.add.circle(ec * T + T / 2, er * T + T / 2, T * 0.9, 0xffd84a, 0.35);
-      world.add(glow);
-      this.tweens.add({ targets: glow, alpha: 0.1, scale: 1.5, yoyo: true, repeat: -1, duration: 900 });
-      const mark = this.komaMark(ec * T + T / 2, er * T + T / 2 - T * 0.2, 2.2);
-      world.add(mark);
-      this.tweens.add({ targets: mark, y: mark.y - 5, yoyo: true, repeat: -1, duration: 800 });
     }
     // 見つかる範囲（段階263）：砂嵐の前の、薄い砂の色のマス。見つかったら赤
     if (this.stealth) {
@@ -1433,11 +1438,15 @@ export class ExploreScene extends Phaser.Scene {
     }
     if (r.event.type === 'checkpoint') {
       playSe(this, SE.heal);
-      // 段階255：この晩の回復を使ったチェックポイントでは、記録だけ
-      this.say(`チェックポイント：${r.event.healed ? (tensionRules() ? 'HP・MP が全回復した（ここでの回復は、この晩はもう使った）。' : 'HP・MP が全回復した。') : r.event.spent ? 'この晩の回復は使った。HP・MP はそのまま。' : ''}ここまでを記録した。${storyLineup().unlocks.growth || storyLineup().unlocks.weapon ? '「休憩する」で育成できる' : ''}${this.traitForecast(true)}`);
+      // 段階255：この晩の回復を使ったチェックポイントでは、記録だけ。2026-12-03：「休む」の決まりでは、踏んだだけでは回復しない
+      const heal = r.event.healed
+        ? tensionRules() ? 'HP・MP が全回復した（ここでの回復は、この晩はもう使った）。' : 'HP・MP が全回復した。'
+        : r.event.spent ? 'この晩はここでもう休んだ。HP・MP はそのまま。' : '';
+      const restHint = this.restable() ? '\n「休む」で HP・MP が全回復（1晩に1回）' : '';
+      this.say(`休憩所：${heal}ここまでを記録した。${storyLineup().unlocks.growth || storyLineup().unlocks.weapon ? '「休憩する」で育成できる' : ''}${restHint}${this.traitForecast(true)}`);
       if (r.event.healed) this.refreshVitals();
     }
-    if (this.atExit(cell)) this.say('光る砂時計：今夜はここまで\n下のボタンで時計屋へ帰る');
+    if (this.atExit(cell)) this.say('金色の光の柱：今夜はここまで\n下のボタンで時計屋へ帰る');
     this.keep(this.state);
     // 地図の出来事（段階266）：そのマスに着いたら
     const ev = pendingEvent(this.area, this.state, this.night, this.state.room, { on: 'enter', cell });
@@ -2086,9 +2095,13 @@ export class ExploreScene extends Phaser.Scene {
     const target = unlocks.growth ? 'Growth' : unlocks.weapon ? 'Weapon' : null;
     if (this.walking || this.route.length > 0) return;
     const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
+    // 2026-12-03：下の右か左に「休む」などのボタンが出ている時は、重ならないよう反対側へ寄せて細くする
+    const act = this.actionTarget();
+    const x = act ? GAME_WIDTH / 2 + (getSettings().actionSide === 'left' ? 55 : -55) : GAME_WIDTH / 2;
+    const w = act ? 170 : 240;
     // 帰り口（段階67）に立っている：時計屋へ帰って、今夜を終える
     if (this.atExit(this.state.cell)) {
-      addButton(this, this.hubButton, GAME_WIDTH / 2, target ? y - 70 : y, 240, 60, '時計屋へ帰る\n（今夜はおわり）', { onTap: () => this.finishArea() }, {
+      addButton(this, this.hubButton, x, target ? y - 70 : y, w, 60, '時計屋へ帰る\n（今夜はおわり）', { onTap: () => this.finishArea() }, {
         size: 16,
         bold: true,
         fill: STYLE.red,
@@ -2099,7 +2112,7 @@ export class ExploreScene extends Phaser.Scene {
     }
     if (!target || !isCheckpoint(this.area, this.state.cell, this.state.room)) return;
     // 段階147：育成の画面へは、休憩所のメニュー（拠点と同じ形）から入る
-    addButton(this, this.hubButton, GAME_WIDTH / 2, y, 240, 60, '休憩する', { onTap: () => this.openCamp() }, { ...GOLD_BUTTON, size: 18 });
+    addButton(this, this.hubButton, x, y, w, 60, '休憩する', { onTap: () => this.openCamp() }, { ...GOLD_BUTTON, size: 18 });
   }
 
   /**
@@ -2107,10 +2120,12 @@ export class ExploreScene extends Phaser.Scene {
    * 画面の下の右か左（オプション）にボタンを出す。向いている方を先に見る。押すと、その物をタップしたのと同じ。
    * 隠し場所は誘導しない決まり（docs/design/explore.md）なので、見えている物だけ
    */
-  private actionTarget(): { cell: GridCell; label: string } | null {
+  private actionTarget(): { cell: GridCell; label: string; rest?: boolean } | null {
     if (this.tune || this.leaving || this.walking || this.route.length > 0 || this.eventRunning) return null;
     const [x, y] = this.state.cell;
     const [fx, fy] = this.lastDir;
+    // 2026-12-03：休憩所に立っていて、HP・MP が減っていて、この晩まだ休んでいなければ「休む」
+    if (this.restable()) return { cell: [x, y], label: '休む', rest: true };
     // 2026-11-26：話せる人と同じマスに重なって立っている時も「話す」
     if (this.area.talkers.some((t) => this.here(t) && near(t.cell, [x, y], 0))) return { cell: [x, y], label: '話す' };
     const around: GridCell[] = [[x + fx, y + fy], [x, y - 1], [x + 1, y], [x, y + 1], [x - 1, y], [x - 1, y - 1], [x + 1, y - 1], [x + 1, y + 1], [x - 1, y + 1]];
@@ -2135,11 +2150,35 @@ export class ExploreScene extends Phaser.Scene {
     if (!t) return;
     const left = getSettings().actionSide === 'left';
     const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
-    addButton(this, box, left ? 70 : GAME_WIDTH - 70, y, 112, 60, t.label, { onTap: () => this.tapCell(t.cell) }, { ...GOLD_BUTTON, size: 18 });
+    addButton(this, box, left ? 70 : GAME_WIDTH - 70, y, 112, 60, t.label, { onTap: () => (t.rest ? this.restHere() : this.tapCell(t.cell)) }, { ...GOLD_BUTTON, size: 18 });
+    if (t.rest) return;
     const mark = addText(this, t.cell[0] * T + T / 2, t.cell[1] * T - T * 0.35, '！', { size: 18, bold: true, color: '#ffd84a' }).setOrigin(0.5).setStroke('#5a1a00', 4);
     (this.sharpLayer ?? this.world)?.add(mark);
     this.tweens.add({ targets: mark, y: mark.y - 5, yoyo: true, repeat: -1, duration: 450 });
     this.actionMark = mark;
+  }
+
+  /** 休憩所で休めるか（2026-12-03）：立っている休憩所でこの晩まだ休んでおらず、誰かの HP か MP が減っている */
+  private restable(): boolean {
+    if (!canRest(this.area, this.state, tensionRules())) return false;
+    const vitals = this.state.vitals;
+    return currentParty(storyBattleLineup()).some((c) => {
+      const v = vitals?.[c.id];
+      return !!v && (v.hp < c.stats.hp || v.mp < c.stats.mp);
+    });
+  }
+
+  /** 「休む」（2026-12-03）：HP・MP を全回復し、この晩のここでの回復を使ったことにする */
+  private restHere(): void {
+    if (this.leaving || this.eventRunning || !this.restable()) return;
+    const next = restAt(this.area, this.state, tensionRules());
+    if (!next) return;
+    this.state = next;
+    this.keep(this.state);
+    playSe(this, SE.heal);
+    this.refreshVitals();
+    this.say(`ひと息ついた。HP・MP が全回復した。${tensionRules() ? '（ここで休めるのは1晩に1回）' : ''}`);
+    this.updateHubButton();
   }
 
   /** 休憩所（段階147）を開く。休憩所の「探索へ戻る」で、この画面のチェックポイントに戻る */
@@ -2263,7 +2302,7 @@ export class ExploreScene extends Phaser.Scene {
     if (this.nightOver()) {
       const exit = nightExit(this.area, this.night);
       const where = exit && exit.room !== this.state.room ? '（右上の地図の、金色の縁の部屋）' : '';
-      return `今夜のコマはそろった\n光る砂時計${where}まで歩くと、時計屋へ帰れる`;
+      return `今夜のコマはそろった\n金色の光の柱${where}まで歩くと、時計屋へ帰れる`;
     }
     const goal = nightGoal(this.area, this.state, this.night);
     const mark = '金色の砂時計の印の砂嵐が、コマを持っている';
@@ -2282,7 +2321,7 @@ export class ExploreScene extends Phaser.Scene {
     const left = komaLeft(this.area, this.state);
     if (this.night === 0) return left > 0 ? `あと${left}つで返せる` : 'そろった';
     const goal = nightGoal(this.area, this.state, this.night);
-    if (this.nightOver()) return '今夜の分がそろった。光る砂時計から帰れる';
+    if (this.nightOver()) return '今夜の分がそろった。金色の光の柱から帰れる';
     if (goal.last) return left > this.bossKoma() ? `あと${left}つで返せる` : 'あとは、ぬし';
     return `今夜 ${goal.have}/${goal.need}`;
   }
