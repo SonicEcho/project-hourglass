@@ -1731,72 +1731,50 @@ add('部品の箱3：商店街の小物', AR_PARTS_REF, 'parts_a12_props.png', a
     'a few potted plants and morning glories on a bamboo trellis, about 2 steps wide.',
 ], ' Match the attached shopping street picture exactly in scale, view and style. Showa era (1988). No letters, numbers or logos anywhere.'))
 
-# ---- AS. 新しい2-1：地面の絵と、町工場・銭湯・雪の路地の部品の箱（段階328） ----
-section('AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品の箱3枚（段階328）', '新しい1-2 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る2つ目の区画（`docs/milestones/M3_explore_feel.md` の 18.）。時代は昭和44年（1969年）の冬、雪の町工場の路地。晩ごとに朝・昼すぎ・夜と時刻が変わるので、地面の絵は「曇った雪の日の、くせのない明るさ」で頼み、時刻の色はゲームで重ねる。1-2 で分かったとおり、表通りの2部屋（路地の入口・銭湯の前）は建物も描き込んでもらい、ほかの4部屋は地面だけを描いてもらって立つ物は部品の箱で頼む。添付は、その部屋の作りの下書き（`docs/sketches/a21_v1/<部屋>_plan.png`。全体の図は `plan.png`）と、届いた1-2 の入口の絵（絵柄・角度の見本）。上から順に作る（2枚目からは、1枚目に届いた2-1 の絵も添付すると、そろいやすい）')
+# ---- AS. 新しい2-1：地面の絵と、町工場・銭湯・雪の路地の部品（段階328） ----
+section('AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）', '新しい1-2 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る2つ目の区画（`docs/milestones/M3_explore_feel.md` の 18.）。時代は昭和44年（1969年）の冬、雪の町工場の路地。1-2 で落ち着いた形と同じく、地面の絵には建物も屋根も描かず（平らな地面だけ）、建物はすべて部品で頼む（上側に正面を向いた建物、手前に背の高い建物の裏）。晩ごとに朝・昼すぎ・夜と時刻が変わるので、曇った雪の日のくせのない明るさで頼み、時刻の色はゲームで重ねる。添付の作りの下書きは `docs/sketches/a21_v1/<部屋>_plan.png`（全体の図は `plan.png`）。上から順に作る（2枚目からは、1枚目に届いた2-1 の絵も添付すると、そろいやすい）')
 AS_STYLE = 'Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.'
 AS_CAM = 'Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.'
-AS_ERA = 'Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground, roofs and walls; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows and warm yellow light in some windows (the game adds the morning, afternoon and night colors later, so keep the light neutral).'
-AS_REF = 'ground_a12_gate_clean.png（届いた1-2 の入口の絵。絵柄・角度の見本。夕日の色はまねない）'
-AS_PLAN = 'The attached colored plan is only a rough guide for WHERE the areas are (a {n} by {n} grid). Paint a natural, believable place following it loosely; do not copy its blocks, grid or colors.'
-AS_TAIL = """
-Keep everything inside the walkable area open ground: absolutely NO buildings standing inside the area, signs, utility poles, bicycles, drums, machines, crates, people or text. Absolutely no letters or text anywhere."""
-def as_ground(key, title, scene, n=24, memo='下書きは位置の目安'):
-    add(f'地面の絵：{title}', [f'docs/sketches/a21_v1/{key}_plan.png（作りの下書き）', AS_REF], f'ground_a21_{key}.png', f"""{AS_STYLE}
+AS_ERA = 'Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).'
+AS_GROUND_REF = 'public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）'
+AS_FLAT = """
+- Keep everything flat and open: NO buildings, roofs, walls, fences, poles, wires, drums, machines, benches, bicycles, people or text. Where the plan shows buildings or walls, paint only plain flat ground (they are added later as separate pictures and will cover it).
+Absolutely no letters anywhere."""
+def as_ground(key, title, scene, n=24, memo='下書きは位置の目安。建物・塀は部品で置く'):
+    add(f'地面の絵：{title}', [f'docs/sketches/a21_v1/{key}_plan.png（作りの下書き）', AS_GROUND_REF], f'ground_a21_{key}.png', f"""{AS_STYLE}
 
-Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground layer: the game will place the buildings' backs, machines, drums, poles, bicycles and people on top of it later as separate pictures.
+Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 {AS_CAM}
-{AS_PLAN.format(n=n)}
+The attached colored plan shows WHERE the areas are (a {n} by {n} grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 {AS_ERA}
-""" + scene + AS_TAIL, memo)
-AS_SHOP_TAIL = """
-- Keep the street itself open and empty so characters can walk there: NO people, no bicycles, no carts, no drums or crates in the street.
-Absolutely no letters, numbers or logos anywhere (signs and curtains are plain colors or simple shapes)."""
-def as_street(key, title, scene, memo):
-    add(f'地面の絵：{title}（建物も描き込む）', [f'docs/sketches/a21_v1/{key}_plan.png（作りの下書き）', AS_REF], f'ground_a21_{key}.png', f"""{AS_STYLE}
-
-Map illustration for a top-down 2D RPG on mobile. Square 1:1 image (1024×1024).
-{AS_CAM}
-{AS_PLAN.format(n=24)}
-{AS_ERA}
-""" + scene + AS_SHOP_TAIL, memo)
-as_street('alley', '路地の入口', """Scene: the entrance of a narrow snowy back street of small workshops.
-- One street of packed snow and old asphalt (about 7 steps tall) enters through the LEFT edge (in the middle) and runs to the right, ending at a wall near the right edge.
-- Along the TOP side of the street, a continuous row of small one- and two-story wooden buildings built wall to wall, their fronts facing the street (facing the bottom of the image): a small vegetable shop with crates of winter vegetables under the eaves, a tiny tobacco shop with a small window counter, and two small metal workshops with sliding glass doors, sawdust-like metal shavings at the door, and warm light inside. Snow on all the roofs.
-- Exactly ONE narrow passage (about 4 steps wide) between the buildings on the upper right leads up to the TOP edge.
-- Along the BOTTOM side of the street: low wooden fences and the backs of houses, with snow piled against them (the street does not leave through the bottom).""", '表通りなので建物も描き込む（1-2 の入口と同じ書き方）')
-as_street('sento', '銭湯の前', """Scene: a small snowy square in front of an old public bathhouse, in the same workshop street, further in.
-- The square (about 8 steps tall) runs left to right across the middle and leaves through the LEFT edge and the RIGHT edge (each about 4 steps wide, in the middle).
-- Upper left: the front of an old wooden public bathhouse (sento) with a tall tiled roof, a fabric curtain (noren, plain color) over the entrance and a small attendant's window, facing the square (facing the bottom of the image).
-- Upper right: the fronts of two small metal workshops facing the square.
-- Between them, in the top center, a short road (about 4 steps wide) goes straight up and leaves through the TOP edge toward a factory gate.
-- Lower right: a narrow passage (about 4 steps wide) goes straight down and leaves through the BOTTOM edge.
-- Along the rest of the bottom: low fences and the backs of houses with snow piled against them.
-- Do NOT draw benches, poles or bicycles (they are added later as separate pictures).""", '表通りなので建物も描き込む。長いすは部品で置く')
-as_ground('bath', '銭湯の裏', """Scene: the quiet back of the same old public bathhouse, a little darker than the square.
-- A back alley of trodden snow and dark earth (about 8 steps tall) enters through the LEFT edge (in the middle) and runs to the right.
-- Upper left: a strip of bare earth and coal dust along the back wall of the bathhouse, where a boiler shed and a chimney will stand (the snow has melted there).
+""" + scene + AS_FLAT, memo)
+as_ground('alley', '路地の入口', """Scene: the ground of a narrow snowy back street of small workshops.
+- A street of packed snow and old asphalt (about 7 steps tall) runs HORIZONTALLY across the middle, entering through the LEFT edge and ending near the right edge.
+- Above the street (about 5 steps tall): a plain strip of old concrete with a little snow where a row of workshops and small shops will stand, facing down toward the street. On the right of it, a passage (about 4 steps wide) goes straight up and leaves through the TOP edge.
+- Below the street (about 3 steps tall): a plain strip of snow-covered earth where the backs of houses will stand.""")
+as_ground('sento', '銭湯の前', """Scene: the ground of a small snowy square in front of an old public bathhouse.
+- An open square of trodden snow over old concrete (about 8 steps tall) runs HORIZONTALLY across the middle and leaves through the LEFT edge and the RIGHT edge (each about 4 steps wide).
+- Above the square: plain strips of old concrete where the bathhouse (left) and two workshops (right) will stand facing down; between them, a short road (about 4 steps wide) goes straight up and leaves through the TOP edge.
+- Below the square: a plain strip where the backs of houses will stand; on the right, a passage (about 4 steps wide) goes straight down and leaves through the BOTTOM edge.""")
+as_ground('bath', '銭湯の裏', """Scene: the ground behind the same old public bathhouse, a little darker than the square.
+- A back alley of trodden snow and dark earth (about 8 steps tall) enters through the LEFT edge and runs to the right.
+- Upper left: a strip of bare earth and coal dust where a boiler shed and a chimney will stand (the snow has melted there).
 - A little right of the middle, a shallow FROZEN PUDDLE of thick grey-blue ice crosses the whole alley from top to bottom (about 2 steps wide).
 - Beyond the ice on the right: the alley continues and turns down into a short dead end that ends a little above the bottom edge.
-- Lower left: a tiny hidden corner of snow-covered weeds behind where a firewood pile will stand, enclosed by walls (no visible way in from the alley).
-- The rest of the edges: snowy tiled roofs, an old wooden fence and bare winter trees.""")
-as_ground('yard', '雪の資材置き場', """Scene: a snowy open yard where a workshop keeps its steel materials.
+- Lower left: a tiny hidden corner of snow-covered weeds.""")
+as_ground('yard', '雪の資材置き場', """Scene: the ground of a snowy open yard where a workshop keeps its steel materials.
 - An open yard of trodden snow over gravel fills most of the picture; it leaves through the RIGHT edge (in the middle, about 4 steps wide).
-- Mark the places where steel bar stacks will stand (see the plan) as slightly darker, flattened snow with a few rusty stains, so paths wind between them.
-- Upper left: the far corner of the yard, a little quieter and whiter.
-- Lower left: a tiny hidden corner behind where a stack of steel bars will stand.
-- Along the top edge: the back wall of a small wooden material shed. The rest of the edges: a corrugated tin fence with snow on top.""")
-as_ground('gate', '工場の門（16×16の部屋）', """Scene: the approach to a small factory gate, a short room (a 16 by 16 grid, drawn to fill the square image).
+- Where the plan shows steel bar stacks, paint slightly darker, flattened snow with a few rusty stains, so paths wind between them.
+- Upper left: the far corner of the yard, a little quieter and whiter. Lower left: a tiny hidden corner.""")
+as_ground('gate', '工場の門（16×16の部屋）', """Scene: the ground of the approach to a small factory gate (a 16 by 16 grid, drawn to fill the square image).
 - A road of trodden snow (about 6 steps wide) comes in through the BOTTOM edge, goes straight up through the middle and leaves through the TOP edge.
-- Across the middle, a strip of old concrete where the factory gate will stand (the gate itself is added later as a separate picture).
-- Above the gate: a small courtyard of swept concrete with a little snow at the edges (about 3 steps tall, the full width between the walls).
-- On both sides: old brick and concrete walls of the factory with snow on top.""", 16)
-as_ground('factory', '工場の中', """Scene: INSIDE a small old metal workshop on a winter night, seen from above with the roof removed.
-- Old wooden floorboards, worn and stained with machine oil, fill the room. A short passage (about 4 steps wide) at the bottom center leaves through the BOTTOM edge to the sliding door.
-- Along the top edge: the inside of the back wall, plain wooden boards and a few small frosted windows with snow outside.
-- Mark the places where lathes and workbenches will stand (see the plan) as darker, oilier floor; leave the paths between them clean.
-- The rest of the edges: the inside of the wooden walls.
-Lighting: warm yellow light from bare bulbs (the bulbs themselves are added later), cold blue light at the windows.""", memo='工場の中は夜だけなので、地面の絵も夜の明かりで頼む')
-AS_PARTS_REF = ['ground_a21_alley.png（届いた2-1 の路地の入口の絵。絵柄・大きさの見本）']
+- Across the middle, a strip of old concrete where the factory gate will stand.
+- Above it: a small courtyard of swept concrete with a little snow at the edges, the full width of the room.""", 16)
+as_ground('factory', '工場の中', """Scene: the floor INSIDE a small old metal workshop on a winter night, seen from above with the roof and walls removed.
+- Old wooden floorboards, worn and stained with machine oil, fill the room. A short passage (about 4 steps wide) at the bottom center leaves through the BOTTOM edge.
+- Where the plan shows lathes and workbenches, paint darker, oilier floor; leave the paths between them clean.
+Lighting: warm yellow light from bare bulbs above (the bulbs are added later), dim at the corners.""", memo='工場の中は夜だけなので、夜の明かりで頼む。壁・機械は部品で置く')
+AS_FRONT_REF = ['public/assets/sprites/parts/a12f_yaoya.webp（1-2 の正面向きの店の部品。絵柄・角度・大きさ・幅の見本）', 'public/assets/sprites/parts/a12f_tobacco.webp（同じく見本）']
 def as_parts(rows, cols, cells, extra=''):
     lines = '\n'.join(f'- Row {i // cols + 1}, column {i % cols + 1}: {c}' for i, c in enumerate(cells))
     return f"""{AS_STYLE}
@@ -1805,20 +1783,37 @@ A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The
 {AS_CAM}
 Layout: a grid of {rows} rows by {cols} columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
 Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one beer crate.
-Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on top of outdoor objects.
+Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on roofs and on top of outdoor objects.
 {lines}{extra}"""
-add('部品の箱1：銭湯の裏・資材置き場・工場の門', AS_PARTS_REF, 'parts_a21_yard.png', as_parts(3, 3, [
+add('部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）', AS_FRONT_REF, 'parts_a21_fronts.png', as_parts(2, 3, [
+    'a small vegetable shop: a low two-story wooden shop house, its front wide open toward the bottom of the image, wooden crates of winter vegetables (daikon, cabbages, mandarins) under a short eave, snow on the roof, about 5 steps wide.',
+    'a tiny tobacco shop: a narrow two-story wooden shop house with a small glass sales window at the front counter and a red public telephone on the counter, snow on the roof, about 3 steps wide.',
+    'a small metal workshop (machi-koba): a two-story wooden building with tin siding, wide sliding glass doors at the front with warm light inside, metal shavings at the doorstep, snow on the roof, about 5 steps wide.',
+    'another small metal workshop: a one-story building with a saw-tooth roof and a small chimney pipe, a wooden sliding door half open, a few steel bars leaning by the door, snow on the roof, about 5 steps wide.',
+    'an old wooden public bathhouse (sento) seen from the FRONT: a tall heavy tiled roof with a decorative gable, a plain-colored fabric curtain (noren, no letters) over the entrance, a small attendant window beside it, snow on the roof, about 8 steps wide.',
+    'the front of a small factory building behind a wall: tin siding, a row of small windows with warm light, a tall chimney pipe, snow on the roof, about 6 steps wide.',
+], ' Every building faces the bottom of the image (its front is the side we see), exactly like the attached shop parts. Match the attached shop parts exactly in scale, view and style, but with winter snow instead of summer sunset. No letters, numbers or logos anywhere.'), '通りの上側に並べる。1-2 の正面向きの店と同じ形')
+add('部品：通りの手前の並び（家の裏。雪）', ['public/assets/sprites/parts/a12b_wood.webp（1-2 の手前の家の裏の部品。絵柄・角度・大きさ・高さの見本）', 'parts_a21_fronts.png（上で作った正面向きの建物）'], 'parts_a21_backs.png', as_parts(2, 3, [
+    'a two-story old wooden house seen from BEHIND: dark weathered boards, a heavy black tiled roof with snow, a back door with a short eave, a laundry pole with a few frozen towels, about 5 steps wide.',
+    'a two-story house seen from BEHIND covered in corrugated tin, a tin roof with snow, a small back window, a water barrel, about 5 steps wide.',
+    'a one-story row house seen from BEHIND: a low tiled roof heavy with snow, a back window with a bamboo blind, a pile of firewood by the wall, about 5 steps wide.',
+    'a two-story workshop seen from BEHIND: tin walls, a small back door, a rusty stovepipe, snow on the roof, about 5 steps wide.',
+    'a low concrete block wall with snow on top and moss in the cracks, left to right, about 5 steps wide.',
+    'a corrugated tin fence with snow on top, left to right, about 5 steps wide.',
+], ' Every building is seen from BEHIND (its back faces the bottom of the image), so it can stand in front of a street, exactly like the attached part. Match the attached part exactly in scale, view and style, but in winter. No letters, numbers or logos anywhere.'), '通りの下側（手前）に並べる。塀は資材置き場・銭湯の裏の端にも使う')
+AS_PARTS_REF = ['parts_a21_fronts.png（上で作った正面向きの建物。絵柄・大きさの見本）']
+add('部品の箱：銭湯の裏・資材置き場・工場の門', AS_PARTS_REF, 'parts_a21_yard.png', as_parts(3, 3, [
     'the back of an old public bathhouse: a small wooden boiler shed with THREE small iron fire doors in a row at the bottom (all closed and dark), about 6 steps wide.',
     'a tall brick chimney of a bathhouse with a little snow on top, about 1 step wide and very tall.',
-    'a pile of split firewood stacked against nothing (free-standing), snow on top, about 2 steps wide.',
+    'a pile of split firewood, free-standing, snow on top, about 2 steps wide.',
     'two rusty steel oil drums standing side by side with snow on their lids, about 2 steps wide.',
     'a long stack of steel bars and pipes on wooden blocks, snow on top, about 5 steps wide and 2 steps deep.',
     'a smaller stack of steel plates and angle bars, snow on top, about 4 steps wide.',
     'a small factory gate: two square brick gate posts with a low sliding iron grille gate pulled OPEN to one side, about 8 steps wide, high enough to walk through.',
     'a long plain wooden bench with the snow brushed off its seat, about 3 steps wide.',
-    'a wooden material shed seen from behind: a plain board wall with a tin roof covered in snow, about 6 steps wide.',
-], ' Match the attached map illustration exactly in scale, view and style. No letters, numbers or logos anywhere.'), '銭湯の裏・資材置き場・工場の門・銭湯の前の長いす')
-add('部品の箱2：工場の中', AS_PARTS_REF, 'parts_a21_factory.png', as_parts(3, 3, [
+    'a wooden material shed seen from the front: a plain board wall, a tin roof covered in snow, a closed sliding door, about 6 steps wide.',
+], ' Match the attached parts exactly in scale, view and style. No letters, numbers or logos anywhere.'), '銭湯の裏のボイラー・資材置き場・工場の門・銭湯の前の長いす')
+add('部品の箱：工場の中', AS_PARTS_REF, 'parts_a21_factory.png', as_parts(3, 3, [
     'an old small metal lathe on a cast iron stand, painted dull green, oily, about 3 steps wide.',
     'an old drill press on a stand, painted dull green, about 2 steps wide.',
     'a BIG old lathe, long and heavy, painted dark green, with a wooden stool in front of it, about 6 steps wide (the main machine of the workshop).',
@@ -1827,9 +1822,9 @@ add('部品の箱2：工場の中', AS_PARTS_REF, 'parts_a21_factory.png', as_pa
     'a wooden shelf full of small boxes of gears and screws, about 3 steps wide.',
     'a bare light bulb hanging from a cord with a tin shade, glowing warm yellow (drawn alone, the cord ends at the top of the cell).',
     'a metal trash bin full of metal shavings, about 1 step wide.',
-    'a wooden tool rack hanging tools on the wall side, about 3 steps wide.',
-], ' Match the attached map illustration exactly in scale, view and style. Indoors, no snow on these objects. No letters, numbers or logos anywhere.'), '工場の中の機械・作業台。裸電球は人より上に描く')
-add('部品の箱3：雪の路地の小物', AS_PARTS_REF, 'parts_a21_props.png', as_parts(3, 4, [
+    'the inside of a wooden workshop wall: plain boards with two small frosted windows showing snow outside, tools hanging on nails, about 8 steps wide (the back wall of the room).',
+], ' Match the attached parts exactly in scale, view and style. Indoors at night: no snow on these objects, warm bulb light. No letters, numbers or logos anywhere.'), '工場の中の機械・作業台・奥の壁。裸電球は人より上に描く')
+add('部品の箱：雪の路地の小物', AS_PARTS_REF, 'parts_a21_props.png', as_parts(3, 4, [
     'an old wooden utility pole with wires and a small street lamp, snow on the crossbar, about 1 step wide and very tall.',
     'a sturdy black delivery bicycle with a big rear carrier, snow on the seat, about 2 steps wide.',
     'a red street-side mailbox (cylindrical, old style), snow on top, about 1 step wide.',
@@ -1838,11 +1833,11 @@ add('部品の箱3：雪の路地の小物', AS_PARTS_REF, 'parts_a21_props.png'
     'a snow-covered small pine tree in a pot, about 1 step wide.',
     'a tin bucket and a snow shovel leaning together, about 1 step wide.',
     'a pile of shoveled snow, about 2 steps wide.',
-    'the back of a small wooden house seen from behind: a tiled roof with snow, a back window, a laundry pole, about 4 steps wide.',
-    'the back of another small wooden house: a tin roof with snow, a back door and a water barrel, about 4 steps wide.',
-    'only snowy tiled roofs of a row of houses seen from above (no walls), about 6 steps wide, for the edges of the map.',
+    'a small wooden cart with a few sacks under a straw mat, snow on top, about 2 steps wide.',
+    'a stack of empty wooden vegetable crates with snow on top, about 1 step wide.',
     'a bare winter tree with snow on its branches, about 2 steps wide.',
-], ' Match the attached map illustration exactly in scale, view and style. No letters, numbers or logos anywhere.'), '路地の小物・家の裏・端の屋根')
+    'a snowman with a tin bucket hat and charcoal eyes, about 1 step wide (small, made by children).',
+], ' Match the attached parts exactly in scale, view and style. No letters, numbers or logos anywhere.'), '路地の小物')
 
 MANUAL_DONE = [
     '- **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）',
