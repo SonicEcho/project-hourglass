@@ -465,7 +465,9 @@ export class ExploreScene extends Phaser.Scene {
     if (t === 'koma') return { x: 16, y: 24, w: GAME_WIDTH - 32, h: 30 };
     if (t === 'rest') {
       const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
-      return { x: GAME_WIDTH / 2 - 130, y: y - 36, w: 260, h: 72 };
+      // 2026-12-03：「休む」などが出ている時は、「休憩する」が寄って細くなる（updateHubButton と同じ）
+      const { x, w } = this.hubPlace();
+      return { x: x - w / 2 - 10, y: y - 36, w: w + 20, h: 72 };
     }
     return null;
   }
@@ -2096,9 +2098,7 @@ export class ExploreScene extends Phaser.Scene {
     if (this.walking || this.route.length > 0) return;
     const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
     // 2026-12-03：下の右か左に「休む」などのボタンが出ている時は、重ならないよう反対側へ寄せて細くする
-    const act = this.actionTarget();
-    const x = act ? GAME_WIDTH / 2 + (getSettings().actionSide === 'left' ? 55 : -55) : GAME_WIDTH / 2;
-    const w = act ? 170 : 240;
+    const { x, w } = this.hubPlace();
     // 帰り口（段階67）に立っている：時計屋へ帰って、今夜を終える
     if (this.atExit(this.state.cell)) {
       addButton(this, this.hubButton, x, target ? y - 70 : y, w, 60, '時計屋へ帰る\n（今夜はおわり）', { onTap: () => this.finishArea() }, {
@@ -2156,6 +2156,12 @@ export class ExploreScene extends Phaser.Scene {
     (this.sharpLayer ?? this.world)?.add(mark);
     this.tweens.add({ targets: mark, y: mark.y - 5, yoyo: true, repeat: -1, duration: 450 });
     this.actionMark = mark;
+  }
+
+  /** 下の真ん中のボタン（「休憩する」「時計屋へ帰る」）の横の位置と幅。「休む」などが出ている時は、反対側へ寄せて細くする（2026-12-03） */
+  private hubPlace(): { x: number; w: number } {
+    if (!this.actionTarget()) return { x: GAME_WIDTH / 2, w: 240 };
+    return { x: GAME_WIDTH / 2 + (getSettings().actionSide === 'left' ? 55 : -55), w: 170 };
   }
 
   /** 休憩所で休めるか（2026-12-03）：立っている休憩所でこの晩まだ休んでおらず、誰かの HP か MP が減っている */
