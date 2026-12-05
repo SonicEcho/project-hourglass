@@ -1745,7 +1745,7 @@ def as_ground(key, title, scene, n=24, memo='下書きは位置の目安。建�
     add(f'地面の絵：{title}', [f'docs/sketches/a21_v1/{key}_plan.png（作りの下書き）', AS_GROUND_REF], f'ground_a21_{key}.png', f"""{AS_STYLE}
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
-{AS_CAM}
+{AS_CAM.replace(', but NOT in its sunset colors', '')}
 The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a {n} by {n} grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 {AS_ERA}
