@@ -25,16 +25,16 @@
 
 - 添付：`docs/sketches/a21_v1/factory_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_factory.png`
-- メモ：工場の中は夜だけなので、夜の明かりで頼む。壁・機械は部品で置く
+- メモ：工場の中は夜だけなので、夜の明かりで頼む。屋内なので雪は描かせない。壁・機械は部品で置く
 
 ```
 Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle.
-The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
+The attached snowy ground illustration is another room of the same place, but outdoors: match only its art style, texture and camera angle, NOT its snow or daylight.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
-Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
+Era and place: inside a small family-run metal workshop (machi-koba) in a Japanese town in the winter of 1969, at night. Indoors: NO snow on the floor.
 Scene: the floor INSIDE a small old metal workshop on a winter night, seen from above with the roof and walls removed.
 - Old wooden floorboards, worn and stained with machine oil, fill the room. A short passage (about 4 steps wide) at the bottom center leaves through the BOTTOM edge.
 - Where the plan shows lathes and workbenches, paint darker, oilier floor; leave the paths between them clean.

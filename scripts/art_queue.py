@@ -1741,14 +1741,20 @@ AS_FLAT = """
 - Only the exits described above lead off the edges of the picture; do NOT add any other paths or passages.
 - Keep everything flat and open: NO buildings, roofs, walls, fences, poles, wires, drums, machines, benches, bicycles, people or text. Where the plan shows buildings or walls, paint only plain flat ground (they are added later as separate pictures and will cover it).
 Absolutely no letters anywhere."""
-def as_ground(key, title, scene, n=24, memo='下書きは位置の目安。建物・塀は部品で置く'):
+def as_ground(key, title, scene, n=24, memo='下書きは位置の目安。建物・塀は部品で置く', indoor=False):
+    # 屋内（工場の中）は雪・昼の光の見本合わせを外し、画風と角度だけ合わせる（18-2）
+    ref = ('The attached snowy ground illustration is another room of the same place, but outdoors: match only its art style, texture and camera angle, NOT its snow or daylight.'
+           if indoor else
+           'The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.')
+    era = ('Era and place: inside a small family-run metal workshop (machi-koba) in a Japanese town in the winter of 1969, at night. Indoors: NO snow on the floor.'
+           if indoor else AS_ERA)
     add(f'地面の絵：{title}', [f'docs/sketches/a21_v1/{key}_plan.png（作りの下書き）', AS_GROUND_REF], f'ground_a21_{key}.png', f"""{AS_STYLE}
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 {AS_CAM.replace(', but NOT in its sunset colors', '')}
-The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
+{ref}
 The attached colored plan shows WHERE the areas are (a {n} by {n} grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
-{AS_ERA}
+{era}
 """ + scene + AS_FLAT, memo)
 as_ground('alley', '路地の入口', """Scene: the ground of a narrow snowy back street of small workshops.
 - A street of packed snow and old asphalt (about 7 steps tall) runs HORIZONTALLY across the middle, entering through the LEFT edge and ending near the right edge.
@@ -1775,7 +1781,7 @@ as_ground('gate', '工場の門（16×16の部屋）', """Scene: the ground of t
 as_ground('factory', '工場の中', """Scene: the floor INSIDE a small old metal workshop on a winter night, seen from above with the roof and walls removed.
 - Old wooden floorboards, worn and stained with machine oil, fill the room. A short passage (about 4 steps wide) at the bottom center leaves through the BOTTOM edge.
 - Where the plan shows lathes and workbenches, paint darker, oilier floor; leave the paths between them clean.
-Lighting: warm yellow light from bare bulbs above (the bulbs are added later), dim at the corners.""", memo='工場の中は夜だけなので、夜の明かりで頼む。壁・機械は部品で置く')
+Lighting: warm yellow light from bare bulbs above (the bulbs are added later), dim at the corners.""", memo='工場の中は夜だけなので、夜の明かりで頼む。屋内なので雪は描かせない。壁・機械は部品で置く', indoor=True)
 AS_FRONT_REF = ['public/assets/sprites/parts/a12f_yaoya.webp（1-2 の正面向きの店の部品。絵柄・角度・大きさ・幅の見本）', 'public/assets/sprites/parts/a12f_tobacco.webp（同じく見本）']
 def as_parts(rows, cols, cells, extra=''):
     lines = '\n'.join(f'- Row {i // cols + 1}, column {i % cols + 1}: {c}' for i, c in enumerate(cells))
