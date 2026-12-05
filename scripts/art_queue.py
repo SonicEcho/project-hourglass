@@ -1736,7 +1736,7 @@ section('AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路
 AS_STYLE = 'Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.'
 AS_CAM = 'Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.'
 AS_ERA = 'Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).'
-AS_GROUND_REF = 'public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）'
+AS_GROUND_REF = 'public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）'
 AS_FLAT = """
 - Only the exits described above lead off the edges of the picture; do NOT add any other paths or passages.
 - Keep everything flat and open: NO buildings, roofs, walls, fences, poles, wires, drums, machines, benches, bicycles, people or text. Where the plan shows buildings or walls, paint only plain flat ground (they are added later as separate pictures and will cover it).
@@ -1746,6 +1746,7 @@ def as_ground(key, title, scene, n=24, memo='下書きは位置の目安。建�
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 {AS_CAM}
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a {n} by {n} grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 {AS_ERA}
 """ + scene + AS_FLAT, memo)

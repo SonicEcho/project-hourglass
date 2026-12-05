@@ -23,7 +23,7 @@
 
 #### 1. 地面の絵：銭湯の前
 
-- 添付：`docs/sketches/a21_v1/sento_plan.png（作りの下書き）`、`public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）`
+- 添付：`docs/sketches/a21_v1/sento_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_sento.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -32,6 +32,7 @@ Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft c
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
 Scene: the ground of a small snowy square in front of an old public bathhouse.
@@ -45,7 +46,7 @@ Absolutely no letters anywhere.
 
 #### 2. 地面の絵：銭湯の裏
 
-- 添付：`docs/sketches/a21_v1/bath_plan.png（作りの下書き）`、`public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）`
+- 添付：`docs/sketches/a21_v1/bath_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_bath.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -54,6 +55,7 @@ Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft c
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
 Scene: the ground behind the same old public bathhouse, a little darker than the square.
@@ -69,7 +71,7 @@ Absolutely no letters anywhere.
 
 #### 3. 地面の絵：雪の資材置き場
 
-- 添付：`docs/sketches/a21_v1/yard_plan.png（作りの下書き）`、`public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）`
+- 添付：`docs/sketches/a21_v1/yard_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_yard.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -78,6 +80,7 @@ Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft c
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
 Scene: the ground of a snowy open yard where a workshop keeps its steel materials.
@@ -91,7 +94,7 @@ Absolutely no letters anywhere.
 
 #### 4. 地面の絵：工場の門（16×16の部屋）
 
-- 添付：`docs/sketches/a21_v1/gate_plan.png（作りの下書き）`、`public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）`
+- 添付：`docs/sketches/a21_v1/gate_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_gate.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -100,6 +103,7 @@ Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft c
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 16 by 16 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
 Scene: the ground of the approach to a small factory gate (a 16 by 16 grid, drawn to fill the square image).
@@ -113,7 +117,7 @@ Absolutely no letters anywhere.
 
 #### 5. 地面の絵：工場の中
 
-- 添付：`docs/sketches/a21_v1/factory_plan.png（作りの下書き）`、`public/assets/maps/a12h_gate_ground.webp（1-2 の入口の地面の絵。建物を描かない書き方・角度の見本。夕日の色はまねない）`
+- 添付：`docs/sketches/a21_v1/factory_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_factory.png`
 - メモ：工場の中は夜だけなので、夜の明かりで頼む。壁・機械は部品で置く
 
@@ -122,6 +126,7 @@ Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft c
 
 Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, walls, machines, drums, poles and people on top of it later as separate pictures.
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
+The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
 Scene: the floor INSIDE a small old metal workshop on a winter night, seen from above with the roof and walls removed.
