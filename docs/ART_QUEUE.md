@@ -21,10 +21,10 @@
 
 新しい1-2 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る2つ目の区画（`docs/milestones/M3_explore_feel.md` の 18.）。時代は昭和44年（1969年）の冬、雪の町工場の路地。1-2 で落ち着いた形と同じく、地面の絵には建物も屋根も描かず（平らな地面だけ）、建物はすべて部品で頼む（上側に正面を向いた建物、手前に背の高い建物の裏）。晩ごとに朝・昼すぎ・夜と時刻が変わるので、曇った雪の日のくせのない明るさで頼み、時刻の色はゲームで重ねる。添付の作りの下書きは `docs/sketches/a21_v1/<部屋>_plan.png`（全体の図は `plan.png`）。上から順に作る（2枚目からは、1枚目に届いた2-1 の絵も添付すると、そろいやすい）
 
-#### 1. 地面の絵：銭湯の前
+#### 1. 地面の絵：路地の入口
 
-- 添付：`docs/sketches/a21_v1/sento_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
-- 保存名：`ground_a21_sento.png`
+- 添付：`docs/sketches/a21_v1/alley_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
+- 保存名：`ground_a21_alley.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
 ```
@@ -35,10 +35,10 @@ Camera: ONE consistent three-quarter top-down view, exactly the same as the atta
 The attached snowy ground illustration is another room of the same place: match its snow, colors, light and texture exactly.
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the streets, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thin fresh snow on the ground; the trodden paths show dark wet earth and old asphalt through the snow. Soft, even, overcast daylight with gentle cool blue-grey shadows (the game adds the morning, afternoon and night colors later, so keep the light neutral).
-Scene: the ground of a small snowy square in front of an old public bathhouse.
-- An open square of trodden snow over old concrete (about 8 steps tall) runs HORIZONTALLY across the middle and leaves through the LEFT edge and the RIGHT edge (each about 4 steps wide).
-- Above the square: plain strips of old concrete where the bathhouse (left) and two workshops (right) will stand facing down; between them, a little left of the center, a short road (about 4 steps wide) goes straight up and leaves through the TOP edge.
-- Below the square: a plain strip where the backs of houses will stand; a little left of the center, in line with the road at the top, a passage (about 4 steps wide) goes straight down and leaves through the BOTTOM edge.
+Scene: the ground of a narrow snowy back street of small workshops.
+- A street of packed snow and old asphalt (about 7 steps tall) runs HORIZONTALLY across the middle, entering through the LEFT edge and ending near the right edge.
+- Above the street (about 5 steps tall): a plain strip of old concrete with a little snow where a row of workshops and small shops will stand, facing down toward the street. On the right of it, a passage (about 4 steps wide) goes straight up and leaves through the TOP edge.
+- Below the street (about 3 steps tall): a plain strip of snow-covered earth where the backs of houses will stand.
 - Only the exits described above lead off the edges of the picture; do NOT add any other paths or passages.
 - Keep everything flat and open: NO buildings, roofs, walls, fences, poles, wires, drums, machines, benches, bicycles, people or text. Where the plan shows buildings or walls, paint only plain flat ground (they are added later as separate pictures and will cover it).
 Absolutely no letters anywhere.
@@ -46,7 +46,7 @@ Absolutely no letters anywhere.
 
 #### 2. 地面の絵：銭湯の裏
 
-- 添付：`docs/sketches/a21_v1/bath_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
+- 添付：`docs/sketches/a21_v1/bath_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_bath.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -71,7 +71,7 @@ Absolutely no letters anywhere.
 
 #### 3. 地面の絵：雪の資材置き場
 
-- 添付：`docs/sketches/a21_v1/yard_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
+- 添付：`docs/sketches/a21_v1/yard_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_yard.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -94,7 +94,7 @@ Absolutely no letters anywhere.
 
 #### 4. 地面の絵：工場の門（16×16の部屋）
 
-- 添付：`docs/sketches/a21_v1/gate_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
+- 添付：`docs/sketches/a21_v1/gate_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_gate.png`
 - メモ：下書きは位置の目安。建物・塀は部品で置く
 
@@ -117,7 +117,7 @@ Absolutely no letters anywhere.
 
 #### 5. 地面の絵：工場の中
 
-- 添付：`docs/sketches/a21_v1/factory_plan.png（作りの下書き）`、`public/assets/maps/a21_alley_ground.webp（届いた2-1 の路地の入口の地面の絵。雪・色・角度の見本）`
+- 添付：`docs/sketches/a21_v1/factory_plan.png（作りの下書き）`、`public/assets/maps/a21_sento_ground.webp（届いた2-1 の銭湯の前の地面の絵。雪・色・角度の見本）`
 - 保存名：`ground_a21_factory.png`
 - メモ：工場の中は夜だけなので、夜の明かりで頼む。壁・機械は部品で置く
 
@@ -1387,6 +1387,6 @@ Change only the mouth: close it gently into a soft closed-lip smile that keeps t
 - **AP. 地面も部品で組む試し：裏通りの部品の箱（段階291）**（6 枚）：部品の箱1：地面の下敷き（つなぎ目の出ない模様）、1-2 の写しの人の二頭身：自転車屋の主人、部品の箱：商店街の上にかかる物（門・提灯のひも・のぼり）、部品：提灯のひも（長く、提灯を小さく）、部品の箱2：地面に貼る物、部品の箱3：裏通りの縁の部品
 - **AQ. 思い出の一枚：新しい1-1 の4枚（段階301）**（5 枚）：思い出の一枚：鳥居の前、思い出の一枚：やぐらの陰、思い出の一枚：屋台の裏の囲い、思い出の一枚：池のほとり、思い出の一枚：最後の一枚（4枚そろえた人だけ）
 - **AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）**（2 枚）：地面の絵：商店街の入口（店も描き込む）、地面の絵：商店街の入口から、張り出した物を消す
-- **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（1 枚）：地面の絵：路地の入口
+- **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（1 枚）：地面の絵：銭湯の前
 - **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）
 - **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）
