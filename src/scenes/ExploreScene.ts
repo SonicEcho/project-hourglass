@@ -761,7 +761,8 @@ export class ExploreScene extends Phaser.Scene {
       if (p.flip) im.setFlipX(true);
       // 歩ける飾り（縄など）は、いつも仲間の下
       im.setData('foot', p.walk ? -1 : (p.cell[1] + 1) * T);
-      im.setData('fade', true);
+      // 段階329：中へ入る建物（door）は透かさない（入口に入ると建物の陰に隠れる）
+      im.setData('fade', !p.door);
       sortLayer.add(im);
     }
     // 宝箱

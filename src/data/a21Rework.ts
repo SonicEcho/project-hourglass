@@ -30,6 +30,15 @@ function backsRow(names: string[], from: number, foot: number): RoomPart[] {
 }
 
 /**
+ * 塀（ブロック塀・トタン塀）の絵は、幅の 88.5%（左右に 5.5% ずつ余白）が壁。幅5マスの足もとに、壁が5.2マスになる幅で描き、
+ * となりの塀と少し重ねて、つなぎ目にすき間ができないようにする（2026-12-06 開発者：塀がつながっていない）。どの塀も幅5で、高さをそろえる
+ */
+const WALL_SW = 5.2 / 0.885;
+function wall(part: 'a21b_blockwall' | 'a21b_tinfence', c: number, foot: number, d = 1, flip = false): RoomPart {
+  return { part, cell: [c, foot], w: 5, d, sw: WALL_SW, ...(flip ? { flip: true } : {}) };
+}
+
+/**
  * 路地の入口（1晩目の始まり）：左から入る横の路地。通りは 8〜17 行（16・17 行は手前の家の屋根の後ろ）。
  * 上はコンクリートの帯（3〜7 行）に正面を向いた店、右寄りの 15〜17 列だけ上の端へ抜ける（銭湯の前へ）。
  * 届いた絵（map.a21_alley_ground）にマス目を重ねて測った
@@ -86,14 +95,15 @@ export const A21_BATH_PARTS: RoomPart[] = [
   { part: 'a21y_boiler', cell: [4, 7], w: 6, d: 2, sw: 6.5 },
   { part: 'a21y_chimney', cell: [11, 7], w: 1, sw: 1.9 },
   { part: 'a21y_firewood', cell: [1, 7], w: 2, sw: 2.4 },
-  { part: 'a21b_blockwall', cell: [12, 7], w: 3, sw: 3.2 },
+  // 煙突と家の間は、1行奥にブロック塀（煙突と家の後ろに隠れる）
+  wall('a21b_blockwall', 11, 6),
   // 右の上：家の裏（裏の道に裏口を向ける）
   ...backsRow(['a21b_tin', '~a21b_wood'], 15, 7),
   // 左下の隅の手前に薪の山（隅は誘導なしの寄り道）。下の帯は長屋の裏と塀
   { part: 'a21y_firewood', cell: [2, 17], w: 2, sw: 2.4, flip: true },
   ...backsRow(['a21b_row'], 4, 20),
-  { part: 'a21b_tinfence', cell: [9, 20], w: 5, d: 3, sw: 5.2 },
-  { part: 'a21b_blockwall', cell: [14, 20], w: 4, d: 3, sw: 4.2 },
+  wall('a21b_tinfence', 9, 20, 3),
+  wall('a21b_blockwall', 14, 20, 3),
   { part: 'a21p_bucket', cell: [13, 8], w: 1, sw: 0.9 },
   { part: 'a21p_crates', cell: [22, 8], w: 1, sw: 1.1 },
   { part: 'a21p_snowpile', cell: [16, 15], w: 2, sw: 2.2 },
@@ -106,10 +116,7 @@ export const A21_BATH_PARTS: RoomPart[] = [
 const YARD_GROUND = ground(24, 24, span(4, 19, 0, 23));
 export const A21_YARD_PARTS: RoomPart[] = [
   { part: 'a21y_shed', cell: [1, 3], w: 6, d: 2, sw: 6.4 },
-  { part: 'a21b_tinfence', cell: [7, 3], w: 5, d: 2, sw: 5.2 },
-  { part: 'a21b_tinfence', cell: [12, 3], w: 5, d: 2, sw: 5.2, flip: true },
-  { part: 'a21b_tinfence', cell: [17, 3], w: 5, d: 2, sw: 5.2 },
-  { part: 'a21b_tinfence', cell: [22, 3], w: 2, d: 2, sw: 5.2, flip: true },
+  ...[7, 12, 17, 22].map((c, i) => wall('a21b_tinfence', c, 3, 2, i % 2 === 1)),
   // 鉄の棒の山（届いた絵の暗い地面の所）
   { part: 'a21y_steel_long', cell: [2, 7], w: 6, d: 2, sw: 6.2 },
   { part: 'a21y_steel_long', cell: [10, 7], w: 7, d: 2, sw: 7, flip: true },
@@ -122,26 +129,27 @@ export const A21_YARD_PARTS: RoomPart[] = [
   { part: 'a21p_snowpile', cell: [20, 5], w: 2, sw: 2.4 },
   { part: 'a21p_cart', cell: [20, 17], w: 2, sw: 2.4, flip: true },
   // 下：ブロック塀
-  ...[-1, 4, 9, 14, 19].map((c): RoomPart => ({ part: 'a21b_blockwall', cell: [c, 21], w: 5, d: 1, sw: 5.2 })),
+  ...[-1, 4, 9, 14, 19].map((c, i) => wall('a21b_blockwall', c, 21, 1, i % 2 === 1)),
 ];
 
 /**
  * 工場の門：届いた地面の絵は 16×16 の通り道として頼んだが、16 行では画面の下があいてしまうので、24×24 の部屋に1.5倍に広げて使う
- * （道は 8〜15 列の8マス幅）。下から上へ抜ける雪の道。真ん中（11〜12 行）に門、その上は中庭（5〜10 行）、上の端は工場の正面（工場の中へ）。
+ * （道は 8〜15 列の8マス幅）。下から上へ抜ける雪の道。真ん中（11〜12 行）に門、その上は中庭（4〜10 行）、上の端は工場の正面（入口から工場の中へ）。
  * 門は柵を片側へ引いてあり、通れるのは右の 13〜14 列。門の柱の外は塀でふさがる
  */
-const GATE_GROUND = ground(24, 24, [...span(0, 4, 11, 13), ...span(5, 10, 1, 22), ...span(11, 12, 13, 14), ...span(13, 20, 1, 22), ...span(21, 23, 8, 15)]);
+const GATE_GROUND = ground(24, 24, [...span(0, 3, 11, 13), ...span(4, 10, 1, 22), ...span(11, 12, 13, 14), ...span(13, 20, 1, 22), ...span(21, 23, 8, 15)]);
 export const A21_GATE_PARTS: RoomPart[] = [
-  // 上の端：工場の正面（塀と鉄の門つき）。門（11〜13 列）は工場の中への入口。奥行き 0 で足もとをふさがず、入ると建物の後ろに隠れる
-  // （walk の部品はいつも仲間の下に描くので、建物の上を歩いて見えてしまう）
-  { part: 'a21f_factory', cell: [9, 4], w: 6, d: 0, sw: 6.6 },
-  ...[-1, 4, 15, 20].map((c): RoomPart => ({ part: 'a21b_blockwall', cell: [c, 4], w: 5, d: 1, sw: 5.2, ...(c > 10 ? { flip: true } : {}) })),
+  // 上の端：工場の正面（塀と鉄の門つき）。門（11〜13 列）は工場の中への入口。奥行き 0 で足もとをふさがず、入ると建物の陰に隠れる。
+  // walk の部品はいつも仲間の下に描くので、建物の上を歩いて見えてしまう。後ろにいる時に透かすと建物を突き抜けて見える（2026-12-06 開発者）ので、door で透かさない。
+  // 入口から上の端までは3行（0〜2 行）
+  { part: 'a21f_factory', cell: [9, 3], w: 6, d: 0, sw: 6.6, door: true },
+  ...[-1, 4, 15, 20].map((c) => wall('a21b_blockwall', c, 3, 1, c > 10)),
   // 真ん中：工場の門（れんがの門柱と、片側へ引いた鉄の柵）。通れるのは柵の右の開いた所（13〜14 列）。奥行き 0 で、門より上にいると柱の後ろに隠れる。左右は塀
   { part: 'a21y_gate', cell: [7, 12], w: 10, d: 0, sw: 10 },
-  { part: 'a21b_blockwall', cell: [-2, 12], w: 5, d: 2, sw: 5.2 },
-  { part: 'a21b_blockwall', cell: [3, 12], w: 4, d: 2, sw: 4.2, flip: true },
-  { part: 'a21b_blockwall', cell: [17, 12], w: 4, d: 2, sw: 4.2 },
-  { part: 'a21b_blockwall', cell: [21, 12], w: 4, d: 2, sw: 4.2, flip: true },
+  wall('a21b_blockwall', -3, 12, 2),
+  wall('a21b_blockwall', 2, 12, 2, true),
+  wall('a21b_blockwall', 17, 12, 2),
+  wall('a21b_blockwall', 22, 12, 2, true),
   // 下：家の裏（足もと 23 行）。道（8〜15 列）はあける
   ...backsRow(['a21b_row', '~a21b_wood'], -2, 23),
   ...backsRow(['a21b_tin', '~a21b_row'], 16, 23),
