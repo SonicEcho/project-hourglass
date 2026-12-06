@@ -1,6 +1,6 @@
 # 絵の「そのまま貼る一覧」
 
-**まだの絵：71 枚**（済んだ絵 442 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
+**まだの絵：70 枚**（済んだ絵 443 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
 
 - 枠の中の文を全部コピーして、ChatGPT に貼る。「添付」に書いたファイルを一緒に送る（リポジトリの中の場所。スマホなら GitHub の画面から保存して添付）
 - できた絵は「保存名」の名前で保存して、まとめて Claude に送る（Claude は、立ち絵の背景を抜いた後に `scripts/shrink_portraits.py` で縮め、差分は `scripts/portrait_parts.py` で作る）。切り抜き・縮小・台帳への記入・ゲームへのつなぎは Claude がする
@@ -10,7 +10,7 @@
 
 ## まだの絵
 
-- [AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）](#as-新しい2-1地面の絵6枚と町工場銭湯雪の路地の部品5枚段階328)：2 枚
+- [AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）](#as-新しい2-1地面の絵6枚と町工場銭湯雪の路地の部品5枚段階328)：1 枚
 - [AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）](#ar-新しい1-2地面の絵6枚と昭和の商店街の部品の箱3枚段階306)：7 枚
 - [AP. 地面も部品で組む試し：裏通りの部品の箱（段階291）](#ap-地面も部品で組む試し裏通りの部品の箱段階291)：26 枚
 - [AE. 新しい1-1 の仕掛け・宝箱の小物と部屋の絵（段階270）](#ae-新しい1-1-の仕掛け宝箱の小物と部屋の絵段階270)：1 枚
@@ -21,32 +21,7 @@
 
 新しい1-2 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る2つ目の区画（`docs/milestones/M3_explore_feel.md` の 18.）。時代は昭和44年（1969年）の冬、雪の町工場の路地。1-2 で落ち着いた形と同じく、地面の絵には建物も屋根も描かず（平らな地面だけ）、建物はすべて部品で頼む（上側に正面を向いた建物、手前に背の高い建物の裏）。晩ごとに朝・昼すぎ・夜と時刻が変わるので、曇った雪の日のくせのない明るさで頼み、時刻の色はゲームで重ねる。添付の作りの下書きは `docs/sketches/a21_v1/<部屋>_plan.png`（全体の図は `plan.png`）。上から順に作る（2枚目からは、1枚目に届いた2-1 の絵も添付すると、そろいやすい）
 
-#### 1. 部品の箱：工場の中
-
-- 添付：`parts_a21_fronts.png（上で作った正面向きの建物。絵柄・大きさの見本）`
-- 保存名：`parts_a21_factory.png`
-- メモ：工場の中の機械・作業台・奥の壁。裸電球は人より上に描く
-
-```
-Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.
-
-A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The game places each part one by one on top of a ground illustration, so every part is drawn alone, complete and uncropped.
-Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
-Layout: a grid of 3 rows by 3 columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
-Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one beer crate.
-Era: Japan, winter of 1969, at night, INSIDE a small metal workshop: warm yellow light from bare bulbs, no snow anywhere.
-- Row 1, column 1: an old small metal lathe on a cast iron stand, painted dull green, oily, about 3 steps wide.
-- Row 1, column 2: an old drill press on a stand, painted dull green, about 2 steps wide.
-- Row 1, column 3: a BIG old lathe, long and heavy, painted dark green, with a wooden stool in front of it, about 6 steps wide (the main machine of the workshop).
-- Row 2, column 1: a wooden workbench with a vise, small files and a magnifying loupe on it, about 2 steps wide and 2 steps deep.
-- Row 2, column 2: a cast iron pot-bellied stove (daruma stove) with a kettle on top and a short chimney pipe, about 1 step wide.
-- Row 2, column 3: a wooden shelf full of small boxes of gears and screws, about 3 steps wide.
-- Row 3, column 1: a bare light bulb hanging from a cord with a tin shade, glowing warm yellow (drawn alone, the cord ends at the top of the cell).
-- Row 3, column 2: a metal trash bin full of metal shavings, about 1 step wide.
-- Row 3, column 3: the inside of a wooden workshop wall: plain boards with two small frosted windows showing snow outside, tools hanging on nails, about 8 steps wide (the back wall of the room). Match the attached parts exactly in scale, view and style. Indoors at night: no snow on these objects, warm bulb light. No letters, numbers or logos anywhere.
-```
-
-#### 2. 部品の箱：雪の路地の小物
+#### 1. 部品の箱：雪の路地の小物
 
 - 添付：`parts_a21_fronts.png（上で作った正面向きの建物。絵柄・大きさの見本）`
 - 保存名：`parts_a21_props.png`
@@ -78,7 +53,7 @@ Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on roofs an
 
 部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る最初の新しい区画。地面の絵には地面と遠くの屋根・木だけを描き、店や看板など立つ物は部品の箱で頼む。時代は昭和63年（1988年）の夏の夕暮れ。添付は、その部屋の作りの下書き（`docs/sketches/a12_v1/<部屋>_plan.png`）と、届いた1-1 の入口の地面の絵（`ground3_fest2_gate.png`。絵柄・角度・光の見本）。上から順に作る（2枚目からは、1枚目に届いた1-2 の地面の絵も添付すると、そろいやすい）
 
-#### 3. 地面の絵：商店街の中ほど（店も描き込む）
+#### 2. 地面の絵：商店街の中ほど（店も描き込む）
 
 - 添付：`docs/sketches/a12_v1/middle_plan.png（作りの下書き）`、`ground_a12_gate_clean.png（届いた入口の絵。絵柄と店のそろえ方の見本）`
 - 保存名：`ground_a12_middle.png`
@@ -102,7 +77,7 @@ Scene: the middle of the same small old shopping street in the summer of 1988, a
 Absolutely no letters, numbers or logos anywhere (shop signs and banners are plain colors or simple shapes).
 ```
 
-#### 4. 地面の絵：銭湯の裏
+#### 3. 地面の絵：銭湯の裏
 
 - 添付：`docs/sketches/a12_v1/bath_plan.png（作りの下書き）`、`ground3_fest2_gate.png（届いた1-1 の入口の地面の絵。絵柄・角度・光の見本）`
 - 保存名：`ground_a12_bath.png`
@@ -125,7 +100,7 @@ Scene: the quiet back of an old public bathhouse (sento), a little darker than t
 Keep everything inside the walkable area open ground: absolutely NO shops, buildings standing inside the area, signs, utility poles, vending machines, bicycles, crates, people or text. Absolutely no letters or text anywhere.
 ```
 
-#### 5. 地面の絵：倉庫の路地
+#### 4. 地面の絵：倉庫の路地
 
 - 添付：`docs/sketches/a12_v1/store_plan.png（作りの下書き）`、`ground3_fest2_gate.png（届いた1-1 の入口の地面の絵。絵柄・角度・光の見本）`
 - 保存名：`ground_a12_store.png`
@@ -146,7 +121,7 @@ Scene: a narrow back alley behind the shops where a candy shop keeps its storeho
 Keep everything inside the walkable area open ground: absolutely NO shops, buildings standing inside the area, signs, utility poles, vending machines, bicycles, crates, people or text. Absolutely no letters or text anywhere.
 ```
 
-#### 6. 地面の絵：横丁
+#### 5. 地面の絵：横丁
 
 - 添付：`docs/sketches/a12_v1/lane_plan.png（作りの下書き）`、`ground3_fest2_gate.png（届いた1-1 の入口の地面の絵。絵柄・角度・光の見本）`
 - 保存名：`ground_a12_lane.png`
@@ -168,7 +143,7 @@ Scene: a narrow side street off the shopping street, where a bicycle shop is.
 Keep everything inside the walkable area open ground: absolutely NO shops, buildings standing inside the area, signs, utility poles, vending machines, bicycles, crates, people or text. Absolutely no letters or text anywhere.
 ```
 
-#### 7. 地面の絵：坂の上
+#### 6. 地面の絵：坂の上
 
 - 添付：`docs/sketches/a12_v1/hill_plan.png（作りの下書き）`、`ground3_fest2_gate.png（届いた1-1 の入口の地面の絵。絵柄・角度・光の見本）`
 - 保存名：`ground_a12_hill.png`
@@ -188,7 +163,7 @@ Scene: the top of a hill above the town, the place where the town can be seen at
 Keep everything inside the walkable area open ground: absolutely NO shops, buildings standing inside the area, signs, utility poles, vending machines, bicycles, crates, people or text. Absolutely no letters or text anywhere.
 ```
 
-#### 8. 部品の箱2：店の裏・横丁の店・端と角
+#### 7. 部品の箱2：店の裏・横丁の店・端と角
 
 - 添付：`ground_a12_gate.png（届いた1-2 の入口の絵。門の見本・絵柄）`、`parts_stalls_front.png（届いた1-1 の屋台の表。大きさの見本）`
 - 保存名：`parts_a12_backs.png`
@@ -212,7 +187,7 @@ Scale: all objects on this sheet share one consistent scale: one step (one grid 
 - Row 3, column 3: an old wooden board fence, left to right, about 4 steps wide, with ONE board missing leaving a narrow gap. Match the attached shopping street picture exactly in scale, view and style. Showa era (1988). No letters or numbers anywhere.
 ```
 
-#### 9. 部品の箱3：商店街の小物
+#### 8. 部品の箱3：商店街の小物
 
 - 添付：`ground_a12_gate.png（届いた1-2 の入口の絵。門の見本・絵柄）`、`parts_stalls_front.png（届いた1-1 の屋台の表。大きさの見本）`
 - 保存名：`parts_a12_props.png`
@@ -242,7 +217,7 @@ Scale: all objects on this sheet share one consistent scale: one step (one grid 
 
 地面の一枚絵を使わず、部品だけで裏通りを組む試し。今ある縁の部品（家・家の角・石垣・柵・茂み・木）に足りない物を3枚で頼む。添付は、届いた裏通りの地面の絵（`ground3_fest2_lane.png`。絵柄と光をそろえる見本）と、前の部品の絵（`parts_backyard1.png`。大きさの見本）。白い背景のままでよい
 
-#### 10. 地面の絵：商店街の入口（横の通り）
+#### 9. 地面の絵：商店街の入口（横の通り）
 
 - 添付：`docs/sketches/a12_v1/gate_plan.png（作りの下書き。横の通り）`、`ground3_fest2_gate.png（1-1 の入口の地面の絵。絵柄・角度・光の見本）`
 - 保存名：`ground_a12h_gate.png`
@@ -263,7 +238,7 @@ Scene: the ground of a narrow shopping street (shotengai) in a Japanese town in 
 Absolutely no letters anywhere.
 ```
 
-#### 11. 地面の絵：商店街の中ほど（横の通り）
+#### 10. 地面の絵：商店街の中ほど（横の通り）
 
 - 添付：`docs/sketches/a12_v1/middle_plan.png（作りの下書き。横の通り）`、`ground_a12h_gate.png（上で作った入口の地面。そろえる見本）`
 - 保存名：`ground_a12h_middle.png`
@@ -284,7 +259,7 @@ Scene: the ground of the same shopping street, further along. Match the attached
 Absolutely no letters anywhere.
 ```
 
-#### 12. 地面の絵：商店街の入口（上からの視点で作り直し）
+#### 11. 地面の絵：商店街の入口（上からの視点で作り直し）
 
 - 添付：`docs/sketches/a12_v1/gate_plan.png（作りの下書き）`、`ground_a12_gate_clean.png（届いた入口の絵。絵柄と店の見本。角度はまねない）`
 - 保存名：`ground_a12_gate_top.png`
@@ -306,7 +281,7 @@ Scene: the entrance of a small, lively old shopping street (shotengai) in a Japa
 Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 13. 地面の絵：商店街の中ほど（上からの視点で作り直し）
+#### 12. 地面の絵：商店街の中ほど（上からの視点で作り直し）
 
 - 添付：`docs/sketches/a12_v1/middle_plan.png（作りの下書き）`、`ground_a12_gate_top.png（上で作った入口の絵。角度と絵柄の見本）`
 - 保存名：`ground_a12_middle_top.png`
@@ -327,7 +302,7 @@ Scene: the middle of the same shopping street, further in. Match the attached en
 Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 14. 部品：商店街の店の並び（3軒続き・左側）
+#### 13. 部品：商店街の店の並び（3軒続き・左側）
 
 - 添付：`docs/sketches/a12_v1/rough_by_dev.png（開発者のラフ絵。目指す雰囲気）`、`docs/sketches/a12_v1/street_narrow.png（並べ方の試し。細い通りの左右に店が連なる形）`、`ground3_fest2_gate.png（1-1 の入口の地面の絵。絵柄と光の見本）`
 - 保存名：`parts_a12_rows.png`
@@ -346,7 +321,7 @@ Late Showa era (1988), the look of the attached rough picture: two-story mortar 
 Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 15. 部品：通りの手前の並び（店の裏側。背の高い建物）
+#### 14. 部品：通りの手前の並び（店の裏側。背の高い建物）
 
 - 添付：`docs/sketches/a12_v1/gate_h_kit3.png（入口に並べた写し。通りの広さと置き場所の見本）`、`parts_a12_shops_front.png（届いた正面向きの店。絵柄・角度・大きさの見本）`
 - 保存名：`parts_a12_backs_tall.png`
@@ -369,7 +344,7 @@ Every building has the same footprint: about 5 steps wide and 3 steps deep, and 
 Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), sunset lighting and scale. Late Showa era (1988). No people, no ground. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 16. 部品の箱：昭和の商店街の電灯と小物（すずらん灯・ポスト・自販機など）
+#### 15. 部品の箱：昭和の商店街の電灯と小物（すずらん灯・ポスト・自販機など）
 
 - 添付：`docs/sketches/a12_v1/game_gate_a.png（ゲームの画面。通りの広さと置き場所の見本）`、`parts_a12_shops_front.png（届いた正面向きの店。絵柄・角度・大きさの見本）`
 - 保存名：`parts_a12_street_props.png`
@@ -398,7 +373,7 @@ Keep every object the right size against the attached shops: a person is about 1
 Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), warm sunset lighting and scale. Clean, crisp outlines including thin poles and strings. No people, no ground. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 17. 部品の箱：店先から通りにはみ出す物（八百屋の台・魚屋のトロ箱・ワゴンなど）
+#### 16. 部品の箱：店先から通りにはみ出す物（八百屋の台・魚屋のトロ箱・ワゴンなど）
 
 - 添付：`docs/sketches/a12_v1/game_gate_narrow.png（ゲームの画面。通りの広さと店の見本）`、`parts_a12_street_props.png（届いた商店街の小物。絵柄・角度・大きさの見本）`
 - 保存名：`parts_a12_spill.png`
@@ -424,7 +399,7 @@ Keep every object the right size against the attached small objects: a person is
 Match the attached small-objects sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), warm sunset lighting and scale. Clean, crisp outlines. No people, no ground. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 18. 通行人の二頭身：昭和の商店街の夕方（1-2）
+#### 17. 通行人の二頭身：昭和の商店街の夕方（1-2）
 
 - 添付：`talkers_chibi.png（写しの人の二頭身。絵柄・頭身・線の太さの見本）`、`crowd_chibi.png（1-1 の通行人の一覧。並べ方と大きさの見本）`
 - 保存名：`crowd_a12_chibi.png`
@@ -442,7 +417,7 @@ Shoppers and townspeople in a Japanese shopping street (shotengai) on a summer e
 Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 19. 地面の絵：商店街の中ほど（入口の地面を直す）
+#### 18. 地面の絵：商店街の中ほど（入口の地面を直す）
 
 - 添付：`ground_a12h_gate2.png（開発者が作った、屋根のない入口の地面。これを直してもらう）`
 - 保存名：`ground_a12h_middle2.png`
@@ -457,7 +432,7 @@ Change only ONE thing:
 Everything else stays flat and empty: NO buildings, shops, awnings, lamps, poles, wires, people or text. Absolutely no letters anywhere.
 ```
 
-#### 20. 部品：店と店の間を上る路地の階段（中ほどから坂の上へ）
+#### 19. 部品：店と店の間を上る路地の階段（中ほどから坂の上へ）
 
 - 添付：`docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。通りと店の見本）`、`parts_a12_shops_front.png（届いた正面向きの店。絵柄・角度・大きさの見本）`
 - 保存名：`parts_a12_stairs.png`
@@ -475,7 +450,7 @@ Scale: all objects on this sheet share one consistent scale: one step (one grid 
 Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom: we see the top of each step and its front face), warm sunset lighting and scale. No people, no ground around it. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 21. 地面の絵：商店街の中ほどの石段を描き直す
+#### 20. 地面の絵：商店街の中ほどの石段を描き直す
 
 - 添付：`ground_a12h_middle_now.png（今の中ほどの地面。石段は段を細かくして継ぎ足した仮の絵。位置・幅・段の大きさの見本）`
 - 保存名：`ground_a12h_middle5.png`
@@ -493,7 +468,7 @@ Redraw ONLY the stone stairway at the top center (between the plain concrete are
 No people, no text. Absolutely no letters anywhere.
 ```
 
-#### 22. 地面の絵：銭湯の裏（入口の下）
+#### 21. 地面の絵：銭湯の裏（入口の下）
 
 - 添付：`docs/sketches/a12_v1/bath_h_plan.png（作りの下書き）`、`ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本）`
 - 保存名：`ground_a12h_bath.png`
@@ -515,7 +490,7 @@ Scene: the quiet back side of the shopping street, behind the shops, where an ol
 Absolutely no letters anywhere.
 ```
 
-#### 23. 地面の絵：倉庫の路地（中ほどの下）
+#### 22. 地面の絵：倉庫の路地（中ほどの下）
 
 - 添付：`docs/sketches/a12_v1/store_h_plan.png（作りの下書き）`、`ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本）`
 - 保存名：`ground_a12h_store.png`
@@ -536,7 +511,7 @@ Scene: the back side of the shopping street behind the middle shops, where the c
 Absolutely no letters anywhere.
 ```
 
-#### 24. 地面の絵：横丁（中ほどの右）
+#### 23. 地面の絵：横丁（中ほどの右）
 
 - 添付：`docs/sketches/a12_v1/lane_h_plan.png（作りの下書き）`、`ground_a12h_gate2.png（入口の地面。絵柄・角度・光の見本。通りの敷石を続ける）`
 - 保存名：`ground_a12h_lane.png`
@@ -556,7 +531,7 @@ Scene: a small side street (yokocho) that continues from the shopping street, a 
 Absolutely no letters anywhere.
 ```
 
-#### 25. 地面の絵：坂の上（中ほどの上）
+#### 24. 地面の絵：坂の上（中ほどの上）
 
 - 添付：`docs/sketches/a12_v1/hill_h_plan.png（作りの下書き）`、`ground_a12h_middle5.png（中ほどの地面。石段の見本と、絵柄・角度・光の見本）`
 - 保存名：`ground_a12h_hill.png`
@@ -577,7 +552,7 @@ Scene: the top of the hill above the shopping street, a small lookout where you 
 Absolutely no letters anywhere.
 ```
 
-#### 26. 部品の箱：銭湯・ボイラー・薪・倉庫・入口の柱・石段の柵
+#### 25. 部品の箱：銭湯・ボイラー・薪・倉庫・入口の柱・石段の柵
 
 - 添付：`docs/sketches/a12_v1/game_rooms4.png（ゲームの画面。銭湯の裏・倉庫の路地など。置き場所と大きさの見本）`、`parts_a12_backs_tall.png（届いた背の高い店の裏。絵柄・角度・大きさの見本）`
 - 保存名：`parts_a12_back_props.png`
@@ -599,7 +574,7 @@ Scale: all objects on this sheet share one consistent scale: one step (one grid 
 Match the attached parts sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), warm sunset lighting and scale (a person is about 1 step wide and 2 steps tall). No people, no ground. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 27. 部品：通りの手前の並びの続き（店の裏。背の高い建物6軒）
+#### 26. 部品：通りの手前の並びの続き（店の裏。背の高い建物6軒）
 
 - 添付：`parts_a12_backs_tall.png（届いた背の高い店の裏6軒。絵柄・角度・大きさ・高さの見本。これと違う家にする）`、`docs/sketches/a12_v1/game_gate_shadow.png（ゲームの画面。並べた様子の見本）`
 - 保存名：`parts_a12_backs_tall2.png`
@@ -623,7 +598,7 @@ Every building has the same footprint as the attached buildings: about 4 to 5 st
 Match the attached sheet EXACTLY in anime art style, camera angle (about 50 degrees from the bottom), sunset lighting and scale. Late Showa era (1988). No people, no ground. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 28. 部品の箱：地面に貼る物（昭和の商店街）
+#### 27. 部品の箱：地面に貼る物（昭和の商店街）
 
 - 添付：`docs/sketches/a12_v1/top_cmp.png（ゲームの画面。通りの敷石と裏の道。大きさと色の見本）`、`parts_a12_street_props.png（届いた商店街の小物。絵柄・角度・光の見本）`
 - 保存名：`parts_a12_decals.png`
@@ -649,7 +624,7 @@ Draw each one completely FLAT on the ground, seen from the same camera (about 50
 Match the attached sheet EXACTLY in anime art style, warm sunset lighting and scale (one step is about one person's shoulder width). No people. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 29. 1-2 の写しの人の二頭身（話せる人4人と清志さん）
+#### 28. 1-2 の写しの人の二頭身（話せる人4人と清志さん）
 
 - 添付：`public/assets/sprites/walk_akari.webp（歩く二頭身のあかり。絵柄と大きさの見本）`、`crowd_a12_chibi.png（届いた昭和の通行人。時代の服装と大きさの見本）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志。顔・髪・服の見本）`
 - 保存名：`talkers_a12_chibi.png`
@@ -670,7 +645,7 @@ These are people of a Japanese shopping street (shotengai) on a summer evening i
 Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 30. 思い出の一枚（1-2）：八百屋の前
+#### 29. 思い出の一枚（1-2）：八百屋の前
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
 - 保存名：`photo_m12_tomato.png`
@@ -685,7 +660,7 @@ Scene: in front of a greengrocer's shop at sunset, with crates of vegetables and
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 31. 思い出の一枚（1-2）：倉庫の前の冷えたラムネ
+#### 30. 思い出の一枚（1-2）：倉庫の前の冷えたラムネ
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
 - 保存名：`photo_m12_ramune.png`
@@ -700,7 +675,7 @@ Scene: behind a small candy shop, in front of an old tin warehouse at sunset. A 
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 32. 思い出の一枚（1-2）：荷台の座布団
+#### 31. 思い出の一枚（1-2）：荷台の座布団
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
 - 保存名：`photo_m12_carrier.png`
@@ -715,7 +690,7 @@ Scene: a black, sturdy old bicycle parked on its stand in a narrow side street, 
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 33. 思い出の一枚（1-2）：ラジオを抱えた男の子
+#### 32. 思い出の一枚（1-2）：ラジオを抱えた男の子
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
 - 保存名：`photo_m12_radio.png`
@@ -730,7 +705,7 @@ Scene: in front of an electronics shop with boxy televisions in the window, at s
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 34. 思い出の一枚（1-2）：最後の一枚
+#### 33. 思い出の一枚（1-2）：最後の一枚
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp（写しの富美）`、`public/assets/portraits/past_kiyoshi_normal.webp（写しの清志）`
 - 保存名：`photo_m12_last.png`
@@ -745,7 +720,7 @@ Scene: at the top of a gentle hill road above the town, at sunset, with the whol
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 35. 部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）
+#### 34. 部品：正面向きの店の続き（たばこ屋・自転車屋・花屋・床屋）
 
 - 添付：`parts_a12_shops_front.png（届いた正面向きの店8軒。絵柄・角度・大きさ・幅の見本）`、`docs/sketches/a12_v1/game_gate_crowd.png（ゲームの画面。並べた様子の見本）`
 - 保存名：`parts_a12_shops_front2.png`
@@ -770,7 +745,7 @@ Match the attached shop sheet EXACTLY in anime art style, camera angle (about 50
 
 新しい1-1（デバッグメニューの「試しの切り替え」の「新しい1-1」）は、部屋の絵がなく、仕掛けと宝箱も仮の印（ひし形・四角）で、良さが伝わりにくかった（2026-11-23 開発者）。`docs/milestones/M3_explore_feel.md` の 7.。**先に小物の3枚**（届けばマス目の部屋のままでも絵に替わる）、**次に部屋の6枚**。小物は白い背景のまま送ってくれればよい（Claude が1つずつ切り出す）。部屋の絵は、毎回その部屋の下絵（`docs/sketches/a11_art/room_<部屋>.png`）と、絵柄の見本の今の入口の地図（`public/assets/maps/fest_gate.webp`）を添付する
 
-#### 36. 部屋4：縁日の広場（作り直し）
+#### 35. 部屋4：縁日の広場（作り直し）
 
 - 添付：`map_fest2_gate.png（届いた縁日の入口の絵）`
 - 保存名：`map_fest2_plaza.png`
@@ -800,7 +775,7 @@ Absolutely no letters or text anywhere: signs, banners and posters are blank or 
 
 基本の1枚の絵をそのまま直して、目だけ閉じた絵と、口だけ開けた絵を作る（けんたと同じ作り方。`scripts/portrait_parts.py`）。台詞の多い人から順。目を閉じて笑っている絵（五郎・初江）は、まばたきが要らない。口を開けて笑っている絵は、口パクが要らない。表情違いが届いたら、その表情の分は後で足す。毎回その人の基本の1枚を添付する。構図が少しでも動いたら作り直す
 
-#### 37. 写しのしおり：口を開けた絵（作り直し）
+#### 36. 写しのしおり：口を開けた絵（作り直し）
 
 - 添付：`public/assets/portraits/past_shiori_normal.webp`
 - 保存名：`past_shiori_talk_src.png`
@@ -811,7 +786,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 38. 写しの勇夫：目を閉じた絵
+#### 37. 写しの勇夫：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp`
 - 保存名：`past_isamu_blink_src.png`
@@ -821,7 +796,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 39. 写しの勇夫：口を開けた絵
+#### 38. 写しの勇夫：口を開けた絵
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp`
 - 保存名：`past_isamu_talk_src.png`
@@ -831,7 +806,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 40. 写しの昇平：目を閉じた絵
+#### 39. 写しの昇平：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_blink_src.png`
@@ -841,7 +816,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 41. 写しの昇平：口を開けた絵
+#### 40. 写しの昇平：口を開けた絵
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_talk_src.png`
@@ -851,7 +826,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 42. 善次：目を閉じた絵
+#### 41. 善次：目を閉じた絵
 
 - 添付：`public/assets/portraits/zenji_smile.webp`
 - 保存名：`zenji_blink_src.png`
@@ -861,7 +836,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 43. 善次：口を開けた絵
+#### 42. 善次：口を開けた絵
 
 - 添付：`public/assets/portraits/zenji_smile.webp`
 - 保存名：`zenji_talk_src.png`
@@ -871,7 +846,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 44. 写しの寿美：目を閉じた絵
+#### 43. 写しの寿美：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_sumi_smile.webp`
 - 保存名：`past_sumi_blink_src.png`
@@ -881,7 +856,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 45. 写しの寿美：口を開けた絵
+#### 44. 写しの寿美：口を開けた絵
 
 - 添付：`public/assets/portraits/past_sumi_smile.webp`
 - 保存名：`past_sumi_talk_src.png`
@@ -891,7 +866,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 46. 写しのおじいちゃん：目を閉じた絵
+#### 45. 写しのおじいちゃん：目を閉じた絵
 
 - 添付：`public/assets/portraits/past_grandpa_normal.webp`
 - 保存名：`past_grandpa_blink_src.png`
@@ -901,7 +876,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 47. 写しのおじいちゃん：口を開けた絵
+#### 46. 写しのおじいちゃん：口を開けた絵
 
 - 添付：`public/assets/portraits/past_grandpa_normal.webp`
 - 保存名：`past_grandpa_talk_src.png`
@@ -911,7 +886,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: open it slightly, as in the middle of speaking a word (a small natural opening, teeth barely visible). Do not move or resize the face, do not change the eyes.
 ```
 
-#### 48. だいち：目を閉じた絵
+#### 47. だいち：目を閉じた絵
 
 - 添付：`public/assets/portraits/daichi_smile.webp`
 - 保存名：`daichi_blink_src.png`
@@ -921,7 +896,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the eyes: gently close both eyes, as in the middle of a natural blink (soft curved eyelid lines with eyelashes, the same eyebrows as now). Do not move or resize the face, do not change the mouth.
 ```
 
-#### 49. だいち：口を開けた絵
+#### 48. だいち：口を開けた絵
 
 - 添付：`public/assets/portraits/daichi_smile.webp`
 - 保存名：`daichi_talk_src.png`
@@ -935,7 +910,7 @@ Change only the mouth: open it slightly, as in the middle of speaking a word (a 
 
 元の絵が口を開けている表情は、話していても口が止まって見える（開発者と決めた：口を閉じた絵を足す）。ゲームは、話していない時にこの絵を重ね、話す間は重ねたり外したりして開け閉めする。台詞の多い順。大笑い・泣き顔のように、開いているのが自然な顔は頼まない。毎回その表情の絵を添付する。構図が少しでも動いたら作り直す
 
-#### 50. みお：smileの口を閉じた絵（台本で204行）
+#### 49. みお：smileの口を閉じた絵（台本で204行）
 
 - 添付：`public/assets/portraits/mio_smile.webp`
 - 保存名：`mio_smile_closed_src.png`
@@ -945,7 +920,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 51. あかり：smileの口を閉じた絵（台本で85行）
+#### 50. あかり：smileの口を閉じた絵（台本で85行）
 
 - 添付：`public/assets/portraits/akari_smile.webp`
 - 保存名：`akari_smile_closed_src.png`
@@ -955,7 +930,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 52. 富美：smileの口を閉じた絵（台本で35行）
+#### 51. 富美：smileの口を閉じた絵（台本で35行）
 
 - 添付：`public/assets/portraits/fumi_smile.webp`
 - 保存名：`fumi_smile_closed_src.png`
@@ -965,7 +940,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 53. ゆうま：smileの口を閉じた絵（台本で32行）
+#### 52. ゆうま：smileの口を閉じた絵（台本で32行）
 
 - 添付：`public/assets/portraits/yuma_smile.webp`
 - 保存名：`yuma_smile_closed_src.png`
@@ -975,7 +950,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 54. 写しの正雄：smileの口を閉じた絵（台本で26行）
+#### 53. 写しの正雄：smileの口を閉じた絵（台本で26行）
 
 - 添付：`public/assets/portraits/past_masaru_smile.webp`
 - 保存名：`past_masaru_smile_closed_src.png`
@@ -985,7 +960,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 55. 写しのゆうま：smileの口を閉じた絵（台本で18行）
+#### 54. 写しのゆうま：smileの口を閉じた絵（台本で18行）
 
 - 添付：`public/assets/portraits/past_yuma_smile.webp`
 - 保存名：`past_yuma_smile_closed_src.png`
@@ -995,7 +970,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 56. 写しの静江：smileの口を閉じた絵（台本で18行）
+#### 55. 写しの静江：smileの口を閉じた絵（台本で18行）
 
 - 添付：`public/assets/portraits/past_shizue_smile.webp`
 - 保存名：`past_shizue_smile_closed_src.png`
@@ -1005,7 +980,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 57. 子りく：proudの口を閉じた絵（台本で16行）
+#### 56. 子りく：proudの口を閉じた絵（台本で16行）
 
 - 添付：`public/assets/portraits/young_riku_proud.webp`
 - 保存名：`young_riku_proud_closed_src.png`
@@ -1015,7 +990,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 58. 写しのひなの：smileの口を閉じた絵（台本で16行）
+#### 57. 写しのひなの：smileの口を閉じた絵（台本で16行）
 
 - 添付：`public/assets/portraits/past_hinano_smile.webp`
 - 保存名：`past_hinano_smile_closed_src.png`
@@ -1025,7 +1000,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 59. 正雄：smileの口を閉じた絵（台本で15行）
+#### 58. 正雄：smileの口を閉じた絵（台本で15行）
 
 - 添付：`public/assets/portraits/masaru_smile.webp`
 - 保存名：`masaru_smile_closed_src.png`
@@ -1035,7 +1010,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 60. 子あかり：smileの口を閉じた絵（台本で14行）
+#### 59. 子あかり：smileの口を閉じた絵（台本で14行）
 
 - 添付：`public/assets/portraits/young_akari_smile.webp`
 - 保存名：`young_akari_smile_closed_src.png`
@@ -1045,7 +1020,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 61. 写しの富美：smileの口を閉じた絵（台本で14行）
+#### 60. 写しの富美：smileの口を閉じた絵（台本で14行）
 
 - 添付：`public/assets/portraits/past_fumi_smile.webp`
 - 保存名：`past_fumi_smile_closed_src.png`
@@ -1055,7 +1030,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 62. 勇夫：smileの口を閉じた絵（台本で12行）
+#### 61. 勇夫：smileの口を閉じた絵（台本で12行）
 
 - 添付：`public/assets/portraits/isamu_smile.webp`
 - 保存名：`isamu_smile_closed_src.png`
@@ -1065,7 +1040,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 63. 昇平：smileの口を閉じた絵（台本で11行）
+#### 62. 昇平：smileの口を閉じた絵（台本で11行）
 
 - 添付：`public/assets/portraits/noboru_smile.webp`
 - 保存名：`noboru_smile_closed_src.png`
@@ -1075,7 +1050,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 64. さき：smileの口を閉じた絵（台本で9行）
+#### 63. さき：smileの口を閉じた絵（台本で9行）
 
 - 添付：`public/assets/portraits/saki_smile.webp`
 - 保存名：`saki_smile_closed_src.png`
@@ -1085,7 +1060,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 65. しおり：smileの口を閉じた絵（台本で9行）
+#### 64. しおり：smileの口を閉じた絵（台本で9行）
 
 - 添付：`public/assets/portraits/shiori_smile.webp`
 - 保存名：`shiori_smile_closed_src.png`
@@ -1095,7 +1070,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 66. 茂雄：smileの口を閉じた絵（台本で8行）
+#### 65. 茂雄：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/shigeru_smile.webp`
 - 保存名：`shigeru_smile_closed_src.png`
@@ -1105,7 +1080,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 67. 写しの千代：smileの口を閉じた絵（台本で8行）
+#### 66. 写しの千代：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_chiyo_smile.webp`
 - 保存名：`past_chiyo_smile_closed_src.png`
@@ -1115,7 +1090,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 68. 写しの昇平：smileの口を閉じた絵（台本で8行）
+#### 67. 写しの昇平：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_noboru_smile.webp`
 - 保存名：`past_noboru_smile_closed_src.png`
@@ -1125,7 +1100,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 69. 写しのたいち：smileの口を閉じた絵（台本で8行）
+#### 68. 写しのたいち：smileの口を閉じた絵（台本で8行）
 
 - 添付：`public/assets/portraits/past_taichi_smile.webp`
 - 保存名：`past_taichi_smile_closed_src.png`
@@ -1135,7 +1110,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 70. ペトラ：smileの口を閉じた絵（台本で5行）
+#### 69. ペトラ：smileの口を閉じた絵（台本で5行）
 
 - 添付：`public/assets/portraits/petra_smile.webp`
 - 保存名：`petra_smile_closed_src.png`
@@ -1145,7 +1120,7 @@ Edit the attached image. Keep everything exactly the same: the same character, t
 Change only the mouth: close it gently into a soft closed-lip smile that keeps the same mood. Do not move or resize the face, do not change the eyes.
 ```
 
-#### 71. 写しのしおり：smileの口を閉じた絵（台本で5行）
+#### 70. 写しのしおり：smileの口を閉じた絵（台本で5行）
 
 - 添付：`public/assets/portraits/past_shiori_smile.webp`
 - 保存名：`past_shiori_smile_closed_src.png`
@@ -1201,6 +1176,6 @@ Change only the mouth: close it gently into a soft closed-lip smile that keeps t
 - **AP. 地面も部品で組む試し：裏通りの部品の箱（段階291）**（6 枚）：部品の箱1：地面の下敷き（つなぎ目の出ない模様）、1-2 の写しの人の二頭身：自転車屋の主人、部品の箱：商店街の上にかかる物（門・提灯のひも・のぼり）、部品：提灯のひも（長く、提灯を小さく）、部品の箱2：地面に貼る物、部品の箱3：裏通りの縁の部品
 - **AQ. 思い出の一枚：新しい1-1 の4枚（段階301）**（5 枚）：思い出の一枚：鳥居の前、思い出の一枚：やぐらの陰、思い出の一枚：屋台の裏の囲い、思い出の一枚：池のほとり、思い出の一枚：最後の一枚（4枚そろえた人だけ）
 - **AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）**（2 枚）：地面の絵：商店街の入口（店も描き込む）、地面の絵：商店街の入口から、張り出した物を消す
-- **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（9 枚）：地面の絵：路地の入口、地面の絵：銭湯の前、地面の絵：銭湯の裏、地面の絵：雪の資材置き場、地面の絵：工場の門（16×16の部屋）、地面の絵：工場の中、部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）、部品：通りの手前の並び（家の裏。雪）、部品の箱：銭湯の裏・資材置き場・工場の門
+- **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（10 枚）：地面の絵：路地の入口、地面の絵：銭湯の前、地面の絵：銭湯の裏、地面の絵：雪の資材置き場、地面の絵：工場の門（16×16の部屋）、地面の絵：工場の中、部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）、部品：通りの手前の並び（家の裏。雪）、部品の箱：銭湯の裏・資材置き場・工場の門、部品の箱：工場の中
 - **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）
 - **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）
