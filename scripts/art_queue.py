@@ -1783,7 +1783,10 @@ as_ground('factory', '工場の中', """Scene: the floor INSIDE a small old meta
 - Where the plan shows lathes and workbenches, paint darker, oilier floor; leave the paths between them clean.
 Lighting: warm yellow light from bare bulbs above (the bulbs are added later), dim at the corners.""", memo='工場の中は夜だけなので、夜の明かりで頼む。屋内なので雪は描かせない。壁・機械は部品で置く', indoor=True)
 AS_FRONT_REF = ['public/assets/sprites/parts/a12f_yaoya.webp（1-2 の正面向きの店の部品。絵柄・角度・大きさ・幅の見本）', 'public/assets/sprites/parts/a12f_tobacco.webp（同じく見本）']
-def as_parts(rows, cols, cells, extra=''):
+def as_parts(rows, cols, cells, extra='', indoor=False):
+    # 屋内（工場の中）は、昼の光・屋根の雪の前置きを夜の屋内に差し替える（18-2）
+    era = ('Era: Japan, winter of 1969, at night, INSIDE a small metal workshop: warm yellow light from bare bulbs, no snow anywhere.'
+           if indoor else 'Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on roofs and on top of outdoor objects.')
     lines = '\n'.join(f'- Row {i // cols + 1}, column {i % cols + 1}: {c}' for i, c in enumerate(cells))
     return f"""{AS_STYLE}
 
@@ -1791,7 +1794,7 @@ A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The
 {AS_CAM}
 Layout: a grid of {rows} rows by {cols} columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
 Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one beer crate.
-Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on roofs and on top of outdoor objects.
+{era}
 {lines}{extra}"""
 add('部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）', AS_FRONT_REF, 'parts_a21_fronts.png', as_parts(2, 3, [
     'a small vegetable shop: a low two-story wooden shop house, its front wide open toward the bottom of the image, wooden crates of winter vegetables (daikon, cabbages, mandarins) under a short eave, snow on the roof, about 5 steps wide.',
@@ -1831,7 +1834,7 @@ add('部品の箱：工場の中', AS_PARTS_REF, 'parts_a21_factory.png', as_par
     'a bare light bulb hanging from a cord with a tin shade, glowing warm yellow (drawn alone, the cord ends at the top of the cell).',
     'a metal trash bin full of metal shavings, about 1 step wide.',
     'the inside of a wooden workshop wall: plain boards with two small frosted windows showing snow outside, tools hanging on nails, about 8 steps wide (the back wall of the room).',
-], ' Match the attached parts exactly in scale, view and style. Indoors at night: no snow on these objects, warm bulb light. No letters, numbers or logos anywhere.'), '工場の中の機械・作業台・奥の壁。裸電球は人より上に描く')
+], ' Match the attached parts exactly in scale, view and style. Indoors at night: no snow on these objects, warm bulb light. No letters, numbers or logos anywhere.', indoor=True), '工場の中の機械・作業台・奥の壁。裸電球は人より上に描く')
 add('部品の箱：雪の路地の小物', AS_PARTS_REF, 'parts_a21_props.png', as_parts(3, 4, [
     'an old wooden utility pole with wires and a small street lamp, snow on the crossbar, about 1 step wide and very tall.',
     'a sturdy black delivery bicycle with a big rear carrier, snow on the seat, about 2 steps wide.',

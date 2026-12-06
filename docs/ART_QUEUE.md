@@ -34,7 +34,7 @@ A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle, but NOT in its sunset colors.
 Layout: a grid of 3 rows by 3 columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
 Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one beer crate.
-Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on roofs and on top of outdoor objects.
+Era: Japan, winter of 1969, at night, INSIDE a small metal workshop: warm yellow light from bare bulbs, no snow anywhere.
 - Row 1, column 1: an old small metal lathe on a cast iron stand, painted dull green, oily, about 3 steps wide.
 - Row 1, column 2: an old drill press on a stand, painted dull green, about 2 steps wide.
 - Row 1, column 3: a BIG old lathe, long and heavy, painted dark green, with a wooden stool in front of it, about 6 steps wide (the main machine of the workshop).
