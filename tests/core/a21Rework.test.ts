@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, isWalkable, reachableCells } from '../../src/core';
+import { areaGrid, checkArea, isWalkable, partCells, reachableCells } from '../../src/core';
 import { A21_DECOR, A21_REWORK, A21_REWORK_IMAGES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
@@ -50,6 +50,25 @@ describe('新しい2-1 の6部屋（段階329）', () => {
   it('工場の門：門は柵の開いた所（13〜14 列）だけ通れ、柱と柵の所はふさがる', () => {
     for (const c of [13, 14]) for (const r of [11, 12]) expect(walk('a21h_gate', c, r)).toBe(true);
     for (const c of [2, 7, 9, 11, 16, 20]) expect(walk('a21h_gate', c, 11)).toBe(false);
+  });
+
+  it('塀はどれも幅5で同じ高さに描き、壁の部分（絵の幅の 88.5%）がとなりと重なる（2026-12-06 開発者：塀がつながっていない）', () => {
+    for (const room of area.rooms) {
+      const walls = (room.parts ?? []).filter((p) => p.part === 'a21b_blockwall' || p.part === 'a21b_tinfence');
+      for (const p of walls) {
+        expect(p.w).toBe(5);
+        expect((p.sw ?? 0) * 0.885).toBeGreaterThan(5.1);
+      }
+    }
+  });
+
+  it('工場の門の上の工場の正面は、中へ入る建物：足もとをふさがず（奥行き 0）、透かさない。入口から上の端まで歩ける', () => {
+    const gate = area.rooms.find((r) => r.id === 'a21h_gate')!;
+    const front = gate.parts!.find((p) => p.part === 'a21f_factory')!;
+    expect(front.door).toBe(true);
+    expect(front.d).toBe(0);
+    expect(partCells(front)).toEqual([]);
+    for (let r = 0; r <= 3; r++) for (let c = 11; c <= 13; c++) expect(reach.a21h_gate.has(`${c},${r}`)).toBe(true);
   });
 
   it('工場の中：ぬしは大きな旋盤の前の歩ける所にいる', () => {
