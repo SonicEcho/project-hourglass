@@ -81,8 +81,8 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
-import { isDebugEnabled, trialOff } from '../debug/debugFlag';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_DECOR, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
 const tensionRules = () => (trialOff('tension') ? undefined : EXPLORE_TENSION);
@@ -287,8 +287,10 @@ export class ExploreScene extends Phaser.Scene {
     // 段階324：新しい1-2 は本番（AREAS.a12 が新しい1-2）。部品で組む部屋の見せ方を入れる
     // 段階326：新しい1-1 も本番（AREAS.a11 が新しい1-1）
     const rework12 = data.area === 'a12';
-    const rework = data.area === 'a11' || rework12;
-    const raw = rework12 ? A12_REWORK : rework ? A11_REWORK : (AREAS[data.area] ?? TRIAL_AREAS[data.area]);
+    // 段階329：新しい2-1（6部屋の形だけの試し）。デバッグの切り替えが入の時だけ
+    const rework21 = data.area === 'a21' && trialOn('a21rework');
+    const rework = data.area === 'a11' || rework12 || rework21;
+    const raw = rework21 ? A21_REWORK : rework12 ? A12_REWORK : rework ? A11_REWORK : (AREAS[data.area] ?? TRIAL_AREAS[data.area]);
     if (!raw) throw new Error(`unknown area ${data.area}`);
     // 地図の調整（段階117）：?debug=1 の時だけ、端末に覚えた直しを重ねる
     this.rawArea = raw;
@@ -465,7 +467,9 @@ export class ExploreScene extends Phaser.Scene {
     if (t === 'koma') return { x: 16, y: 24, w: GAME_WIDTH - 32, h: 30 };
     if (t === 'rest') {
       const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
-      return { x: GAME_WIDTH / 2 - 130, y: y - 36, w: 260, h: 72 };
+      // 2026-12-03：「休む」などが出ている時は、「休憩する」が寄って細くなる（updateHubButton と同じ）
+      const { x, w } = this.hubPlace();
+      return { x: x - w / 2 - 10, y: y - 36, w: w + 20, h: 72 };
     }
     return null;
   }
@@ -923,7 +927,7 @@ export class ExploreScene extends Phaser.Scene {
     if (this.roof) world.add(this.roof);
     // 下をくぐる物（段階272。鳥居）：仲間と敵の上に重ねる
     this.litDecor = [];
-    for (const d of [...A11_DECOR, ...A12_DECOR] as typeof A11_DECOR) {
+    for (const d of [...A11_DECOR, ...A12_DECOR, ...A21_DECOR] as typeof A11_DECOR) {
       if (d.room !== room.id || !hasImage(this, d.image)) continue;
       if (d.when && !(this.state.flags ?? []).includes(d.when)) continue;
       const im = this.add.image(d.x * T, d.y * T, d.image).setOrigin(0);
@@ -2096,9 +2100,7 @@ export class ExploreScene extends Phaser.Scene {
     if (this.walking || this.route.length > 0) return;
     const y = GAME_HEIGHT - 30 - vitalsBandHeight(currentParty(storyBattleLineup()).length);
     // 2026-12-03：下の右か左に「休む」などのボタンが出ている時は、重ならないよう反対側へ寄せて細くする
-    const act = this.actionTarget();
-    const x = act ? GAME_WIDTH / 2 + (getSettings().actionSide === 'left' ? 55 : -55) : GAME_WIDTH / 2;
-    const w = act ? 170 : 240;
+    const { x, w } = this.hubPlace();
     // 帰り口（段階67）に立っている：時計屋へ帰って、今夜を終える
     if (this.atExit(this.state.cell)) {
       addButton(this, this.hubButton, x, target ? y - 70 : y, w, 60, '時計屋へ帰る\n（今夜はおわり）', { onTap: () => this.finishArea() }, {
@@ -2156,6 +2158,12 @@ export class ExploreScene extends Phaser.Scene {
     (this.sharpLayer ?? this.world)?.add(mark);
     this.tweens.add({ targets: mark, y: mark.y - 5, yoyo: true, repeat: -1, duration: 450 });
     this.actionMark = mark;
+  }
+
+  /** 下の真ん中のボタン（「休憩する」「時計屋へ帰る」）の横の位置と幅。「休む」などが出ている時は、反対側へ寄せて細くする（2026-12-03） */
+  private hubPlace(): { x: number; w: number } {
+    if (!this.actionTarget()) return { x: GAME_WIDTH / 2, w: 240 };
+    return { x: GAME_WIDTH / 2 + (getSettings().actionSide === 'left' ? 55 : -55), w: 170 };
   }
 
   /** 休憩所で休めるか（2026-12-03）：立っている休憩所でこの晩まだ休んでおらず、誰かの HP か MP が減っている */

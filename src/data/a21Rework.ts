@@ -1,0 +1,245 @@
+import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
+import { composeLayout } from '../core/explore';
+import { AREAS } from './areas';
+
+// 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1「親方の背中」の6部屋（どれも 24×24）。昭和44年の冬、雪の町工場の路地。
+// 1-2 で落ち着いた形（16-8）と同じく、地面の絵（map.a21_<部屋>_ground）は平らな地面だけで、建物・塀・機械・小物はすべて部品。
+// 今は6部屋の形と見た目だけ。敵・宝箱・写しの人・仕掛け・晩の区切りは次の段階で置く。デバッグメニューの「新しい2-1」で歩ける
+
+/** 文字の地図を作る：w×h をすべて通れないマスにして、[行, 左の列, 右の列] の範囲を歩けるマスにする */
+function ground(w: number, h: number, spans: [number, number, number][], marks: [number, number, string][] = []): string[] {
+  const rows = Array.from({ length: h }, () => [...'#'.repeat(w)]);
+  for (const [r, a, b] of spans) for (let c = a; c <= b; c++) rows[r][c] = '.';
+  for (const [c, r, ch] of marks) rows[r][c] = ch;
+  return rows.map((r) => r.join(''));
+}
+/** r0〜r1 行の、a〜b 列 */
+const span = (r0: number, r1: number, a: number, b: number): [number, number, number][] => Array.from({ length: r1 - r0 + 1 }, (_, i) => [r0 + i, a, b]);
+
+/**
+ * 部品の絵の横縦の比（高さ÷幅）。届いた絵から測った（切り出した絵の大きさ）。足もとの幅を決める時に、絵の高さが何マスになるかの目安
+ * 手前の家の裏は、幅5マスで描くと高さ4〜5.6マス。屋根が通りの下の2行ほどにかかる
+ */
+const BACK_W = 5.2;
+/** 手前の家の裏・塀を、from 列から右へ幅5マスずつ並べる（足もとの下の行は foot、奥行き3）。名前の前に ~ を付けると左右を返す */
+function backsRow(names: string[], from: number, foot: number): RoomPart[] {
+  return names.map((n, i) => {
+    const flip = n.startsWith('~');
+    return { part: flip ? n.slice(1) : n, cell: [from + i * 5, foot], w: 5, d: 3, sw: BACK_W, ...(flip ? { flip: true } : {}) };
+  });
+}
+
+/**
+ * 路地の入口（1晩目の始まり）：左から入る横の路地。通りは 8〜17 行（16・17 行は手前の家の屋根の後ろ）。
+ * 上はコンクリートの帯（3〜7 行）に正面を向いた店、右寄りの 15〜17 列だけ上の端へ抜ける（銭湯の前へ）。
+ * 届いた絵（map.a21_alley_ground）にマス目を重ねて測った
+ */
+const ALLEY_GROUND = ground(24, 24, [...span(0, 7, 15, 17), ...span(8, 17, 0, 23)], [[1, 11, 'S']]);
+export const A21_ALLEY_PARTS: RoomPart[] = [
+  // 上：正面を向いた店（足もとは 6〜7 行）。左から八百屋・煙草屋（ラジオ）・町工場。抜け道の右にのこぎり屋根の町工場
+  { part: 'a21f_yaoya', cell: [0, 7], w: 5, d: 2, sw: 5.2 },
+  { part: 'a21f_tobacco', cell: [5, 7], w: 3, d: 2, sw: 3.2 },
+  { part: 'a21f_works', cell: [9, 7], w: 5, d: 2, sw: 5.4 },
+  { part: 'a21f_sawtooth', cell: [18, 7], w: 6, d: 2, sw: 6 },
+  // 手前：家の裏（足もと 20 行）。屋根が通りの下の方（16・17 行）にかかる
+  ...backsRow(['a21b_wood', 'a21b_row', 'a21b_tin', '~a21b_works', '~a21b_row'], -1, 20),
+  // 通りの小物：店先に電柱・煙草屋の前のラジオと赤いポスト・町工場の前の自転車。右の端は雪の山と荷車でふさがっている
+  { part: 'a21p_pole', cell: [4, 8], w: 1, sw: 3 },
+  { part: 'a21p_radio', cell: [6, 8], w: 1, sw: 1 },
+  { part: 'a21p_mailbox', cell: [8, 8], w: 1, sw: 0.9 },
+  { part: 'a21p_bicycle', cell: [12, 8], w: 2, sw: 2.2 },
+  { part: 'a21p_bucket', cell: [19, 8], w: 1, sw: 0.9 },
+  { part: 'a21p_snowman', cell: [3, 14], w: 1, sw: 1 },
+  { part: 'a21p_snowpile', cell: [21, 10], w: 2, sw: 2.6 },
+  { part: 'a21p_crates', cell: [22, 12], w: 1, sw: 1.1 },
+  { part: 'a21p_cart', cell: [21, 15], w: 2, sw: 2.4 },
+];
+
+/**
+ * 銭湯の前：雪の広場（9〜15 行）が左右の端へ抜ける（左は資材置き場、右は銭湯の裏）。上の真ん中の道（10〜13 列）は工場の門へ。
+ * 下の右寄り（15〜17 列）の抜け道は路地の入口へ。上の左に銭湯、右に町工場2軒。手前は家の裏（屋根が 16〜18 行にかかる）
+ */
+const SENTO_GROUND = ground(24, 24, [...span(0, 8, 10, 13), ...span(9, 18, 0, 23), ...span(19, 23, 15, 17)]);
+export const A21_SENTO_PARTS: RoomPart[] = [
+  { part: 'a21f_sento', cell: [1, 8], w: 8, d: 2, sw: 8.6 },
+  { part: 'a21f_works', cell: [14, 8], w: 5, d: 2, sw: 5.2, flip: true },
+  { part: 'a21f_sawtooth', cell: [19, 8], w: 5, d: 2, sw: 5.2, flip: true },
+  // 銭湯の前の長いす（休憩所の予定）
+  { part: 'a21y_bench', cell: [4, 10], w: 2, sw: 2.2 },
+  { part: 'a21p_pole', cell: [9, 9], w: 1, sw: 3 },
+  { part: 'a21p_bucket', cell: [14, 9], w: 1, sw: 0.9 },
+  { part: 'a21p_snowman', cell: [20, 9], w: 1, sw: 1 },
+  { part: 'a21p_snowpile', cell: [0, 16], w: 2, sw: 2.4 },
+  { part: 'a21p_bicycle', cell: [19, 15], w: 2, sw: 2.2, flip: true },
+  // 手前：家の裏（足もと 21 行）。抜け道（15〜17 列）はあける
+  ...backsRow(['~a21b_tin', 'a21b_wood', '~a21b_row'], -1, 21),
+  ...backsRow(['a21b_works'], 18, 21),
+];
+
+/**
+ * 銭湯の裏：左から入る裏の道（8〜15 行）。上は黒い土の帯にボイラー小屋（焚き口3つ）と煙突と薪。
+ * 14〜15 列の凍った水たまりの向こうは、右下へ曲がる行き止まり（19〜21 列）。左下の隅（0〜3 列）は寄り道の隅。
+ * 凍った水たまりは、次の段階でボイラーの仕掛けと一緒にふさぐ（今は通れる）
+ */
+const BATH_GROUND = ground(24, 24, [...span(8, 15, 0, 23), ...span(16, 17, 0, 17), ...span(16, 20, 19, 21), ...span(18, 20, 0, 3)]);
+export const A21_BATH_PARTS: RoomPart[] = [
+  { part: 'a21y_boiler', cell: [4, 7], w: 6, d: 2, sw: 6.5 },
+  { part: 'a21y_chimney', cell: [11, 7], w: 1, sw: 1.9 },
+  { part: 'a21y_firewood', cell: [1, 7], w: 2, sw: 2.4 },
+  { part: 'a21b_blockwall', cell: [12, 7], w: 3, sw: 3.2 },
+  // 右の上：家の裏（裏の道に裏口を向ける）
+  ...backsRow(['a21b_tin', '~a21b_wood'], 15, 7),
+  // 左下の隅の手前に薪の山（隅は誘導なしの寄り道）。下の帯は長屋の裏と塀
+  { part: 'a21y_firewood', cell: [2, 17], w: 2, sw: 2.4, flip: true },
+  ...backsRow(['a21b_row'], 4, 20),
+  { part: 'a21b_tinfence', cell: [9, 20], w: 5, d: 3, sw: 5.2 },
+  { part: 'a21b_blockwall', cell: [14, 20], w: 4, d: 3, sw: 4.2 },
+  { part: 'a21p_bucket', cell: [13, 8], w: 1, sw: 0.9 },
+  { part: 'a21p_crates', cell: [22, 8], w: 1, sw: 1.1 },
+  { part: 'a21p_snowpile', cell: [16, 15], w: 2, sw: 2.2 },
+];
+
+/**
+ * 雪の資材置き場：右から入る（9〜13 行）。鉄の棒の山6つの間を道が縫う。ドラム缶（8〜9 列）は次の段階で「押す」仕掛けにする。
+ * 上は資材小屋の裏とトタン塀、下はブロック塀。左下（0〜1 列・17〜19 行）は寄り道の隅
+ */
+const YARD_GROUND = ground(24, 24, span(4, 19, 0, 23));
+export const A21_YARD_PARTS: RoomPart[] = [
+  { part: 'a21y_shed', cell: [1, 3], w: 6, d: 2, sw: 6.4 },
+  { part: 'a21b_tinfence', cell: [7, 3], w: 5, d: 2, sw: 5.2 },
+  { part: 'a21b_tinfence', cell: [12, 3], w: 5, d: 2, sw: 5.2, flip: true },
+  { part: 'a21b_tinfence', cell: [17, 3], w: 5, d: 2, sw: 5.2 },
+  { part: 'a21b_tinfence', cell: [22, 3], w: 2, d: 2, sw: 5.2, flip: true },
+  // 鉄の棒の山（届いた絵の暗い地面の所）
+  { part: 'a21y_steel_long', cell: [2, 7], w: 6, d: 2, sw: 6.2 },
+  { part: 'a21y_steel_long', cell: [10, 7], w: 7, d: 2, sw: 7, flip: true },
+  { part: 'a21y_steel_plates', cell: [0, 12], w: 6, d: 2, sw: 6 },
+  { part: 'a21y_steel_long', cell: [11, 12], w: 7, d: 2, sw: 7.4 },
+  { part: 'a21y_steel_plates', cell: [2, 17], w: 5, d: 2, sw: 5.6, flip: true },
+  { part: 'a21y_steel_long', cell: [11, 17], w: 7, d: 2, sw: 7.2, flip: true },
+  // ドラム缶（押す仕掛けの予定）
+  { part: 'a21y_drums', cell: [8, 10], w: 2, sw: 2 },
+  { part: 'a21p_snowpile', cell: [20, 5], w: 2, sw: 2.4 },
+  { part: 'a21p_cart', cell: [20, 17], w: 2, sw: 2.4, flip: true },
+  // 下：ブロック塀
+  ...[-1, 4, 9, 14, 19].map((c): RoomPart => ({ part: 'a21b_blockwall', cell: [c, 21], w: 5, d: 1, sw: 5.2 })),
+];
+
+/**
+ * 工場の門：届いた地面の絵は 16×16 の通り道として頼んだが、16 行では画面の下があいてしまうので、24×24 の部屋に1.5倍に広げて使う
+ * （道は 8〜15 列の8マス幅）。下から上へ抜ける雪の道。真ん中（11〜12 行）に門、その上は中庭（5〜10 行）、上の端は工場の正面（工場の中へ）。
+ * 門は柵を片側へ引いてあり、通れるのは右の 13〜14 列。門の柱の外は塀でふさがる
+ */
+const GATE_GROUND = ground(24, 24, [...span(0, 4, 11, 13), ...span(5, 10, 1, 22), ...span(11, 12, 13, 14), ...span(13, 20, 1, 22), ...span(21, 23, 8, 15)]);
+export const A21_GATE_PARTS: RoomPart[] = [
+  // 上の端：工場の正面（塀と鉄の門つき）。門（11〜13 列）は工場の中への入口。奥行き 0 で足もとをふさがず、入ると建物の後ろに隠れる
+  // （walk の部品はいつも仲間の下に描くので、建物の上を歩いて見えてしまう）
+  { part: 'a21f_factory', cell: [9, 4], w: 6, d: 0, sw: 6.6 },
+  ...[-1, 4, 15, 20].map((c): RoomPart => ({ part: 'a21b_blockwall', cell: [c, 4], w: 5, d: 1, sw: 5.2, ...(c > 10 ? { flip: true } : {}) })),
+  // 真ん中：工場の門（れんがの門柱と、片側へ引いた鉄の柵）。通れるのは柵の右の開いた所（13〜14 列）。奥行き 0 で、門より上にいると柱の後ろに隠れる。左右は塀
+  { part: 'a21y_gate', cell: [7, 12], w: 10, d: 0, sw: 10 },
+  { part: 'a21b_blockwall', cell: [-2, 12], w: 5, d: 2, sw: 5.2 },
+  { part: 'a21b_blockwall', cell: [3, 12], w: 4, d: 2, sw: 4.2, flip: true },
+  { part: 'a21b_blockwall', cell: [17, 12], w: 4, d: 2, sw: 4.2 },
+  { part: 'a21b_blockwall', cell: [21, 12], w: 4, d: 2, sw: 4.2, flip: true },
+  // 下：家の裏（足もと 23 行）。道（8〜15 列）はあける
+  ...backsRow(['a21b_row', '~a21b_wood'], -2, 23),
+  ...backsRow(['a21b_tin', '~a21b_row'], 16, 23),
+  { part: 'a21p_pine', cell: [3, 7], w: 1, sw: 1.3 },
+  { part: 'a21p_pine', cell: [20, 7], w: 1, sw: 1.3, flip: true },
+  { part: 'a21y_drums', cell: [18, 16], w: 2, sw: 2 },
+  { part: 'a21p_snowpile', cell: [2, 17], w: 2, sw: 2.4 },
+];
+
+/**
+ * 工場の中（夜だけ）：板の床（3〜17 行）。奥（上）は板壁、その前に大きな旋盤（ぬしの機械）。左右に機械と作業台。
+ * 下の真ん中の通路（10〜13 列）から工場の門へ
+ */
+const FACTORY_GROUND = ground(24, 24, [...span(3, 17, 0, 23), ...span(18, 23, 10, 13)]);
+export const A21_FACTORY_PARTS: RoomPart[] = [
+  { part: 'a21k_wall', cell: [0, 2], w: 8, d: 3, sw: 8 },
+  { part: 'a21k_wall', cell: [8, 2], w: 8, d: 3, sw: 8, flip: true },
+  { part: 'a21k_wall', cell: [16, 2], w: 8, d: 3, sw: 8 },
+  { part: 'a21k_biglathe', cell: [9, 4], w: 6, d: 2, sw: 6.4 },
+  // 左の列：旋盤・旋盤・棚。内側に作業台
+  { part: 'a21k_lathe', cell: [2, 7], w: 3, d: 2, sw: 3.4 },
+  { part: 'a21k_lathe', cell: [2, 11], w: 3, d: 2, sw: 3.4, flip: true },
+  { part: 'a21k_shelf', cell: [2, 15], w: 3, d: 2, sw: 3.4 },
+  { part: 'a21k_bench', cell: [7, 7], w: 2, d: 2, sw: 2.2 },
+  { part: 'a21k_bench', cell: [7, 11], w: 2, d: 2, sw: 2.2 },
+  // 右の列：旋盤・旋盤・ボール盤とくず入れ。内側に作業台
+  { part: 'a21k_lathe', cell: [19, 7], w: 3, d: 2, sw: 3.6, flip: true },
+  { part: 'a21k_lathe', cell: [19, 11], w: 3, d: 2, sw: 3.6 },
+  { part: 'a21k_drill', cell: [20, 15], w: 2, d: 2, sw: 1.9 },
+  { part: 'a21k_bin', cell: [22, 15], w: 1, sw: 0.9 },
+  { part: 'a21k_bench', cell: [15, 7], w: 2, d: 2, sw: 2.2, flip: true },
+  { part: 'a21k_bench', cell: [15, 11], w: 2, d: 2, sw: 2.2, flip: true },
+  // 真ん中の通路のわきに、だるまストーブ
+  { part: 'a21k_stove', cell: [9, 14], w: 1, sw: 1.1 },
+];
+
+/** 頭の上の飾り（仲間の上に重ねる。x・y は絵の左上のマス、w は絵の幅）：工場の中の裸電球 */
+export const A21_DECOR: { room: string; image: string; x: number; y: number; w: number }[] = [
+  { room: 'a21h_factory', image: 'part.a21k_bulb', x: 3.1, y: 3.6, w: 0.8 },
+  { room: 'a21h_factory', image: 'part.a21k_bulb', x: 11.6, y: 5.6, w: 0.8 },
+  { room: 'a21h_factory', image: 'part.a21k_bulb', x: 20.1, y: 3.6, w: 0.8 },
+  { room: 'a21h_factory', image: 'part.a21k_bulb', x: 7.1, y: 12.6, w: 0.8 },
+  { room: 'a21h_factory', image: 'part.a21k_bulb', x: 16.1, y: 12.6, w: 0.8 },
+];
+
+// 部屋どうしの出入口（幅が違う出入口は、並びの割合で合わせて出る。core の passDoor）
+const room21 = (id: string, layout: string[], parts: RoomPart[], image: string, doors: Partial<Record<RoomDef['exits'][number], [number, number]>>): RoomDef => {
+  const exits = Object.keys(doors) as RoomDef['exits'];
+  return {
+    id, layout: composeLayout(layout, parts), exits, era: 'showa_mid', image, parts, shadows: true,
+    exitAt: Object.fromEntries(exits.map((k) => [k, doors[k]![0]])), exitWidth: Object.fromEntries(exits.map((k) => [k, doors[k]![1]])),
+  };
+};
+const alley = room21('a21h_alley', ALLEY_GROUND, A21_ALLEY_PARTS, 'map.a21_alley_ground', { top: [15, 3] });
+const sento = room21('a21h_sento', SENTO_GROUND, A21_SENTO_PARTS, 'map.a21_sento_ground', {
+  bottom: [15, 3], left: [10, 5], right: [10, 5], top: [10, 4],
+});
+const bath = room21('a21h_bath', BATH_GROUND, A21_BATH_PARTS, 'map.a21_bath_ground', { left: [10, 5] });
+const yard = room21('a21h_yard', YARD_GROUND, A21_YARD_PARTS, 'map.a21_yard_ground', { right: [9, 5] });
+const gate = room21('a21h_gate', GATE_GROUND, A21_GATE_PARTS, 'map.a21_gate_ground', { bottom: [8, 8], top: [11, 3] });
+const factory = room21('a21h_factory', FACTORY_GROUND, A21_FACTORY_PARTS, 'map.a21_factory_ground', { bottom: [10, 4] });
+
+const base = AREAS.a21;
+
+/**
+ * 新しい2-1（区画の id は a21 のまま）。今は6部屋の形だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない（1-2 の段階312〜314 と同じ）
+ */
+export const A21_REWORK: AreaDef = {
+  ...base,
+  rooms: [alley, sento, bath, yard, gate, factory],
+  // 路地の入口の上に銭湯の前。その左に資材置き場、右に銭湯の裏、上に工場の門、その上に工場の中
+  links: [
+    { a: { room: 'a21h_alley', side: 'top' }, b: { room: 'a21h_sento', side: 'bottom' } },
+    { a: { room: 'a21h_sento', side: 'left' }, b: { room: 'a21h_yard', side: 'right' } },
+    { a: { room: 'a21h_sento', side: 'right' }, b: { room: 'a21h_bath', side: 'left' } },
+    { a: { room: 'a21h_sento', side: 'top' }, b: { room: 'a21h_gate', side: 'bottom' } },
+    { a: { room: 'a21h_gate', side: 'top' }, b: { room: 'a21h_factory', side: 'bottom' } },
+  ],
+  nights: undefined,
+  walls: [],
+  hunt: undefined,
+  chests: [],
+  enemies: [],
+  talkers: [],
+  triggers: [],
+  gates: [],
+  gadgets: [],
+  events: [],
+  follow: [],
+  // ぬしは工場の中の大きな旋盤の前
+  boss: { ...base.boss, room: 'a21h_factory', cell: [12, 6] },
+};
+
+/** 新しい2-1 で読む絵 */
+export const A21_REWORK_IMAGES: string[] = [
+  ...new Set([
+    ...A21_REWORK.rooms.map((r) => r.image).filter((x): x is string => !!x),
+    ...A21_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
+    ...A21_DECOR.map((d) => d.image),
+  ]),
+];

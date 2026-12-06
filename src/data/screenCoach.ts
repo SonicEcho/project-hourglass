@@ -86,6 +86,8 @@ export const SCREEN_COACH: Record<string, ScreenCoachStep[]> = {
   ],
   explore_checkpoint: [
     { target: 'rest', text: 'チェックポイントに着きました！ここまでを記録しました。\nチェックポイントに立っている間は、「休憩する」から休憩所を開けます。\n星の砂や素材は、休憩所の育成の画面で使います。' },
+    // 2026-12-03：休憩所は踏むと記録だけ。回復は「休む」を押した時だけ（docs/milestones/M3_explore_feel.md の 17-6）
+    { target: 'intro', text: 'HP・MP が減っている時は、下に「休む」が出ます。\n押すと全回復します。休めるのは、1つの休憩所で1晩に1回です。' },
   ],
   explore_koma: [
     { target: 'koma', text: '砂嵐を倒すと、時計のコマが手に入ります。\nここに、あといくつで時間を返せるかが出ます。' },
