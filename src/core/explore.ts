@@ -358,8 +358,8 @@ export type AreaEventStep =
   | { do: 'shake' }
   | { do: 'wait'; ms: number }
   | { do: 'flash'; times?: number }
-  /** art：動かす物の絵（段階331。2-1 のドラム缶。書かなければ荷車） */
-  | { do: 'slide'; mark: string; from: GridCell; to: GridCell; art?: string }
+  /** art：動かす物の絵（段階331。2-1 のドラム缶。書かなければ荷車）。w：絵の幅（マス。書かなければ 1.4） */
+  | { do: 'slide'; mark: string; from: GridCell; to: GridCell; art?: string; w?: number }
   /** 仕掛けの扉を、カメラの前で開ける（段階298。それまでは閉じたまま描く） */
   | { do: 'open'; gate: string }
   | { do: 'battle'; enemy: string };

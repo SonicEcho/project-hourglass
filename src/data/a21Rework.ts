@@ -376,7 +376,7 @@ export const A21_REWORK: AreaDef = {
       night: 2,
       when: { on: 'solved', flag: 'p_drums' },
       steps: [
-        { do: 'slide', mark: '缶', from: [9, 7], to: [9, 4], art: 'part.a21y_drums' },
+        { do: 'slide', mark: '缶', from: [9, 7], to: [9, 4], art: 'part.a21y_drums', w: 2 },
         { do: 'shake' },
         { do: 'say', name: 'みお', text: 'うわっ、転がった！' },
         { do: 'camera', to: [14, 4], ms: 450 },
@@ -398,8 +398,9 @@ export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: bo
   p_boiler_2: { w: 0.9, onPart: true, dx: 0.09, dy: 0.13 },
   p_boiler_1: { w: 0.9, onPart: true, dx: 0.47, dy: 0.13 },
   p_boiler_0: { w: 0.9, onPart: true, dx: -0.18, dy: 0.13 },
-  p_drums: { off: 'part.a21y_drums', w: 1.5 },
-  p_drums_rest: { off: 'part.a21y_drums', w: 1.5 },
+  // 2026-12-07（開発者：同じドラム缶なのに大きさが違う）：飾りのドラム缶（幅2）とそろえる
+  p_drums: { off: 'part.a21y_drums', w: 2 },
+  p_drums_rest: { off: 'part.a21y_drums', w: 2 },
 };
 
 /** 新しい2-1 で読む絵 */

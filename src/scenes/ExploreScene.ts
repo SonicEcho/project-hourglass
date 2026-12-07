@@ -1674,7 +1674,7 @@ export class ExploreScene extends Phaser.Scene {
       crowd: { fill: 0x7a7f90, alpha: 0.9, text: '' },
       fence: { fill: 0x5a4030, alpha: 1, text: '' },
       water: { fill: 0x2a4a7a, alpha: 0.9, text: '' },
-      ice: { fill: 0xcfe4f5, alpha: 0.55, text: '' },
+      ice: { fill: 0xcfe4f5, alpha: 0.28, text: '' },
     };
     // 扉を描くのは、もとの部屋で歩けるマスだけ（扉の四角の中の壁は描かない）
     const plainRoom = this.rawArea.rooms.find((x) => x.id === this.state.room) ?? this.room;
@@ -1687,7 +1687,7 @@ export class ExploreScene extends Phaser.Scene {
     }
     // 段階331：とけた水たまり（凍った水たまりの扉が開いた後）は、絵の氷の上に濡れた色を重ねる
     for (const gate of (this.area.gates ?? []).filter((g) => g.room === this.state.room && g.look === 'ice' && !closed.includes(g))) {
-      for (const [c, r] of gate.cells) layer.add(this.add.rectangle(c * T + T / 2, r * T + T / 2, T, T, 0x3a5878, 0.35));
+      layer.add(this.iceBlobs(gate.cells, 0x3a5878, 0.16));
     }
     for (const gate of closed) {
       const st = look[gate.look];
@@ -1718,9 +1718,8 @@ export class ExploreScene extends Phaser.Scene {
       }
       if (gate.look === 'ice') {
         // 段階331：凍った水たまり。絵の氷の上に、厚い氷の白いきらめきを重ねる（ボイラーの湯気でとける）
+        layer.add(this.iceBlobs(gate.cells, st.fill, st.alpha));
         for (const [c, r] of gate.cells) {
-          const ice = this.add.rectangle(c * T + T / 2, r * T + T / 2, T, T, st.fill, st.alpha);
-          layer.add(ice);
           if ((c + r) % 3 === 0) {
             const glint = this.add.rectangle(c * T + T / 2, r * T + T / 2, T * 0.5, 2, 0xffffff, 0.9).setAngle(-30);
             layer.add(glint);
@@ -2069,6 +2068,37 @@ export class ExploreScene extends Phaser.Scene {
   /** 小物の絵（段階271）：読めていれば台帳の id、なければ undefined（仮の印で描く） */
   private propArt(key: string): string | undefined {
     return hasImage(this, key) ? key : undefined;
+  }
+
+  /**
+   * 2026-12-07（開発者：氷が長方形すぎる）：マスの四角でなく、角の丸いでこぼこした輪郭を、少しずつ内へ縮めながら薄く重ねる。
+   * 真ん中は濃く、縁へ行くほど薄くなり、境目がなめらかにぼける（でこぼこはマスの位置で決まり、毎回同じ形）
+   */
+  private iceBlobs(cells: GridCell[], color: number, alpha: number): Phaser.GameObjects.Graphics {
+    const g = this.add.graphics();
+    const cs = cells.map((c) => c[0]);
+    const rs = cells.map((c) => c[1]);
+    const [x0, x1, y0, y1] = [Math.min(...cs) * T, (Math.max(...cs) + 1) * T, Math.min(...rs) * T, (Math.max(...rs) + 1) * T];
+    const [cx, cy, hw, hh] = [(x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2];
+    const layers = 7;
+    const seed = cs[0] * 13 + rs[0] * 7;
+    for (let k = 0; k < layers; k++) {
+      g.fillStyle(color, alpha / layers * 2.2);
+      const inset = k * 2.6 - 4;
+      const pts: Phaser.Math.Vector2[] = [];
+      const n = 64;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const [ca, sa] = [Math.cos(a), Math.sin(a)];
+        // 角の丸い四角（超楕円）に、ゆるいでこぼこを足す
+        const e = 4;
+        const rad = 1 / Math.pow(Math.pow(Math.abs(ca), e) + Math.pow(Math.abs(sa), e), 1 / e);
+        const wob = 3.2 * Math.sin(a * 5 + seed) + 2.2 * Math.sin(a * 9 + seed * 1.7) + 1.4 * Math.sin(a * 14 + k);
+        pts.push(new Phaser.Math.Vector2(cx + ca * rad * (hw - inset) + ca * wob, cy + sa * rad * (hh - inset) + sa * wob));
+      }
+      g.fillPoints(pts, true);
+    }
+    return g;
   }
 
   /** 小物の絵を、マスの下の端にそろえて置く（幅 w マス） */
@@ -2626,7 +2656,8 @@ export class ExploreScene extends Phaser.Scene {
         const cart = this.propArt(step.art ?? 'prop.cart');
         if (cart) {
           const im = this.add.image(0, 0, cart);
-          im.setDisplaySize(T * 1.4, (T * 1.4 * im.height) / im.width);
+          const sw = T * (step.w ?? 1.4);
+          im.setDisplaySize(sw, (sw * im.height) / im.width);
           box.add(im);
         } else {
           box.add(this.add.rectangle(0, 0, T * 0.8, T * 0.8, 0x6b4a2a).setStrokeStyle(2, 0x000000));
