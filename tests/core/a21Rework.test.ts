@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, checkNights, isWalkable, nightArea, partCells, reachableCells } from '../../src/core';
-import { A21_DECOR, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
+import { A21_DECOR, A21_PROP_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -119,7 +119,7 @@ describe('新しい2-1 の晩の区切り（段階330）', () => {
     expect(cps.map((t) => [t.scene, t.room, t.cell])).toEqual([['a21_checkpoint', 'a21h_sento', A21_REST_SENTO], ['a21_gate', 'a21h_gate', A21_REST_GATE]]);
   });
 
-  it('敵・宝箱・写しの人・採取の場所は、出る晩にその晩の始まりから歩いて行ける所にいる（銭湯の裏の奥は段階331 で仕掛けの先にする）', () => {
+  it('敵・宝箱・写しの人・採取の場所は、出る晩にその晩の始まりから歩いて行ける所にいる（仕掛けを解いた後。解く前は段階331 のテスト）', () => {
     for (let n = 1; n <= 3; n++) {
       const reach = reachN(n);
       const at = (room: string | undefined, c: [number, number]) => reach[room!]?.has(`${c[0]},${c[1]}`);
@@ -141,5 +141,79 @@ describe('新しい2-1 の晩の区切り（段階330）', () => {
   it('宝箱は3つで、今の 2-1 と同じ中身', () => {
     const sig = (cs: typeof area.chests) => cs.map((c) => `${c.id}:${c.items.join('+')}:${(c.gears ?? []).join('+')}:${c.night ?? 1}`).sort();
     expect(sig(area.chests)).toEqual(sig(AREAS.a21.chests));
+  });
+});
+
+// 段階331（docs/milestones/M3_explore_feel.md の 18-5）：仕掛け2つ（ボイラーの焚き口の順番・ドラム缶を押す）
+describe('新しい2-1 の仕掛け（段階331）', () => {
+  const s0 = startExplore(area);
+  const startOf = (n: number) => (n === 1 ? undefined : area.nights![n - 1].start as { room: string; cell: [number, number] });
+  const reachWith = (n: number, flags: string[]) => reachableCells(gadgetArea(nightArea(area, n), { ...s0, flags }, n), startOf(n));
+  const has = (r: Record<string, Set<string>>, room: string, c: readonly number[]) => !!r[room]?.has(`${c[0]},${c[1]}`);
+  const boiler = (i: number) => area.gadgets!.find((g) => g.id === `p_boiler_${i}`)!;
+
+  it('書き間違いがない。仕掛けは1晩目にボイラー・2晩目にドラム缶、3晩目は0。扉は凍った水たまりだけ', () => {
+    expect(checkArea(area)).toEqual([]);
+    expect(checkEvents(area)).toEqual([]);
+    const main = area.gadgets!.filter((g) => g.kind !== 'look' && g.kind !== 'photo');
+    expect(new Set(main.map((g) => `${g.group ?? g.id}:${g.night ?? 1}`))).toEqual(new Set(['p_boiler:1', 'p_drums:2']));
+    expect(area.gates!.map((g) => `${g.id}:${g.by}:${g.look}`)).toEqual(['a21_g_ice:p_boiler:ice']);
+    for (const id of Object.keys(A21_PROP_ART)) expect(area.gadgets!.some((g) => g.id === id), id).toBe(true);
+    const ids = new Set(ASSETS.map((a) => a.id));
+    for (const a of Object.values(A21_PROP_ART)) if (a.off) expect(ids.has(a.off), a.off).toBe(true);
+  });
+
+  it('1晩目：火を入れる前は、凍った水たまりの奥（コマの砂嵐）へ渡れない。回り込みもできない。火が入ると渡れる', () => {
+    const plaza = area.enemies.find((e) => e.id === 'a21_e_plaza')!;
+    expect(has(reachWith(1, []), 'a21h_bath', plaza.patrol[0])).toBe(false);
+    expect(has(reachWith(1, ['p_boiler']), 'a21h_bath', plaza.patrol[0])).toBe(true);
+    // 焚き口は、どれも下の道から火を入れられる
+    const r = reachWith(1, []);
+    for (const i of [0, 1, 2]) expect(has(r, 'a21h_bath', [boiler(i).cell[0], boiler(i).cell[1] + 1]), `p_boiler_${i}`).toBe(true);
+  });
+
+  it('焚き口は 右 → 真ん中 → 左 の順（煙突に近いほうから）。順番をまちがえると、火がみんな消える', () => {
+    expect([0, 1, 2].map((i) => boiler(i).cell[0])).toEqual([8, 6, 5]);
+    const at: [number, number] = [6, 8];
+    let st = s0;
+    // まちがえる：右の次に左
+    st = useGadget(area, st, boiler(0), [], at).state;
+    const miss = useGadget(area, st, boiler(2), [], at);
+    expect(miss.solved).toEqual([]);
+    expect(miss.text).toContain('煙の出口');
+    expect((miss.state.flags ?? []).filter((f) => f.startsWith('p_boiler'))).toEqual([]);
+    // 正しい順
+    st = miss.state;
+    for (const i of [0, 1]) st = useGadget(area, st, boiler(i), [], at).state;
+    const done = useGadget(area, st, boiler(2), [], at);
+    expect(done.solved).toEqual(['p_boiler']);
+    expect(pendingEvent(area, done.state, 1, 'a21h_bath', { on: 'solved', flag: 'p_boiler' })?.id).toBe('ev_a21_boiler_hot');
+    // 入った時の会話に、順番の手がかり（煙の出口に近いほうから）
+    const cold = pendingEvent(area, s0, 1, 'a21h_bath', { on: 'room' })!;
+    expect(cold.steps.some((x) => x.do === 'say' && x.text.includes('煙の出口に近いほう'))).toBe(true);
+  });
+
+  it('2晩目：ドラム缶を押す前は、塀ぞいの細い道（コマの砂嵐・四角い穴）へ入れない。押すマスへは歩ける。押すと入れる', () => {
+    const yard1 = area.enemies.find((e) => e.id === 'a21_e_yard1')!;
+    const hole = area.talkers.find((t) => t.id === 'a21_square_hole')!;
+    const before = reachWith(2, []);
+    expect(has(before, 'a21h_yard', yard1.patrol[0])).toBe(false);
+    expect(has(before, 'a21h_yard', hole.cell)).toBe(false);
+    const drums = area.gadgets!.find((g) => g.id === 'p_drums')!;
+    expect(has(before, 'a21h_yard', drums.from!)).toBe(true);
+    const after = reachWith(2, ['p_drums']);
+    for (const p of yard1.patrol) expect(has(after, 'a21h_yard', p)).toBe(true);
+    expect(has(after, 'a21h_yard', hole.cell)).toBe(true);
+    // 押すマスでないと動かない。押すと、転がった後のドラム缶が出る
+    expect(useGadget(area, s0, drums, [], [8, 7]).solved).toEqual([]);
+    const pushed = useGadget(area, s0, drums, [], drums.from!);
+    expect(pushed.solved).toEqual(['p_drums']);
+    expect(pendingEvent(area, pushed.state, 2, 'a21h_yard', { on: 'solved', flag: 'p_drums' })?.id).toBe('ev_a21_drums');
+  });
+
+  it('3晩目は仕掛けを解いた後なので、資材置き場の奥・銭湯の裏の奥も歩ける', () => {
+    const r = reachWith(3, ['p_boiler', 'p_drums']);
+    expect(has(r, 'a21h_bath', [20, 16])).toBe(true);
+    expect(has(r, 'a21h_yard', [12, 4])).toBe(true);
   });
 });

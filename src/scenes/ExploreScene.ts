@@ -81,7 +81,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_DECOR, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_DECOR, A21_PROP_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -1253,7 +1253,7 @@ export class ExploreScene extends Phaser.Scene {
     // 仕掛けの扉（段階264）：仕掛けの載っていない所をタップしたら、なぜ通れないかを言う
     const gate = closedGates(this.area, this.state, this.state.room).find((g) => g.cells.some((c) => c[0] === cell[0] && c[1] === cell[1]));
     if (gate && !gadgetAt(this.area, this.state, this.night, this.state.room, cell)) {
-      const why: Record<string, string> = { dark: '停電で真っ暗で、進めない。……明かりがつけば', fence: '板でふさがれている。屋台の人に頼めば通してくれるかも', water: '池に霧が立ちこめていて、渡れない', crowd: '人混みで通れない', cart: '荷車が道をふさいでいる' };
+      const why: Record<string, string> = { ice: '水たまりが凍っていて、足がすべって渡れない。……湯気でもあれば', dark: '停電で真っ暗で、進めない。……明かりがつけば', fence: '板でふさがれている。屋台の人に頼めば通してくれるかも', water: '池に霧が立ちこめていて、渡れない', crowd: '人混みで通れない', cart: '荷車が道をふさいでいる' };
       this.say(why[gate.look] ?? gate.label);
       return;
     }
@@ -1674,6 +1674,7 @@ export class ExploreScene extends Phaser.Scene {
       crowd: { fill: 0x7a7f90, alpha: 0.9, text: '' },
       fence: { fill: 0x5a4030, alpha: 1, text: '' },
       water: { fill: 0x2a4a7a, alpha: 0.9, text: '' },
+      ice: { fill: 0xcfe4f5, alpha: 0.55, text: '' },
     };
     // 扉を描くのは、もとの部屋で歩けるマスだけ（扉の四角の中の壁は描かない）
     const plainRoom = this.rawArea.rooms.find((x) => x.id === this.state.room) ?? this.room;
@@ -1683,6 +1684,10 @@ export class ExploreScene extends Phaser.Scene {
     for (const gate of (this.area.gates ?? []).filter((g) => g.room === this.state.room && g.look === 'fence' && !closed.includes(g))) {
       const broken = this.propArt(A11_GATE_ART.broken);
       if (broken) front(this.gateBoards(broken, gate.cells));
+    }
+    // 段階331：とけた水たまり（凍った水たまりの扉が開いた後）は、絵の氷の上に濡れた色を重ねる
+    for (const gate of (this.area.gates ?? []).filter((g) => g.room === this.state.room && g.look === 'ice' && !closed.includes(g))) {
+      for (const [c, r] of gate.cells) layer.add(this.add.rectangle(c * T + T / 2, r * T + T / 2, T, T, 0x3a5878, 0.35));
     }
     for (const gate of closed) {
       const st = look[gate.look];
@@ -1709,6 +1714,19 @@ export class ExploreScene extends Phaser.Scene {
         // 段階281（開発者：「真っ暗」の字だけで作り途中に見えた）：字は出さず、縁をぼかした夜の暗がりにする
         const dark = this.darkOverlay(gate.cells);
         if (dark) (this.darkLayer ?? layer).add(dark);
+        continue;
+      }
+      if (gate.look === 'ice') {
+        // 段階331：凍った水たまり。絵の氷の上に、厚い氷の白いきらめきを重ねる（ボイラーの湯気でとける）
+        for (const [c, r] of gate.cells) {
+          const ice = this.add.rectangle(c * T + T / 2, r * T + T / 2, T, T, st.fill, st.alpha);
+          layer.add(ice);
+          if ((c + r) % 3 === 0) {
+            const glint = this.add.rectangle(c * T + T / 2, r * T + T / 2, T * 0.5, 2, 0xffffff, 0.9).setAngle(-30);
+            layer.add(glint);
+            this.tweens.add({ targets: glint, alpha: 0.15, yoyo: true, repeat: -1, duration: 900 + ((c * 5 + r * 3) % 4) * 250 });
+          }
+        }
         continue;
       }
       if (gate.look === 'water' && this.room.image) {
@@ -1742,9 +1760,22 @@ export class ExploreScene extends Phaser.Scene {
         this.tweens.add({ targets: ring, scale: 1.25, alpha: 0.3, yoyo: true, repeat: -1, duration: 700 });
       }
       const photo = g.kind === 'photo';
+      // 段階331：絵が部品に描いてある仕掛け（2-1 のボイラーの焚き口）は、火が入った時の光と、吹き出しだけ
+      const onPart = A21_PROP_ART[g.id];
+      if (onPart?.onPart) {
+        const [gx, gy] = [x + (onPart.dx ?? 0) * T, y + (onPart.dy ?? 0) * T];
+        if (lit) {
+          const glow = this.add.ellipse(gx, gy, T * onPart.w, T * 0.9, 0xff8a2a, 0.75);
+          front(glow as unknown as Phaser.GameObjects.Image);
+          glow.setData('foot', (g.cell[1] + 1) * T + 1);
+          this.tweens.add({ targets: glow, alpha: 0.45, scaleY: 0.85, yoyo: true, repeat: -1, duration: 260 + (g.index ?? 0) * 40 });
+        } else this.addGadgetBubble(this.bubbleLayer ?? layer, gx, gy - T * 0.8, '…');
+        continue;
+      }
       // 段階271：小物の絵が読めていれば、絵で（解いた後の絵があれば替える。拾った思い出の一枚は薄く）
       // 2026-12-03：新しい1-2 の小物の絵も（A12_PROP_ART。解くと居なくなる物は gone）
-      const art: { off: string; on?: string; w: number; gone?: boolean } | undefined = A11_PROP_ART[g.id] ?? A12_PROP_ART[g.id];
+      const a21 = A21_PROP_ART[g.id]?.off ? { off: A21_PROP_ART[g.id].off!, w: A21_PROP_ART[g.id].w } : undefined;
+      const art: { off: string; on?: string; w: number; gone?: boolean } | undefined = A11_PROP_ART[g.id] ?? A12_PROP_ART[g.id] ?? a21;
       if (art?.gone && lit) continue;
       const key = art ? this.propArt(lit && art.on ? art.on : art.off) : undefined;
       if (art && key) {
@@ -2591,7 +2622,8 @@ export class ExploreScene extends Phaser.Scene {
         // 物を動かす（転がる荷車）
         const [fx, fy] = [step.from[0] * T + T / 2, step.from[1] * T + T / 2];
         const box = this.add.container(fx, fy);
-        const cart = this.propArt('prop.cart');
+        // 段階331：動かす物の絵（2-1 のドラム缶）。書かなければ荷車
+        const cart = this.propArt(step.art ?? 'prop.cart');
         if (cart) {
           const im = this.add.image(0, 0, cart);
           im.setDisplaySize(T * 1.4, (T * 1.4 * im.height) / im.width);
