@@ -1104,7 +1104,7 @@ Change only the mouth: close it gently into a soft closed-lip smile that keeps t
 
 #### 70. 2-1 の写しの人の二頭身（寿美・敏夫・八百屋の子ども）
 
-- 添付：`public/assets/sprites/people/a12c_housewife.webp（1-2 の通行人の二頭身。絵柄・頭身・線の太さ・大きさの見本）`、`public/assets/sprites/people/a12t_grocer.webp（1-2 の話せる人の二頭身。同じく見本）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美。顔・髪・服の見本）`、`public/assets/portraits/past_toshio_normal.webp（写しの敏夫。顔・髪・服の見本）`
+- 添付：`public/assets/sprites/people/a21c_bathgirl.webp（届いた2-1 の通行人。絵柄・頭身・冬の服・大きさの見本）`、`public/assets/sprites/people/a12t_grocer.webp（1-2 の話せる人の二頭身。同じく見本）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美。顔・髪・服の見本）`、`public/assets/portraits/past_toshio_normal.webp（写しの敏夫。顔・髪・服の見本）`
 - 保存名：`talkers_a21_chibi.png`
 - メモ：新しい2-1 の話せる写しの人（銭湯の娘・先輩の職人・八百屋の子ども）。ラジオと四角い穴は人ではないので、絵は頼まない（ラジオは小物の絵を使う）
 
