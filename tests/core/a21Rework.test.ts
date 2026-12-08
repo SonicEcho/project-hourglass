@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
-import { A21_DECOR, A21_PROP_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A21_CROWD, A21_DECOR, A21_PROP_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -215,5 +215,24 @@ describe('新しい2-1 の仕掛け（段階331）', () => {
     const r = reachWith(3, ['p_boiler', 'p_drums']);
     expect(has(r, 'a21h_bath', [20, 16])).toBe(true);
     expect(has(r, 'a21h_yard', [12, 4])).toBe(true);
+  });
+});
+
+// 段階332（docs/milestones/M3_explore_feel.md の 18-6）：通りを行き交う人
+describe('新しい2-1 の通行人（段階332）', () => {
+  it('12組の絵をどれも使い、絵は台帳にある。立つマスと歩く範囲は、その部屋の歩ける所（工場の中にはいない）', () => {
+    const ids = new Set(ASSETS.map((a) => a.id));
+    expect(new Set(A21_CROWD.map((c) => c.image)).size).toBe(12);
+    for (const c of A21_CROWD) {
+      expect(ids.has(c.image), c.image).toBe(true);
+      expect(A21_REWORK_IMAGES).toContain(c.image);
+      expect(c.room).not.toBe('a21h_factory');
+      expect(walk(c.room, c.cell[0], c.cell[1]), `${c.image} ${c.room} ${c.cell}`).toBe(true);
+      if (c.walk) for (let x = c.walk[0]; x <= c.walk[1]; x++) expect(walk(c.room, x, c.cell[1]), `${c.image} ${c.room} ${x},${c.cell[1]}`).toBe(true);
+    }
+  });
+
+  it('話せる人と同じマスには立たない', () => {
+    for (const c of A21_CROWD.filter((x) => !x.walk)) expect(area.talkers.some((t) => t.room === c.room && t.cell[0] === c.cell[0] && t.cell[1] === c.cell[1]), c.image).toBe(false);
   });
 });

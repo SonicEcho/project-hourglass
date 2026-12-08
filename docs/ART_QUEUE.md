@@ -1,6 +1,6 @@
 # 絵の「そのまま貼る一覧」
 
-**まだの絵：76 枚**（済んだ絵 444 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
+**まだの絵：75 枚**（済んだ絵 445 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
 
 - 枠の中の文を全部コピーして、ChatGPT に貼る。「添付」に書いたファイルを一緒に送る（リポジトリの中の場所。スマホなら GitHub の画面から保存して添付）
 - できた絵は「保存名」の名前で保存して、まとめて Claude に送る（Claude は、立ち絵の背景を抜いた後に `scripts/shrink_portraits.py` で縮め、差分は `scripts/portrait_parts.py` で作る）。切り抜き・縮小・台帳への記入・ゲームへのつなぎは Claude がする
@@ -15,7 +15,7 @@
 - [AE. 新しい1-1 の仕掛け・宝箱の小物と部屋の絵（段階270）](#ae-新しい1-1-の仕掛け宝箱の小物と部屋の絵段階270)：1 枚
 - [AC. 脇役のまばたき・口パク（基本の1枚）](#ac-脇役のまばたき口パク基本の1枚)：13 枚
 - [AD. 口を開けた顔の、口を閉じた絵（口パク用）](#ad-口を開けた顔の口を閉じた絵口パク用)：22 枚
-- [AT. 新しい2-1：通行人と話せる人の二頭身、思い出の一枚（段階332）](#at-新しい2-1通行人と話せる人の二頭身思い出の一枚段階332)：7 枚
+- [AT. 新しい2-1：通行人と話せる人の二頭身、思い出の一枚（段階332）](#at-新しい2-1通行人と話せる人の二頭身思い出の一枚段階332)：6 枚
 
 ### AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）
 
@@ -1102,26 +1102,7 @@ Change only the mouth: close it gently into a soft closed-lip smile that keeps t
 
 新しい2-1（`docs/milestones/M3_explore_feel.md` の 18.）の人の絵。1-2 と同じ作り方：通行人は3行4列の一覧、話せる人は1行3列、思い出の一枚は4枚＋最後の一枚（4:3）。昭和44年（1969年）の冬、雪の町工場の路地。上から順に作る（2枚目からは、届いた通行人の一覧も添付すると、そろいやすい）
 
-#### 70. 通行人の二頭身：昭和44年の冬の町工場の路地（2-1）
-
-- 添付：`public/assets/sprites/people/a12c_housewife.webp（1-2 の通行人の二頭身。絵柄・頭身・線の太さ・大きさの見本）`、`public/assets/sprites/people/a12t_grocer.webp（1-2 の話せる人の二頭身。同じく見本）`、`public/assets/maps/a21_sento_ground.webp（2-1 の銭湯の前の地面の絵。雪の色と光の見本）`
-- 保存名：`crowd_a21_chibi.png`
-- メモ：1-2 の通行人と同じ並べ方（3行4列）。昭和44年の冬の普段着。時刻の色はゲームで重ねるので、曇りの明るさで
-
-```
-Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.
-
-A sheet of chibi characters for a top-down 2D RPG on mobile. Match the attached chibi sprites EXACTLY in art style, two-heads-tall proportions, outline thickness and the size of the character in each cell.
-Layout: a grid of 3 rows by 4 columns on a plain pure white background, every cell exactly the same size (square), one character (or one small group) in the middle of each cell, feet on the same baseline about three quarters down the cell, at exactly the same scale. No ground, no shadow, no text, no grid lines.
-Era and place: a small back street of family-run metal workshops (machi-koba) in a Japanese town in the winter of 1969, on a snowy day. Thick winter clothes of the late 1960s: wool coats, quilted hanten jackets, knitted scarves and caps, rubber boots. Light snow on shoulders and hats. Soft, even, overcast daylight (the game adds the time-of-day color later), so no warm sunset light.
-Townspeople walking along the snowy back street. Mix of front views, side views and back views:
-- Row 1: a factory worker in a gray work jacket and cap carrying a wooden toolbox (side view, walking right); a housewife in a quilted hanten jacket and apron carrying a bamboo basket with a radish sticking out (side view, walking left); an old man in a heavy wool coat and a flat cap, hands behind his back (front view); two elementary school boys in knitted caps and short pants with long socks, throwing a snowball (side view).
-- Row 2: a delivery man pushing a heavy black bicycle with a crate on the rear carrier (side view, walking right); a young woman in a long wool coat and a knitted scarf, holding a washbasin with a towel and soap (going to the public bath, side view, walking left); a worker in a padded jacket shoveling snow with a wide snow shovel (front view); an old woman bent forward with a cloth bundle (furoshiki) on her back (back view).
-- Row 3: a mother in a long coat holding a small child's hand, the child in a hooded coat and rubber boots (side view, walking left); a young apprentice in oil-stained work clothes blowing on his cold hands (front view); a man on his way home with a newspaper under his arm and a scarf over his mouth (back view); a girl with a red knitted hat and mittens holding a small snowman in her hands (front view).
-Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.
-```
-
-#### 71. 2-1 の写しの人の二頭身（寿美・敏夫・八百屋の子ども）
+#### 70. 2-1 の写しの人の二頭身（寿美・敏夫・八百屋の子ども）
 
 - 添付：`public/assets/sprites/people/a12c_housewife.webp（1-2 の通行人の二頭身。絵柄・頭身・線の太さ・大きさの見本）`、`public/assets/sprites/people/a12t_grocer.webp（1-2 の話せる人の二頭身。同じく見本）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美。顔・髪・服の見本）`、`public/assets/portraits/past_toshio_normal.webp（写しの敏夫。顔・髪・服の見本）`
 - 保存名：`talkers_a21_chibi.png`
@@ -1139,7 +1120,7 @@ Era and place: a small back street of family-run metal workshops (machi-koba) in
 Soft cel shading, clear dark outline so each character reads at a very small size. Absolutely no letters, numbers or logos anywhere.
 ```
 
-#### 72. 思い出の一枚（2-1）：雪の路地を駆ける
+#### 71. 思い出の一枚（2-1）：雪の路地を駆ける
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp（写しの若い勇夫）`、`public/assets/portraits/past_genzo_normal.webp（写しの親方の源三）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美）`
 - 保存名：`photo_m21_run.png`
@@ -1154,7 +1135,7 @@ Scene: early on a snowy morning in the narrow back street, between a greengrocer
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 73. 思い出の一枚（2-1）：番台の窓
+#### 72. 思い出の一枚（2-1）：番台の窓
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp（写しの若い勇夫）`、`public/assets/portraits/past_genzo_normal.webp（写しの親方の源三）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美）`
 - 保存名：`photo_m21_bandai.png`
@@ -1169,7 +1150,7 @@ Scene: the small window of the counter (bandai) of an old public bath, seen from
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 74. 思い出の一枚（2-1）：布にくるんだ湯たんぽ
+#### 73. 思い出の一枚（2-1）：布にくるんだ湯たんぽ
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp（写しの若い勇夫）`、`public/assets/portraits/past_genzo_normal.webp（写しの親方の源三）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美）`
 - 保存名：`photo_m21_yutanpo.png`
@@ -1184,7 +1165,7 @@ Scene: inside a cold small metal workshop. On a worn workbench next to a lathe, 
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 75. 思い出の一枚（2-1）：作業台のルーペ
+#### 74. 思い出の一枚（2-1）：作業台のルーペ
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp（写しの若い勇夫）`、`public/assets/portraits/past_genzo_normal.webp（写しの親方の源三）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美）`
 - 保存名：`photo_m21_loupe.png`
@@ -1199,7 +1180,7 @@ Scene: dusk inside the workshop, a single bare light bulb on. On the empty workb
 Absolutely no letters or text anywhere, no watermark.
 ```
 
-#### 76. 思い出の一枚（2-1）：最後の一枚
+#### 75. 思い出の一枚（2-1）：最後の一枚
 
 - 添付：`public/assets/portraits/past_isamu_serious.webp（写しの若い勇夫）`、`public/assets/portraits/past_genzo_normal.webp（写しの親方の源三）`、`public/assets/portraits/past_sumi_smile.webp（写しの寿美）`
 - 保存名：`photo_m21_last.png`
@@ -1261,5 +1242,6 @@ Absolutely no letters or text anywhere, no watermark.
 - **AQ. 思い出の一枚：新しい1-1 の4枚（段階301）**（5 枚）：思い出の一枚：鳥居の前、思い出の一枚：やぐらの陰、思い出の一枚：屋台の裏の囲い、思い出の一枚：池のほとり、思い出の一枚：最後の一枚（4枚そろえた人だけ）
 - **AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）**（2 枚）：地面の絵：商店街の入口（店も描き込む）、地面の絵：商店街の入口から、張り出した物を消す
 - **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（11 枚）：地面の絵：路地の入口、地面の絵：銭湯の前、地面の絵：銭湯の裏、地面の絵：雪の資材置き場、地面の絵：工場の門（16×16の部屋）、地面の絵：工場の中、部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）、部品：通りの手前の並び（家の裏。雪）、部品の箱：銭湯の裏・資材置き場・工場の門、部品の箱：工場の中、部品の箱：雪の路地の小物
+- **AT. 新しい2-1：通行人と話せる人の二頭身、思い出の一枚（段階332）**（1 枚）：通行人の二頭身：昭和44年の冬の町工場の路地（2-1）
 - **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）
 - **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）

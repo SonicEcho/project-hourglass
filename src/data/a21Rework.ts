@@ -1,5 +1,6 @@
 import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
 import { composeLayout } from '../core/explore';
+import { type CrowdFace } from './a11Rework';
 import { AREAS } from './areas';
 import { box } from './rooms';
 import { ITEMS } from './weapons';
@@ -403,11 +404,43 @@ export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: bo
   p_drums_rest: { off: 'part.a21y_drums', w: 2 },
 };
 
+/**
+ * 通りを行き交う人（段階332。docs/milestones/M3_explore_feel.md の 18-6）。1-1・1-2 と同じ仕組み：通り抜けられる写しの人々で、セピア色で少し透かす。
+ * face は絵がもともと向いている側（届いた絵で確かめた：職人・主婦・配達の人は右、銭湯へ行く人・親子・雪合戦の子どもは左）。walk は行ったり来たりする列の範囲。
+ * 路地の入口と銭湯の前はにぎやかに、銭湯の裏・資材置き場・工場の門は少なく、工場の中（夜だけ）にはいない
+ */
+export const A21_CROWD: { room: string; image: string; cell: [number, number]; face: CrowdFace; walk?: [number, number] }[] = [
+  // 路地の入口：店の前の通り（8〜17 行）。話せる人（9 行）と重ならない行を歩く。16 行より下は手前の家の屋根に隠れるので置かない
+  { room: 'a21h_alley', image: 'person.a21c_worker', cell: [3, 10], face: 'right', walk: [3, 20] },
+  { room: 'a21h_alley', image: 'person.a21c_housewife', cell: [18, 14], face: 'right', walk: [4, 18] },
+  { room: 'a21h_alley', image: 'person.a21c_delivery', cell: [5, 11], face: 'right', walk: [5, 13] },
+  { room: 'a21h_alley', image: 'person.a21c_mother', cell: [21, 13], face: 'left', walk: [8, 21] },
+  { room: 'a21h_alley', image: 'person.a21c_snowball', cell: [22, 11], face: 'left' },
+  { room: 'a21h_alley', image: 'person.a21c_snowgirl', cell: [14, 9], face: 'front' },
+  { room: 'a21h_alley', image: 'person.a21c_oldman', cell: [19, 10], face: 'front' },
+  // 銭湯の前：銭湯へ向かう人、雪かき、上の道へ帰っていく人
+  { room: 'a21h_sento', image: 'person.a21c_bathgirl', cell: [21, 12], face: 'left', walk: [9, 21] },
+  { room: 'a21h_sento', image: 'person.a21c_shovel', cell: [19, 16], face: 'front' },
+  { room: 'a21h_sento', image: 'person.a21c_apprentice', cell: [12, 16], face: 'front' },
+  { room: 'a21h_sento', image: 'person.a21c_bundle', cell: [3, 15], face: 'back' },
+  { room: 'a21h_sento', image: 'person.a21c_newspaper', cell: [12, 11], face: 'back' },
+  { room: 'a21h_sento', image: 'person.a21c_housewife', cell: [2, 14], face: 'right', walk: [2, 12] },
+  // 銭湯の裏：静か
+  { room: 'a21h_bath', image: 'person.a21c_oldman', cell: [2, 12], face: 'front' },
+  { room: 'a21h_bath', image: 'person.a21c_bathgirl', cell: [12, 15], face: 'left', walk: [4, 12] },
+  // 資材置き場・工場の門：仕事の人が少し
+  { room: 'a21h_yard', image: 'person.a21c_worker', cell: [20, 10], face: 'front' },
+  { room: 'a21h_yard', image: 'person.a21c_delivery', cell: [12, 14], face: 'right', walk: [12, 21] },
+  { room: 'a21h_gate', image: 'person.a21c_apprentice', cell: [18, 15], face: 'front' },
+  { room: 'a21h_gate', image: 'person.a21c_newspaper', cell: [10, 19], face: 'back' },
+];
+
 /** 新しい2-1 で読む絵 */
 export const A21_REWORK_IMAGES: string[] = [
   ...new Set([
     ...A21_REWORK.rooms.map((r) => r.image).filter((x): x is string => !!x),
     ...A21_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A21_DECOR.map((d) => d.image),
+    ...A21_CROWD.map((c) => c.image),
   ]),
 ];
