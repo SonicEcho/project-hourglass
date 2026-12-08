@@ -1,5 +1,6 @@
 import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
 import { composeLayout } from '../core/explore';
+import { type CrowdFace } from './a11Rework';
 import { AREAS } from './areas';
 import { box } from './rooms';
 import { ITEMS } from './weapons';
@@ -336,6 +337,12 @@ export const A21_REWORK: AreaDef = {
     // 資材置き場：雪に埋もれたドラム缶。下から押すと転がって、奥の塀ぞいの道があく
     { id: 'p_drums', room: 'a21h_yard', night: 2, cell: [9, 7], kind: 'push', from: [9, 8], mark: '缶', label: 'ドラム缶', need: 'こっちから押しても、奥の雪につかえて動かない。……下から押せば', done: '雪に埋もれたドラム缶を、力いっぱい押した！ ごろごろと転がっていく' },
     { id: 'p_drums_rest', room: 'a21h_yard', night: 2, after: ['p_drums'], cell: [9, 4], kind: 'look', mark: '缶', label: '転がったドラム缶', done: '転がったドラム缶。塀にぶつかって止まっている' },
+    // 思い出の一枚（段階332。4枚＋最後の一枚）。1-1・1-2 と同じく、拾うと札で見られる。誘導はしない
+    { id: 'm21_run', room: 'a21h_alley', cell: [3, 8], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（雪の路地）\n雪の朝、若い勇夫が工場へ駆けていく。戸口で親方が腕を組んで待ち、窓から寿美さんが笑っている' },
+    { id: 'm21_bandai', room: 'a21h_sento', cell: [2, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（番台の窓）\n夕暮れの帰り道。番台の窓から、寿美さんが湯気の立つお茶を差し出している' },
+    { id: 'm21_yutanpo', room: 'a21h_bath', cell: [11, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（布にくるんだ湯たんぽ）\n作業台の湯たんぽに、かじかんだ手をかざす勇夫。窓ぎわの親方は、振り向かない' },
+    { id: 'm21_loupe', room: 'a21h_gate', night: 2, cell: [4, 5], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（作業台のルーペ）\n誰もいない作業台に、真鍮の縁のすり減ったルーペ。親方の背中が、雪の中へ帰っていく' },
+    { id: 'm21_last', room: 'a21h_factory', night: 3, cell: [21, 4], kind: 'photo', after: ['m21_run', 'm21_bandai', 'm21_yutanpo', 'm21_loupe'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n削り上げた歯車を差し出す勇夫。親方は新聞の陰から、目だけでそれを見ている。……新聞が、逆さまだ' },
   ],
   events: [
     {
@@ -401,6 +408,62 @@ export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: bo
   // 2026-12-07（開発者：同じドラム缶なのに大きさが違う）：飾りのドラム缶（幅2）とそろえる
   p_drums: { off: 'part.a21y_drums', w: 2 },
   p_drums_rest: { off: 'part.a21y_drums', w: 2 },
+  m21_run: { off: 'prop.photo', w: 0.8 },
+  m21_bandai: { off: 'prop.photo', w: 0.8 },
+  m21_yutanpo: { off: 'prop.photo', w: 0.8 },
+  m21_loupe: { off: 'prop.photo', w: 0.8 },
+  m21_last: { off: 'prop.photo', w: 0.8 },
+};
+
+/** 段階332：思い出の一枚の絵（仕掛けの id → 台帳の id）。ライブラリの一覧（MEMORY_PHOTOS）には、新しい2-1 を本番にする時に入れる（1-2 と同じ） */
+export const A21_PHOTO_ART: Record<string, string> = {
+  m21_run: 'photo.m21_run',
+  m21_bandai: 'photo.m21_bandai',
+  m21_yutanpo: 'photo.m21_yutanpo',
+  m21_loupe: 'photo.m21_loupe',
+  m21_last: 'photo.m21_last',
+};
+
+/**
+ * 通りを行き交う人（段階332。docs/milestones/M3_explore_feel.md の 18-6）。1-1・1-2 と同じ仕組み：通り抜けられる写しの人々で、セピア色で少し透かす。
+ * face は絵がもともと向いている側（届いた絵で確かめた：職人・主婦・配達の人は右、銭湯へ行く人・親子・雪合戦の子どもは左）。walk は行ったり来たりする列の範囲。
+ * 路地の入口と銭湯の前はにぎやかに、銭湯の裏・資材置き場・工場の門は少なく、工場の中（夜だけ）にはいない
+ */
+export const A21_CROWD: { room: string; image: string; cell: [number, number]; face: CrowdFace; walk?: [number, number] }[] = [
+  // 路地の入口：店の前の通り（8〜17 行）。話せる人（9 行）と重ならない行を歩く。16 行より下は手前の家の屋根に隠れるので置かない
+  { room: 'a21h_alley', image: 'person.a21c_worker', cell: [3, 10], face: 'right', walk: [3, 20] },
+  { room: 'a21h_alley', image: 'person.a21c_housewife', cell: [18, 14], face: 'right', walk: [4, 18] },
+  { room: 'a21h_alley', image: 'person.a21c_delivery', cell: [5, 11], face: 'right', walk: [5, 13] },
+  { room: 'a21h_alley', image: 'person.a21c_mother', cell: [21, 13], face: 'left', walk: [8, 21] },
+  { room: 'a21h_alley', image: 'person.a21c_snowball', cell: [22, 11], face: 'left' },
+  { room: 'a21h_alley', image: 'person.a21c_snowgirl', cell: [14, 9], face: 'front' },
+  { room: 'a21h_alley', image: 'person.a21c_oldman', cell: [19, 10], face: 'front' },
+  // 銭湯の前：銭湯へ向かう人、雪かき、上の道へ帰っていく人
+  { room: 'a21h_sento', image: 'person.a21c_bathgirl', cell: [21, 12], face: 'left', walk: [9, 21] },
+  { room: 'a21h_sento', image: 'person.a21c_shovel', cell: [19, 16], face: 'front' },
+  { room: 'a21h_sento', image: 'person.a21c_apprentice', cell: [12, 16], face: 'front' },
+  { room: 'a21h_sento', image: 'person.a21c_bundle', cell: [3, 15], face: 'back' },
+  { room: 'a21h_sento', image: 'person.a21c_newspaper', cell: [12, 11], face: 'back' },
+  { room: 'a21h_sento', image: 'person.a21c_housewife', cell: [2, 14], face: 'right', walk: [2, 12] },
+  // 銭湯の裏：静か
+  { room: 'a21h_bath', image: 'person.a21c_oldman', cell: [2, 12], face: 'front' },
+  { room: 'a21h_bath', image: 'person.a21c_bathgirl', cell: [12, 15], face: 'left', walk: [4, 12] },
+  // 資材置き場・工場の門：仕事の人が少し
+  { room: 'a21h_yard', image: 'person.a21c_worker', cell: [20, 10], face: 'front' },
+  { room: 'a21h_yard', image: 'person.a21c_delivery', cell: [12, 14], face: 'right', walk: [12, 21] },
+  { room: 'a21h_gate', image: 'person.a21c_apprentice', cell: [18, 15], face: 'front' },
+  { room: 'a21h_gate', image: 'person.a21c_newspaper', cell: [10, 19], face: 'back' },
+];
+
+/**
+ * 話せる写しの人の二頭身（段階332。talkers_a21_chibi.png）。label から台帳の id。新しい2-1 の時だけ使う（今の 2-1 は変えない）。
+ * ラジオは人ではないので、路地の小物のラジオの絵（木の台に載ったラジオ。台ごと人の背の高さ）を使う。四角い穴は絵を頼んでいない
+ */
+export const A21_TALKER_ART: Record<string, string> = {
+  銭湯の娘: 'person.a21t_sumi',
+  先輩の職人: 'person.a21t_toshio',
+  八百屋の子ども: 'person.a21t_kid',
+  ラジオ: 'part.a21p_radio',
 };
 
 /** 新しい2-1 で読む絵 */
@@ -409,5 +472,9 @@ export const A21_REWORK_IMAGES: string[] = [
     ...A21_REWORK.rooms.map((r) => r.image).filter((x): x is string => !!x),
     ...A21_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A21_DECOR.map((d) => d.image),
+    ...A21_CROWD.map((c) => c.image),
+    ...Object.values(A21_TALKER_ART),
+    ...Object.values(A21_PHOTO_ART),
+    ...Object.values(A21_PROP_ART).flatMap((a) => (a.off ? [a.off] : [])),
   ]),
 ];
