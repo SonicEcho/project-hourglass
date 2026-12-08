@@ -337,6 +337,12 @@ export const A21_REWORK: AreaDef = {
     // 資材置き場：雪に埋もれたドラム缶。下から押すと転がって、奥の塀ぞいの道があく
     { id: 'p_drums', room: 'a21h_yard', night: 2, cell: [9, 7], kind: 'push', from: [9, 8], mark: '缶', label: 'ドラム缶', need: 'こっちから押しても、奥の雪につかえて動かない。……下から押せば', done: '雪に埋もれたドラム缶を、力いっぱい押した！ ごろごろと転がっていく' },
     { id: 'p_drums_rest', room: 'a21h_yard', night: 2, after: ['p_drums'], cell: [9, 4], kind: 'look', mark: '缶', label: '転がったドラム缶', done: '転がったドラム缶。塀にぶつかって止まっている' },
+    // 思い出の一枚（段階332。4枚＋最後の一枚）。1-1・1-2 と同じく、拾うと札で見られる。誘導はしない
+    { id: 'm21_run', room: 'a21h_alley', cell: [3, 8], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（雪の路地）\n雪の朝、若い勇夫が工場へ駆けていく。戸口で親方が腕を組んで待ち、窓から寿美さんが笑っている' },
+    { id: 'm21_bandai', room: 'a21h_sento', cell: [2, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（番台の窓）\n夕暮れの帰り道。番台の窓から、寿美さんが湯気の立つお茶を差し出している' },
+    { id: 'm21_yutanpo', room: 'a21h_bath', cell: [11, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（布にくるんだ湯たんぽ）\n作業台の湯たんぽに、かじかんだ手をかざす勇夫。窓ぎわの親方は、振り向かない' },
+    { id: 'm21_loupe', room: 'a21h_gate', night: 2, cell: [4, 5], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（作業台のルーペ）\n誰もいない作業台に、真鍮の縁のすり減ったルーペ。親方の背中が、雪の中へ帰っていく' },
+    { id: 'm21_last', room: 'a21h_factory', night: 3, cell: [21, 4], kind: 'photo', after: ['m21_run', 'm21_bandai', 'm21_yutanpo', 'm21_loupe'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n削り上げた歯車を差し出す勇夫。親方は新聞の陰から、目だけでそれを見ている' },
   ],
   events: [
     {
@@ -402,6 +408,20 @@ export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: bo
   // 2026-12-07（開発者：同じドラム缶なのに大きさが違う）：飾りのドラム缶（幅2）とそろえる
   p_drums: { off: 'part.a21y_drums', w: 2 },
   p_drums_rest: { off: 'part.a21y_drums', w: 2 },
+  m21_run: { off: 'prop.photo', w: 0.8 },
+  m21_bandai: { off: 'prop.photo', w: 0.8 },
+  m21_yutanpo: { off: 'prop.photo', w: 0.8 },
+  m21_loupe: { off: 'prop.photo', w: 0.8 },
+  m21_last: { off: 'prop.photo', w: 0.8 },
+};
+
+/** 段階332：思い出の一枚の絵（仕掛けの id → 台帳の id）。ライブラリの一覧（MEMORY_PHOTOS）には、新しい2-1 を本番にする時に入れる（1-2 と同じ） */
+export const A21_PHOTO_ART: Record<string, string> = {
+  m21_run: 'photo.m21_run',
+  m21_bandai: 'photo.m21_bandai',
+  m21_yutanpo: 'photo.m21_yutanpo',
+  m21_loupe: 'photo.m21_loupe',
+  m21_last: 'photo.m21_last',
 };
 
 /**
@@ -454,5 +474,7 @@ export const A21_REWORK_IMAGES: string[] = [
     ...A21_DECOR.map((d) => d.image),
     ...A21_CROWD.map((c) => c.image),
     ...Object.values(A21_TALKER_ART),
+    ...Object.values(A21_PHOTO_ART),
+    ...Object.values(A21_PROP_ART).flatMap((a) => (a.off ? [a.off] : [])),
   ]),
 ];

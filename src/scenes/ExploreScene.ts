@@ -81,7 +81,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -1610,7 +1610,7 @@ export class ExploreScene extends Phaser.Scene {
     if (!this.ui) return;
     const [head, ...body] = text.split('\n');
     // 段階302：絵が届いた写真は、絵で
-    const art = MEMORY_PHOTOS.find((p) => p.id === id)?.image ?? A12_PHOTO_ART[id];
+    const art = MEMORY_PHOTOS.find((p) => p.id === id)?.image ?? A12_PHOTO_ART[id] ?? A21_PHOTO_ART[id];
     const box = this.add.container(0, 0);
     const shade = this.add.rectangle(0, 0, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.6).setOrigin(0).setInteractive();
     const cx = GAME_WIDTH / 2;
@@ -1628,7 +1628,7 @@ export class ExploreScene extends Phaser.Scene {
       box.add(addText(this, cx, cy - 30, body.join('\n'), { size: 15, bold: true, color: '#fff4dc', align: 'center', wrap: 236, ja: true }).setOrigin(0.5).setAngle(-2).setLineSpacing(6));
       box.add(addText(this, cx, cy + 118, head.replace('思い出の一枚', '').replace(/[（）]/g, ''), { size: 14, bold: true, color: '#5a4630' }).setOrigin(0.5).setAngle(-2));
     }
-    // 段階323：ライブラリの一覧にまだない写真（新しい1-2）は、ライブラリの案内を出さない
+    // 段階323：ライブラリの一覧にまだない写真（新しい1-2・新しい2-1）は、ライブラリの案内を出さない
     const inLibrary = MEMORY_PHOTOS.some((p) => p.id === id);
     box.add(addText(this, cx, cy + 186, inLibrary ? `${count}　ライブラリの「思い出」で読める　タップで閉じる` : `${count}　タップで閉じる`, { size: 11, color: '#e6e9f5' }).setOrigin(0.5));
     box.setAlpha(0);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
-import { A21_CROWD, A21_DECOR, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A21_CROWD, A21_DECOR, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -246,6 +246,34 @@ describe('新しい2-1 の話せる人の二頭身（段階332）', () => {
       expect(art, t.id).toBeTruthy();
       expect(ids.has(art), art).toBe(true);
       expect(A21_REWORK_IMAGES).toContain(art);
+    }
+  });
+});
+
+describe('新しい2-1 の思い出の一枚（段階332）', () => {
+  const photos = area.gadgets!.filter((g) => g.kind === 'photo');
+  it('4枚＋最後の一枚。最後の一枚は4枚そろえた後、3晩目の工場の中。どれも絵が台帳にあり、読む絵に入っている', () => {
+    expect(photos.map((g) => g.id).sort()).toEqual(Object.keys(A21_PHOTO_ART).sort());
+    const last = photos.find((g) => g.after)!;
+    expect(last.id).toBe('m21_last');
+    expect([...last.after!].sort()).toEqual(photos.filter((g) => !g.after).map((g) => g.id).sort());
+    expect([last.room, last.night]).toEqual(['a21h_factory', 3]);
+    const ids = new Set(ASSETS.map((a) => a.id));
+    for (const img of Object.values(A21_PHOTO_ART)) {
+      expect(ids.has(img), img).toBe(true);
+      expect(A21_REWORK_IMAGES).toContain(img);
+    }
+  });
+
+  it('どの写真も、出る晩に、仕掛けを解いた後の地図でとなりのマスまで歩いて行ける', () => {
+    const s0 = startExplore(area);
+    for (const g of photos) {
+      const n = g.night ?? 1;
+      const start = n === 1 ? undefined : (area.nights![n - 1].start as { room: string; cell: [number, number] });
+      const flags = ['p_boiler', 'p_drums', ...photos.filter((x) => !x.after).map((x) => x.id)];
+      const reach = reachableCells(gadgetArea(nightArea(area, n), { ...s0, flags: flags.filter((f) => f !== g.id) }, n), start);
+      const [c, r] = g.cell;
+      expect([[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r]].some(([x, y]) => reach[g.room!]?.has(`${x},${y}`)), g.id).toBe(true);
     }
   });
 });
