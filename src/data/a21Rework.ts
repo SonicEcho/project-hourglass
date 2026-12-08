@@ -342,7 +342,7 @@ export const A21_REWORK: AreaDef = {
     { id: 'm21_bandai', room: 'a21h_sento', cell: [2, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（番台の窓）\n夕暮れの帰り道。番台の窓から、寿美さんが湯気の立つお茶を差し出している' },
     { id: 'm21_yutanpo', room: 'a21h_bath', cell: [11, 9], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（布にくるんだ湯たんぽ）\n作業台の湯たんぽに、かじかんだ手をかざす勇夫。窓ぎわの親方は、振り向かない' },
     { id: 'm21_loupe', room: 'a21h_gate', night: 2, cell: [4, 5], kind: 'photo', mark: '写', label: '思い出の一枚', done: '思い出の一枚（作業台のルーペ）\n誰もいない作業台に、真鍮の縁のすり減ったルーペ。親方の背中が、雪の中へ帰っていく' },
-    { id: 'm21_last', room: 'a21h_factory', night: 3, cell: [21, 4], kind: 'photo', after: ['m21_run', 'm21_bandai', 'm21_yutanpo', 'm21_loupe'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n削り上げた歯車を差し出す勇夫。親方は新聞の陰から、目だけでそれを見ている' },
+    { id: 'm21_last', room: 'a21h_factory', night: 3, cell: [21, 4], kind: 'photo', after: ['m21_run', 'm21_bandai', 'm21_yutanpo', 'm21_loupe'], mark: '写', label: '最後の一枚', done: '思い出の一枚（最後の一枚）\n削り上げた歯車を差し出す勇夫。親方は新聞の陰から、目だけでそれを見ている。……新聞が、逆さまだ' },
   ],
   events: [
     {
