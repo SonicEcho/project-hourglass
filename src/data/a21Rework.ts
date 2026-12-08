@@ -1,10 +1,12 @@
 import type { AreaDef, RoomDef, RoomPart } from '../core/explore';
 import { composeLayout } from '../core/explore';
 import { AREAS } from './areas';
+import { box } from './rooms';
+import { ITEMS } from './weapons';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1「親方の背中」の6部屋（どれも 24×24）。昭和44年の冬、雪の町工場の路地。
 // 1-2 で落ち着いた形（16-8）と同じく、地面の絵（map.a21_<部屋>_ground）は平らな地面だけで、建物・塀・機械・小物はすべて部品。
-// 今は6部屋の形と見た目だけ。敵・宝箱・写しの人・仕掛け・晩の区切りは次の段階で置く。デバッグメニューの「新しい2-1」で歩ける
+// 段階330 で晩の区切り・敵・宝箱・写しの人・休憩所、段階331 で仕掛け2つ（ボイラーの焚き口・ドラム缶）を置いた。デバッグメニューの「新しい2-1」で歩ける
 
 /** 文字の地図を作る：w×h をすべて通れないマスにして、[行, 左の列, 右の列] の範囲を歩けるマスにする */
 function ground(w: number, h: number, spans: [number, number, number][], marks: [number, number, string][] = []): string[] {
@@ -68,7 +70,10 @@ export const A21_ALLEY_PARTS: RoomPart[] = [
  * 銭湯の前：雪の広場（9〜15 行）が左右の端へ抜ける（左は資材置き場、右は銭湯の裏）。上の真ん中の道（10〜13 列）は工場の門へ。
  * 下の右寄り（15〜17 列）の抜け道は路地の入口へ。上の左に銭湯、右に町工場2軒。手前は家の裏（屋根が 16〜18 行にかかる）
  */
-const SENTO_GROUND = ground(24, 24, [...span(0, 8, 10, 13), ...span(9, 18, 0, 23), ...span(19, 23, 15, 17)]);
+/** 休憩所（段階330）：銭湯の前の長いすのわき（1晩目の帰り口・2晩目の始まり）と、工場の門の内側の中庭（3晩目の始まり） */
+export const A21_REST_SENTO: [number, number] = [6, 11];
+export const A21_REST_GATE: [number, number] = [17, 8];
+const SENTO_GROUND = ground(24, 24, [...span(0, 8, 10, 13), ...span(9, 18, 0, 23), ...span(19, 23, 15, 17)], [[...A21_REST_SENTO, 'P']]);
 export const A21_SENTO_PARTS: RoomPart[] = [
   { part: 'a21f_sento', cell: [1, 8], w: 8, d: 2, sw: 8.6 },
   { part: 'a21f_works', cell: [14, 8], w: 5, d: 2, sw: 5.2, flip: true },
@@ -88,7 +93,7 @@ export const A21_SENTO_PARTS: RoomPart[] = [
 /**
  * 銭湯の裏：左から入る裏の道（8〜15 行）。上は黒い土の帯にボイラー小屋（焚き口3つ）と煙突と薪。
  * 14〜15 列の凍った水たまりの向こうは、右下へ曲がる行き止まり（19〜21 列）。左下の隅（0〜3 列）は寄り道の隅。
- * 凍った水たまりは、次の段階でボイラーの仕掛けと一緒にふさぐ（今は通れる）
+ * 段階331：凍った水たまり（7〜14 行）は、ボイラーに火が入るまで通れない（扉 a21_g_ice）。水たまりの下（15〜17 行）は雪の山でふさぎ、回り込めないようにした
  */
 const BATH_GROUND = ground(24, 24, [...span(8, 15, 0, 23), ...span(16, 17, 0, 17), ...span(16, 20, 19, 21), ...span(18, 20, 0, 3)]);
 export const A21_BATH_PARTS: RoomPart[] = [
@@ -106,25 +111,33 @@ export const A21_BATH_PARTS: RoomPart[] = [
   wall('a21b_blockwall', 14, 20, 3),
   { part: 'a21p_bucket', cell: [13, 8], w: 1, sw: 0.9 },
   { part: 'a21p_crates', cell: [22, 8], w: 1, sw: 1.1 },
+  // 段階331：凍った水たまりの下を回り込めないよう、雪の山を2つ重ねる
+  { part: 'a21p_snowpile', cell: [14, 17], w: 2, d: 2, sw: 2.6 },
+  { part: 'a21p_snowpile', cell: [14, 15], w: 2, sw: 2.2, flip: true },
   { part: 'a21p_snowpile', cell: [16, 15], w: 2, sw: 2.2 },
 ];
 
 /**
- * 雪の資材置き場：右から入る（9〜13 行）。鉄の棒の山6つの間を道が縫う。ドラム缶（8〜9 列）は次の段階で「押す」仕掛けにする。
- * 上は資材小屋の裏とトタン塀、下はブロック塀。左下（0〜1 列・17〜19 行）は寄り道の隅
+ * 雪の資材置き場：右から入る（9〜13 行）。鉄の棒の山6つの間を道が縫う。
+ * 上は資材小屋の裏とトタン塀、下はブロック塀。左下（0〜1 列・17〜19 行）は寄り道の隅。
+ * 段階331：上の鉄の山の列（6〜7 行）の奥は、塀ぞいの細い道（4〜5 行。コマの砂嵐と四角い穴）。山の列の左右の端は雪の山と鉄板でふさぎ、
+ * 入れるのは真ん中の1マスの間（9 列）だけ。そこを雪に埋もれたドラム缶がふさぐ（下から押すと、転がって奥の塀に止まる）
  */
 const YARD_GROUND = ground(24, 24, span(4, 19, 0, 23));
 export const A21_YARD_PARTS: RoomPart[] = [
   { part: 'a21y_shed', cell: [1, 3], w: 6, d: 2, sw: 6.4 },
   ...[7, 12, 17, 22].map((c, i) => wall('a21b_tinfence', c, 3, 2, i % 2 === 1)),
   // 鉄の棒の山（届いた絵の暗い地面の所）
-  { part: 'a21y_steel_long', cell: [2, 7], w: 6, d: 2, sw: 6.2 },
+  { part: 'a21y_steel_long', cell: [2, 7], w: 7, d: 2, sw: 7 },
+  { part: 'a21p_snowpile', cell: [0, 7], w: 2, d: 2, sw: 2.4 },
+  { part: 'a21y_steel_plates', cell: [17, 7], w: 5, d: 2, sw: 5.2, flip: true },
+  { part: 'a21p_snowpile', cell: [22, 7], w: 2, d: 2, sw: 2.4, flip: true },
   { part: 'a21y_steel_long', cell: [10, 7], w: 7, d: 2, sw: 7, flip: true },
   { part: 'a21y_steel_plates', cell: [0, 12], w: 6, d: 2, sw: 6 },
   { part: 'a21y_steel_long', cell: [11, 12], w: 7, d: 2, sw: 7.4 },
   { part: 'a21y_steel_plates', cell: [2, 17], w: 5, d: 2, sw: 5.6, flip: true },
   { part: 'a21y_steel_long', cell: [11, 17], w: 7, d: 2, sw: 7.2, flip: true },
-  // ドラム缶（押す仕掛けの予定）
+  // 置きっぱなしのドラム缶（飾り。押すのは上の山の間の物）
   { part: 'a21y_drums', cell: [8, 10], w: 2, sw: 2 },
   { part: 'a21p_snowpile', cell: [20, 5], w: 2, sw: 2.4 },
   { part: 'a21p_cart', cell: [20, 17], w: 2, sw: 2.4, flip: true },
@@ -137,7 +150,7 @@ export const A21_YARD_PARTS: RoomPart[] = [
  * （道は 8〜15 列の8マス幅）。下から上へ抜ける雪の道。真ん中（11〜12 行）に門、その上は中庭（4〜10 行）、上の端は工場の正面（入口から工場の中へ）。
  * 門は柵を片側へ引いてあり、通れるのは右の 13〜14 列。門の柱の外は塀でふさがる
  */
-const GATE_GROUND = ground(24, 24, [...span(0, 3, 11, 13), ...span(4, 10, 1, 22), ...span(11, 12, 13, 14), ...span(13, 20, 1, 22), ...span(21, 23, 8, 15)]);
+const GATE_GROUND = ground(24, 24, [...span(0, 3, 11, 13), ...span(4, 10, 1, 22), ...span(11, 12, 13, 14), ...span(13, 20, 1, 22), ...span(21, 23, 8, 15)], [[...A21_REST_GATE, 'P']]);
 export const A21_GATE_PARTS: RoomPart[] = [
   // 上の端：工場の正面（塀と鉄の門つき）。門（11〜13 列）は工場の中への入口。奥行き 0 で足もとをふさがず、入ると建物の陰に隠れる。
   // walk の部品はいつも仲間の下に描くので、建物の上を歩いて見えてしまう。後ろにいる時に透かすと建物を突き抜けて見える（2026-12-06 開発者）ので、door で透かさない。
@@ -215,7 +228,7 @@ const factory = room21('a21h_factory', FACTORY_GROUND, A21_FACTORY_PARTS, 'map.a
 const base = AREAS.a21;
 
 /**
- * 新しい2-1（区画の id は a21 のまま）。今は6部屋の形だけの試しなので、敵・宝箱・写しの人・会話のきっかけ・晩の区切りは置かない（1-2 の段階312〜314 と同じ）
+ * 新しい2-1（区画の id は a21 のまま）。デバッグの切り替えで試す（本番に差し替えるのは、仕掛けと絵がそろってから）
  */
 export const A21_REWORK: AreaDef = {
   ...base,
@@ -228,19 +241,166 @@ export const A21_REWORK: AreaDef = {
     { a: { room: 'a21h_sento', side: 'top' }, b: { room: 'a21h_gate', side: 'bottom' } },
     { a: { room: 'a21h_gate', side: 'top' }, b: { room: 'a21h_factory', side: 'bottom' } },
   ],
-  nights: undefined,
-  walls: [],
-  hunt: undefined,
-  chests: [],
-  enemies: [],
-  talkers: [],
-  triggers: [],
-  gates: [],
-  gadgets: [],
-  events: [],
+  // 段階330（docs/milestones/M3_explore_feel.md の 18-4）：晩の区切り。戦闘・コマの数（3・3・3＋ぬし）・途中の会話は今の 2-1 のまま、置き場所だけ新しい部屋へ。
+  // 1晩目：路地の入口・銭湯の前・銭湯の裏。2晩目：銭湯の前から資材置き場・工場の門。3晩目：工場の門の内側から工場の中
+  nights: [
+    { koma: 3, goal: '若い勇夫の朝を追う', exit: { room: 'a21h_sento', cell: A21_REST_SENTO } },
+    { koma: 6, goal: '欠けた歯車のわけを知る', start: { room: 'a21h_sento', cell: A21_REST_SENTO } },
+    { goal: '「いい仕事だ」を取り戻す', start: { room: 'a21h_gate', cell: A21_REST_GATE } },
+  ],
+  // ノイズの壁：銭湯の前の左（資材置き場へ）と上の道（工場の門へ）は2晩目から。工場の門の上の入口（工場の中へ）は3晩目から
+  walls: [
+    // 左の端の雪の山（0〜1 列・16 行）はもともと通れないので、その上と下
+    { id: 'a21_wall_yard', room: 'a21h_sento', cells: [...box(0, 0, 9, 15), ...box(0, 0, 17, 18)], opens: 2 },
+    { id: 'a21_wall_gate', room: 'a21h_sento', cells: box(10, 13, 0, 1), opens: 2 },
+    { id: 'a21_wall_factory', room: 'a21h_gate', cells: box(11, 13, 2, 3), opens: 3 },
+  ],
+  // 宝箱（誘導なしの隠し場所）：銭湯の裏の薪の山の奥の隅・資材置き場の鉄の棒の陰の隅・銭湯の前の左下（家の屋根の陰）
+  chests: [
+    { id: 'a21_chest_bath', room: 'a21h_bath', cell: [0, 19], items: [ITEMS.brassBolt.id], gears: ['armorPierce'], chainSnaps: ['c17_bigShot'] },
+    { id: 'a21_chest_left', room: 'a21h_yard', cell: [0, 18], night: 2, items: [ITEMS.rustyScrew.id], gears: ['thunderBoost'], chainSnaps: ['c17_burst'] },
+    { id: 'a21_chest_right', room: 'a21h_sento', cell: [1, 18], night: 2, items: [], gears: ['firstAid'], chainSnaps: ['c17_split'] },
+  ],
+  // 狩り（段階43）：採取の場所は、1回目の宝箱の所と、煙草屋のラジオの前
+  hunt: {
+    gathers: [
+      { id: 'a21_gather_left', room: 'a21h_yard', cell: [0, 18], items: [ITEMS.rustyScrew.id, ITEMS.tubeGlass.id], gears: ['comboBoost'] },
+      { id: 'a21_gather_right', room: 'a21h_sento', cell: [1, 18], items: [ITEMS.abacusBead.id, ITEMS.wornGear.id] },
+      { id: 'a21_gather_radio', room: 'a21h_alley', cell: [7, 9], items: [ITEMS.tubeGlass.id] },
+      { id: 'a21_gather_bath', room: 'a21h_bath', cell: [0, 19], items: [ITEMS.rustyScrew.id, ITEMS.filament.id] },
+    ],
+  },
+  // コマを持たない砂嵐は、その晩だけ（段階287。until）
+  enemies: [
+    // ---- 1晩目：コマは路地の通り・銭湯の前の広場・銭湯の裏の奥（凍った水たまりの向こう。ボイラーの仕掛けの先） ----
+    { id: 'a21_e_gate', room: 'a21h_alley', patrol: [[6, 12], [13, 12]], battle: 'a21_n1_gate' },
+    { id: 'a21_e_lower', room: 'a21h_alley', until: 1, patrol: [[12, 15], [19, 15]], battle: 'a21_n1_lower' },
+    { id: 'a21_e_road', room: 'a21h_sento', patrol: [[8, 13], [14, 13]], battle: 'a21_n1_road' },
+    { id: 'a21_e_plaza', room: 'a21h_bath', patrol: [[20, 16], [20, 19]], battle: 'a21_n1_plaza' },
+    { id: 'a21_e_bath1', room: 'a21h_bath', until: 1, patrol: [[3, 10], [11, 10]], battle: 'a21_n1_bath1' },
+    // 銭湯の裏の道：近づくと追ってくる（寄り道。コマなし）
+    { id: 'a21_e_alley', room: 'a21h_bath', until: 1, move: 'chase', patrol: [[6, 14], [12, 14]], battle: 'a21_alley' },
+    // ---- 2晩目：コマは資材置き場の奥・工場の門の左・門の番人 ----
+    // 段階331：ドラム缶の奥の、塀ぞいの細い道
+    { id: 'a21_e_yard1', room: 'a21h_yard', night: 2, patrol: [[12, 4], [18, 4]], battle: 'a21_n2_yard1' },
+    // 資材置き場の逃げる敵（寄り道。コマなし、レアの素材）
+    { id: 'a21_e_runner', room: 'a21h_yard', night: 2, until: 2, move: 'flee', patrol: [[15, 14]], battle: 'a21_runner' },
+    { id: 'a21_e_yard2', room: 'a21h_yard', night: 2, until: 2, move: 'chase', patrol: [[4, 19], [12, 19]], battle: 'a21_n2_yard2' },
+    { id: 'a21_e_left', room: 'a21h_gate', night: 2, patrol: [[2, 15], [6, 15]], battle: 'a21_n2_left' },
+    { id: 'a21_e_right', room: 'a21h_sento', night: 2, until: 2, patrol: [[17, 12], [21, 12]], battle: 'a21_n2_right' },
+    // 工場の門の番人（2晩目の山場。戦う前の会話）：門の開いた所（13〜14 列）の前に立つ
+    { id: 'a21_e_guard', room: 'a21h_gate', night: 2, until: 2, move: 'guard', patrol: [[13, 14]], battle: 'a21_n2_guard', scene: 'a21_guard' },
+    // ---- 3晩目：コマは門の内側の中庭・工場の中 2つ＋ぬし ----
+    { id: 'a21_e_top', room: 'a21h_gate', night: 3, patrol: [[5, 8], [10, 8]], battle: 'a21_n3_top' },
+    { id: 'a21_e_corner', room: 'a21h_factory', night: 3, move: 'chase', patrol: [[5, 9], [5, 13]], battle: 'a21_n3_corner' },
+    { id: 'a21_e_steps', room: 'a21h_factory', night: 3, patrol: [[17, 9], [21, 9]], battle: 'a21_n3_steps' },
+    // 段階99：コマを持たない砂嵐は、ぬしの前ではなく晩の始まりの近くに（決め所の会話の前に戦闘を強いない）
+    { id: 'a21_e_inner', room: 'a21h_gate', night: 3, patrol: [[15, 17], [20, 17]], battle: 'a21_n3_inner' },
+  ],
+  // 写しの人（今の 2-1 と同じ顔ぶれ）。くれる物は 1-1・1-2 と同じ形：弱点（ひと休みの回復はなし。17-6）
+  talkers: [
+    { id: 'a21_voice_bath', room: 'a21h_sento', cell: [7, 9], until: 1, scene: 'a21_voice_bath', label: '銭湯の娘', gift: { kind: 'weak', enemy: 'abacusNoise', element: 'ice', text: '銭湯の娘「そろばんの砂嵐？ 冷たい水をかけたら、珠が固まっちゃうかもね」\n（そろばんノイズの弱点：氷 が分かった）' } },
+    { id: 'a21_voice_senior', room: 'a21h_alley', cell: [11, 9], until: 1, scene: 'a21_voice_senior', label: '先輩の職人', gift: { kind: 'weak', enemy: 'gearNoise', element: 'thunder', text: '先輩の職人「歯車のやつは、ビリッとくると噛み合わせが狂うんだ」\n（歯車ノイズの弱点：雷 が分かった）' } },
+    { id: 'a21_voice_radio', room: 'a21h_alley', cell: [6, 9], scene: 'a21_voice_radio', label: 'ラジオ' },
+    { id: 'a21_voice_kid', room: 'a21h_alley', cell: [2, 9], until: 2, scene: 'a21_voice_kid', label: '八百屋の子ども', gift: { kind: 'weak', enemy: 'screwNoise', element: 'fire', text: '八百屋の子ども「ネジのおばけはね、ストーブの火がこわいんだって」\n（ネジノイズの弱点：火 が分かった）' } },
+    { id: 'a21_voice2_senior', room: 'a21h_sento', cell: [15, 10], night: 2, scene: 'a21_voice2_senior', label: '先輩の職人', gift: { kind: 'weak', enemy: 'tubeNoise', element: 'physical', text: '先輩の職人「真空管は、ガツンとやりゃ割れる。遠慮はいらねえ」\n（真空管ノイズの弱点：物理 が分かった）' } },
+    // 雪景色の四角い穴（2-1-14。カイの「切り取る」の前触れ）：資材置き場の奥
+    { id: 'a21_square_hole', room: 'a21h_yard', cell: [3, 4], night: 2, until: 2, scene: 'a21_square_hole', label: '四角い穴' },
+  ],
+  // 途中の会話は今の 2-1 のまま。チェックポイント（休憩所）は銭湯の前の長いす（ムーブメントの開放）と、工場の門の内側
+  triggers: base.triggers.map((t) =>
+    t.on === 'checkpoint' ? (t.scene === 'a21_gate' ? { ...t, room: 'a21h_gate', cell: A21_REST_GATE } : { ...t, room: 'a21h_sento', cell: A21_REST_SENTO }) : t,
+  ),
+  // 段階331（docs/milestones/M3_explore_feel.md の 18-5）：仕掛けは1晩目に1つ・2晩目に1つ（門の番人は段階330 のまま）、3晩目は0。
+  // 1-1・1-2 は「取ってきて渡す」が多かったので、2-1 は「順番」と「押す」
+  gates: [
+    // 銭湯の裏の凍った水たまり：ボイラーに火が入ると、湯気でとける
+    { id: 'a21_g_ice', room: 'a21h_bath', cells: box(14, 15, 8, 14), by: 'p_boiler', look: 'ice', label: '凍った水たまり' },
+  ],
+  gadgets: [
+    // ボイラーの焚き口3つ（絵に描いてある。焚き口のマスは小屋の足もとで、下の道から火を入れる）。
+    // 煙の出口（右の煙突）に近いほうから：右 → 真ん中 → 左。手がかりは、銭湯の裏に入った時のみおの話（じいちゃん＝勇夫の教え）
+    ...([[8, 0], [6, 1], [5, 2]] as const).map(([c, i]) => ({
+      id: `p_boiler_${i}`,
+      room: 'a21h_bath',
+      until: 1,
+      cell: [c, 7] as [number, number],
+      kind: 'order' as const,
+      group: 'p_boiler',
+      index: i,
+      mark: '火',
+      label: '焚き口',
+      need: '火がうまく回らず、焚き口の火がみんな消えてしまった。……煙の出口に近いほうから、だったっけ',
+      done: '3つの焚き口に火が回った！ ボイラーがごうごうと鳴り、裏の道に湯気があふれ出す',
+    })),
+    // 資材置き場：雪に埋もれたドラム缶。下から押すと転がって、奥の塀ぞいの道があく
+    { id: 'p_drums', room: 'a21h_yard', night: 2, cell: [9, 7], kind: 'push', from: [9, 8], mark: '缶', label: 'ドラム缶', need: 'こっちから押しても、奥の雪につかえて動かない。……下から押せば', done: '雪に埋もれたドラム缶を、力いっぱい押した！ ごろごろと転がっていく' },
+    { id: 'p_drums_rest', room: 'a21h_yard', night: 2, after: ['p_drums'], cell: [9, 4], kind: 'look', mark: '缶', label: '転がったドラム缶', done: '転がったドラム缶。塀にぶつかって止まっている' },
+  ],
+  events: [
+    {
+      // 銭湯の裏に初めて入った時：火の落ちたボイラーと、凍った水たまり。順番の手がかり
+      id: 'ev_a21_boiler_cold',
+      room: 'a21h_bath',
+      until: 1,
+      when: { on: 'room' },
+      steps: [
+        { do: 'camera', to: [7, 9], ms: 450 },
+        { do: 'say', name: 'ハルト', text: 'ボイラーの火が落ちてる。……だから水たまりが凍って、奥へ渡れないのか' },
+        { do: 'say', name: 'あかり', text: '焚き口が3つあるね。火を入れる順番があるのかな' },
+        { do: 'say', name: 'みお', text: 'じいちゃんが言ってました。釜の火は、煙の出口に近いほうから入れるんだって' },
+        { do: 'camera', to: [14, 11], ms: 450 },
+        { do: 'say', name: 'ハルト', text: '湯が沸けば、あの氷もとけるはずだ' },
+        { do: 'camera', to: 'hero', ms: 450 },
+      ],
+    },
+    {
+      id: 'ev_a21_boiler_hot',
+      room: 'a21h_bath',
+      until: 1,
+      when: { on: 'solved', flag: 'p_boiler' },
+      steps: [
+        { do: 'shake' },
+        { do: 'camera', to: [14, 11], ms: 600 },
+        { do: 'flash', times: 1 },
+        { do: 'open', gate: 'a21_g_ice' },
+        { do: 'say', name: 'ハルト', text: '湯気で、氷がとけていく……' },
+        { do: 'say', name: 'あかり', text: '奥へ渡れるね。あっちに、砂嵐の気配がする' },
+        { do: 'camera', to: 'hero', ms: 500 },
+      ],
+    },
+    {
+      // ドラム缶が転がって、奥の塀に止まる
+      id: 'ev_a21_drums',
+      room: 'a21h_yard',
+      night: 2,
+      when: { on: 'solved', flag: 'p_drums' },
+      steps: [
+        { do: 'slide', mark: '缶', from: [9, 7], to: [9, 4], art: 'part.a21y_drums', w: 2 },
+        { do: 'shake' },
+        { do: 'say', name: 'みお', text: 'うわっ、転がった！' },
+        { do: 'camera', to: [14, 4], ms: 450 },
+        { do: 'say', name: 'ハルト', text: '山の奥に、塀ぞいの細い道がある。……砂嵐が見える' },
+        { do: 'camera', to: 'hero', ms: 450 },
+      ],
+    },
+  ],
   follow: [],
-  // ぬしは工場の中の大きな旋盤の前
   boss: { ...base.boss, room: 'a21h_factory', cell: [12, 6] },
+};
+
+/**
+ * 新しい2-1 の仕掛けの描き方（段階331）。off：絵の名前・w：幅（マス）。
+ * onPart：絵は部品（ボイラー小屋）に描いてあるので、吹き出しと、火が入った時の光だけ描く（dx・dy は光の位置をマスの真ん中からずらす。マス単位）
+ */
+export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: boolean; dx?: number; dy?: number }> = {
+  // ボイラーの絵（幅 6.5 マス・足もと 4〜9 列）の焚き口の真ん中は 5.6・7.0・8.3 列、7.1 行
+  p_boiler_2: { w: 0.9, onPart: true, dx: 0.09, dy: 0.13 },
+  p_boiler_1: { w: 0.9, onPart: true, dx: 0.47, dy: 0.13 },
+  p_boiler_0: { w: 0.9, onPart: true, dx: -0.18, dy: 0.13 },
+  // 2026-12-07（開発者：同じドラム缶なのに大きさが違う）：飾りのドラム缶（幅2）とそろえる
+  p_drums: { off: 'part.a21y_drums', w: 2 },
+  p_drums_rest: { off: 'part.a21y_drums', w: 2 },
 };
 
 /** 新しい2-1 で読む絵 */
