@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
-import { A21_CROWD, A21_DECOR, A21_PROP_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A21_CROWD, A21_DECOR, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -234,5 +234,18 @@ describe('新しい2-1 の通行人（段階332）', () => {
 
   it('話せる人と同じマスには立たない', () => {
     for (const c of A21_CROWD.filter((x) => !x.walk)) expect(area.talkers.some((t) => t.room === c.room && t.cell[0] === c.cell[0] && t.cell[1] === c.cell[1]), c.image).toBe(false);
+  });
+});
+
+describe('新しい2-1 の話せる人の二頭身（段階332）', () => {
+  it('四角い穴のほかは、話せる人にみんな絵がある。絵は台帳にあり、読む絵に入っている', () => {
+    const ids = new Set(ASSETS.map((a) => a.id));
+    for (const t of area.talkers) {
+      if (t.label === '四角い穴') continue;
+      const art = A21_TALKER_ART[t.label ?? ''];
+      expect(art, t.id).toBeTruthy();
+      expect(ids.has(art), art).toBe(true);
+      expect(A21_REWORK_IMAGES).toContain(art);
+    }
   });
 });

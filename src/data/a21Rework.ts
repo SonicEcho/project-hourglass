@@ -435,6 +435,17 @@ export const A21_CROWD: { room: string; image: string; cell: [number, number]; f
   { room: 'a21h_gate', image: 'person.a21c_newspaper', cell: [10, 19], face: 'back' },
 ];
 
+/**
+ * 話せる写しの人の二頭身（段階332。talkers_a21_chibi.png）。label から台帳の id。新しい2-1 の時だけ使う（今の 2-1 は変えない）。
+ * ラジオは人ではないので、路地の小物のラジオの絵（木の台に載ったラジオ。台ごと人の背の高さ）を使う。四角い穴は絵を頼んでいない
+ */
+export const A21_TALKER_ART: Record<string, string> = {
+  銭湯の娘: 'person.a21t_sumi',
+  先輩の職人: 'person.a21t_toshio',
+  八百屋の子ども: 'person.a21t_kid',
+  ラジオ: 'part.a21p_radio',
+};
+
 /** 新しい2-1 で読む絵 */
 export const A21_REWORK_IMAGES: string[] = [
   ...new Set([
@@ -442,5 +453,6 @@ export const A21_REWORK_IMAGES: string[] = [
     ...A21_REWORK.rooms.flatMap((r) => (r.parts ?? []).map((p) => `part.${p.part}`)),
     ...A21_DECOR.map((d) => d.image),
     ...A21_CROWD.map((c) => c.image),
+    ...Object.values(A21_TALKER_ART),
   ]),
 ];
