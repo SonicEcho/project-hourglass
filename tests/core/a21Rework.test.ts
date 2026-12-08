@@ -232,6 +232,11 @@ describe('新しい2-1 の通行人（段階332）', () => {
     }
   });
 
+  it('歩く人は、同じ絵なら同じ向き（絵で確かめた向き。2026-12-08：主婦が後ろ向きに歩いていた）', () => {
+    const face: Record<string, string> = { 'person.a21c_worker': 'right', 'person.a21c_delivery': 'right', 'person.a21c_housewife': 'left', 'person.a21c_bathgirl': 'left', 'person.a21c_mother': 'left' };
+    for (const c of A21_CROWD.filter((x) => face[x.image] && x.walk)) expect(c.face, `${c.image} ${c.room}`).toBe(face[c.image]);
+  });
+
   it('話せる人と同じマスには立たない', () => {
     for (const c of A21_CROWD.filter((x) => !x.walk)) expect(area.talkers.some((t) => t.room === c.room && t.cell[0] === c.cell[0] && t.cell[1] === c.cell[1]), c.image).toBe(false);
   });
