@@ -1458,7 +1458,7 @@ export class ExploreScene extends Phaser.Scene {
         ? tensionRules() ? 'HP・MP が全回復した（ここでの回復は、この晩はもう使った）。' : 'HP・MP が全回復した。'
         : r.event.spent ? 'この晩はここでもう休んだ。HP・MP はそのまま。' : '';
       const restHint = this.restable() ? '\n「休憩する（回復）」で HP・MP が全回復（1晩に1回）' : '';
-      this.say(`休憩所：${heal}ここまでを記録した。${storyLineup().unlocks.growth || storyLineup().unlocks.weapon ? '「育成する」で育成できる' : ''}${restHint}${this.traitForecast(true)}`);
+      this.say(`休憩所：${heal}ここまでを記録した。${storyLineup().unlocks.growth || storyLineup().unlocks.weapon ? '「支度する」で育成できる' : ''}${restHint}${this.traitForecast(true)}`);
       if (r.event.healed) this.refreshVitals();
     }
     if (this.atExit(cell)) this.say('金色の光の柱：今夜はここまで\n下のボタンで時計屋へ帰る');
@@ -2199,7 +2199,7 @@ export class ExploreScene extends Phaser.Scene {
     }
     if (!target || !isCheckpoint(this.area, this.state.cell, this.state.room)) return;
     // 段階147：育成の画面へは、休憩所のメニュー（拠点と同じ形）から入る
-    addButton(this, this.hubButton, x, y, w, 60, '育成する', { onTap: () => this.openCamp() }, { ...GOLD_BUTTON, size: 18 });
+    addButton(this, this.hubButton, x, y, w, 60, '支度する', { onTap: () => this.openCamp() }, { ...GOLD_BUTTON, size: 18 });
   }
 
   /**
@@ -2212,7 +2212,7 @@ export class ExploreScene extends Phaser.Scene {
     const [x, y] = this.state.cell;
     const [fx, fy] = this.lastDir;
     // 2026-12-03：休憩所に立っていて、HP・MP が減っていて、この晩まだ休んでいなければ「休む」
-    // 2026-12-09（開発者：「休む」と「休憩する」が分かりにくい）：回復は「休憩する（回復）」、育成の画面は「育成する」
+    // 2026-12-09（開発者：「休む」と「休憩する」が分かりにくい）：回復は「休憩する（回復）」、育成の画面は「支度する」
     if (this.restable()) return { cell: [x, y], label: '休憩する\n（回復）', rest: true };
     // 2026-11-26：話せる人と同じマスに重なって立っている時も「話す」
     if (this.area.talkers.some((t) => this.here(t) && near(t.cell, [x, y], 0))) return { cell: [x, y], label: '話す' };
