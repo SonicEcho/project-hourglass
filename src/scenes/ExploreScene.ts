@@ -81,7 +81,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -224,6 +224,8 @@ export class ExploreScene extends Phaser.Scene {
   /** 段階298：地図の出来事で開けるまで、閉じたまま描く扉と、その板の絵 */
   private holdGates = new Set<string>();
   private gateImages = new Map<string, Phaser.GameObjects.Image>();
+  /** 凍った水たまりの氷（とける時に消す） */
+  private iceParts = new Map<string, Phaser.GameObjects.GameObject[]>();
   /** 文字とボタンのカメラ（動かさない） */
   private uiCam?: Phaser.Cameras.Scene2D.Camera;
   /** 足もとの高さの順に重ねる物（段階273） */
@@ -1669,6 +1671,7 @@ export class ExploreScene extends Phaser.Scene {
     this.bubbleLayer?.removeAll(true);
     this.darkLayer?.removeAll(true);
     this.sortedProps = [];
+    this.iceParts.clear();
     // 小物の絵は、足もとの順に仲間と重ねる（段階273。重ねる入れ物がまだなければ仕掛けの入れ物へ）
     const front = (o: Phaser.GameObjects.Image): void => {
       if (this.sortLayer) {
@@ -1695,7 +1698,9 @@ export class ExploreScene extends Phaser.Scene {
     }
     // 段階331：とけた水たまり（凍った水たまりの扉が開いた後）は、絵の氷の上に濡れた色を重ねる
     for (const gate of (this.area.gates ?? []).filter((g) => g.room === this.state.room && g.look === 'ice' && !closed.includes(g))) {
-      layer.add(this.iceBlobs(gate.cells, 0x3a5878, 0.16));
+      // 2026-12-09（開発者：氷はとけても残って見える）：絵の氷は、濡れた土の絵で隠す（絵がなければ濡れた色）
+      const melt = this.meltImage(gate.id);
+      layer.add(melt ?? this.iceBlobs(gate.cells, 0x3a5878, 0.16));
     }
     for (const gate of closed) {
       const st = look[gate.look];
@@ -1726,11 +1731,14 @@ export class ExploreScene extends Phaser.Scene {
       }
       if (gate.look === 'ice') {
         // 段階331：凍った水たまり。絵の氷の上に、厚い氷の白いきらめきを重ねる（ボイラーの湯気でとける）
-        layer.add(this.iceBlobs(gate.cells, st.fill, st.alpha));
+        const parts: Phaser.GameObjects.GameObject[] = [this.iceBlobs(gate.cells, st.fill, st.alpha)];
+        layer.add(parts[0]);
+        this.iceParts.set(gate.id, parts);
         for (const [c, r] of gate.cells) {
           if ((c + r) % 3 === 0) {
             const glint = this.add.rectangle(c * T + T / 2, r * T + T / 2, T * 0.5, 2, 0xffffff, 0.9).setAngle(-30);
             layer.add(glint);
+            parts.push(glint);
             this.tweens.add({ targets: glint, alpha: 0.15, yoyo: true, repeat: -1, duration: 900 + ((c * 5 + r * 3) % 4) * 250 });
           }
         }
@@ -2076,6 +2084,13 @@ export class ExploreScene extends Phaser.Scene {
   /** 小物の絵（段階271）：読めていれば台帳の id、なければ undefined（仮の印で描く） */
   private propArt(key: string): string | undefined {
     return hasImage(this, key) ? key : undefined;
+  }
+
+  /** とけた水たまりの絵（濡れた土。地面の絵の氷を隠す）。絵がなければ undefined */
+  private meltImage(gateId: string): Phaser.GameObjects.Image | undefined {
+    const a = A21_MELT_ART[gateId];
+    if (!a || !hasImage(this, a.image)) return undefined;
+    return this.add.image(a.x * T, a.y * T, a.image).setOrigin(0).setDisplaySize(a.w * T, a.h * T);
   }
 
   /**
@@ -2624,6 +2639,19 @@ export class ExploreScene extends Phaser.Scene {
           // 板を地面に下ろす音（1回）
           playSe(this, SE.boardKnock);
           await new Promise<void>((done) => this.tweens.add({ targets: im, alpha: 0, y: im.y + 6, duration: 380, onComplete: () => (im.destroy(), done()) }));
+        }
+        // 2026-12-09：凍った水たまりは、氷のきらめきを消しながら、濡れた土の絵を出す（湯気でとける）
+        const ice = this.iceParts.get(step.gate);
+        if (ice && gate) {
+          this.iceParts.delete(step.gate);
+          const melt = this.meltImage(gate.id);
+          if (melt) {
+            melt.setAlpha(0);
+            this.gadgetLayer?.addAt(melt, 0);
+            this.tweens.add({ targets: melt, alpha: 1, duration: 1100 });
+          }
+          this.tweens.killTweensOf(ice);
+          await new Promise<void>((done) => this.tweens.add({ targets: ice, alpha: 0, duration: 1100, onComplete: () => (ice.forEach((o) => o.destroy()), done()) }));
         }
         const broken = this.propArt(A11_GATE_ART.broken);
         if (broken && gate && this.sortLayer) {
