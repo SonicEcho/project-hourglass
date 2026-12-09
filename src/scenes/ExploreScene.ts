@@ -500,8 +500,16 @@ export class ExploreScene extends Phaser.Scene {
     this.cameras.main.ignore(this.children.list.filter((o) => !before.has(o)));
     // 止めるのは地図の上の動きだけ。tweens.pauseAll() は説明の窓が出る動きまで止めてしまい、
     // 見えない窓が残って後ろを押せなくなる（音は鳴っているのに固まる。段階32a で窓に動きを付けてから）
-    this.pausedTweens = this.tweens.getTweens().filter((t) => !t.isPaused() && t.targets.some((o) => this.inWorld(o)));
+    this.pausedTweens = this.liveTweens().filter((t) => t.targets.some((o) => this.inWorld(o)));
     for (const t of this.pausedTweens) t.pause();
+  }
+
+  /**
+   * 今動いている動き（止めていない・消していない物）。killTweensOf で消した動きは、次の描き替えまで一覧に残り、targets が null になっている。
+   * 2026-12-09（開発者：思い出の一枚の隣で「拾う」を押すと固まる）：「！」の印の動きを消した直後に写真の札を出し、消えた動きの targets を読んで止まっていた
+   */
+  private liveTweens(): Phaser.Tweens.Tween[] {
+    return this.tweens.getTweens().filter((t) => !!t.targets && !t.isDestroyed() && !t.isPaused());
   }
 
   /** 地図の中のもの（地図の入れ物の中に、入れ子でも入っている）か */
@@ -1596,7 +1604,7 @@ export class ExploreScene extends Phaser.Scene {
    * 地図の上で話す間・思い出の一枚の札を見ている間に使う（地図の出来事・説明の窓は、もとから止めている）
    */
   private freezeEnemies(): () => void {
-    const paused = this.tweens.getTweens().filter((t) => !t.isPaused() && this.enemies.some((e) => t.targets.includes(e.sprite)));
+    const paused = this.liveTweens().filter((t) => this.enemies.some((e) => t.targets.includes(e.sprite)));
     for (const t of paused) t.pause();
     return () => {
       for (const t of paused) t.resume();
@@ -2570,7 +2578,7 @@ export class ExploreScene extends Phaser.Scene {
     // 起きたことを先に覚える（地図の出来事の途中で戦闘に入っても、もう一度起きない）
     this.state = markEvent(this.state, ev);
     this.keep(this.state);
-    const paused = this.tweens.getTweens().filter((t) => !t.isPaused() && this.enemies.some((e) => t.targets.includes(e.sprite)));
+    const paused = this.liveTweens().filter((t) => this.enemies.some((e) => t.targets.includes(e.sprite)));
     for (const t of paused) t.pause();
     const cam = this.cameras.main;
     const wait = (ms: number) => new Promise<void>((done) => this.time.delayedCall(ms, () => done()));
