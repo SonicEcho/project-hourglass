@@ -81,7 +81,7 @@ import {
 import { GAME_HEIGHT, GAME_WIDTH } from '../config';
 import { hasImage } from '../assets/loader';
 import { getSettings, playBgm, playKoma, playSe, prefetchBgm, stopAmbience } from '../audio/sound';
-import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
+import { MEMORY_PHOTOS, A11_BON, A11_CHEST_ART, A11_CROWD, CROWD_LOOK, A11_DECOR, A12_CROWD, A12_DECOR, A12_REWORK, A21_CROWD, A21_DECOR, A21_MELT_ART, A21_OPEN_DOORS, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REWORK, A12_TALKER_ART, A12_PHOTO_ART, A12_PROP_ART, PART_SHADOW, EXPLORE_TOP, SCENES, TALKER_ART, A11_GATE_ART, A11_PROP_ART, A11_REWORK, AREA_BATTLES, EXPLORE_TENSION, SCREEN_COACH, TIPS, areaTraitHints, BGM, CHAIN_SNAPS, ROOM_NAMES, AREA_GRACE_MS, AREA_STEP_MS, AREA_TILE, AREAS, ENEMY_ART, ENEMY_MOVES, ITEMS, NAVI_DATA, SE, traitHintLine, TRIAL_AREAS, WEAPON_DATA } from '../data';
 import { isDebugEnabled, trialOff, trialOn } from '../debug/debugFlag';
 
 /** 回復と負けの重み（段階255）。デバッグメニューで切った時は前の形 */
@@ -223,6 +223,8 @@ export class ExploreScene extends Phaser.Scene {
   private textCam?: Phaser.Cameras.Scene2D.Camera;
   /** 段階298：地図の出来事で開けるまで、閉じたまま描く扉と、その板の絵 */
   private holdGates = new Set<string>();
+  /** 2026-12-09（開発者：転がる前に、転がった先のドラム缶が見えている）：これから起きる地図の出来事で物を転がす先のマス。転がり終えるまで、そこの仕掛けは描かない */
+  private holdSlides: GridCell[] = [];
   private gateImages = new Map<string, Phaser.GameObjects.Image>();
   /** 凍った水たまりの氷（とける時に消す） */
   private iceParts = new Map<string, Phaser.GameObjects.GameObject[]>();
@@ -325,6 +327,7 @@ export class ExploreScene extends Phaser.Scene {
     this.eventRunning = false;
     this.world = undefined;
     this.pausedTweens = [];
+    this.holdSlides = [];
     // 段階322：開き直した時に、前の画面のついていく人を残さない
     this.follower = undefined;
 
@@ -436,6 +439,7 @@ export class ExploreScene extends Phaser.Scene {
     this.pendingLight = !!queuedEv?.steps.some((st) => st.do === 'light');
     // 段階298：これから起きる地図の出来事で開ける扉は、カメラが着くまで閉じたまま描く
     this.holdGates = new Set(queuedEv?.steps.flatMap((st) => (st.do === 'open' ? [st.gate] : [])) ?? []);
+    this.holdSlides = queuedEv?.steps.flatMap((st) => (st.do === 'slide' ? [st.to] : [])) ?? [];
     this.draw();
     // 戦闘に入った時にすぐ曲が変わるよう、戦闘の曲を先に読んでおく
     prefetchBgm([BGM.battle, BGM.boss]);
@@ -762,8 +766,11 @@ export class ExploreScene extends Phaser.Scene {
     }
     // 影を描かない部屋では、平らな物をここで地面に（影を描く部屋は、上で影より下に描いた）
     if (!(room.shadows && !trialOff('partshadow'))) this.drawFlatParts(world, room);
+    // 2026-12-09：中へ入れる建物の入口が開いていれば、扉の開いた絵に替える（新しい2-1 の工場）
+    const closedHere = this.night > 0 ? closedWalls(area, this.night, room.id).map((w) => w.id) : [];
     for (const p of room.parts ?? []) {
-      const key = `part.${p.part}`;
+      const door = A21_OPEN_DOORS.find((d) => d.room === room.id && d.part === p.part && !closedHere.includes(d.wall));
+      const key = door && hasImage(this, door.open) ? door.open : `part.${p.part}`;
       if (p.flat || !hasImage(this, key)) continue;
       const w = (p.sw ?? p.w) * T;
       const im = this.add.image((p.cell[0] + p.w / 2) * T, (p.cell[1] + 1) * T, key).setOrigin(0.5, 1);
@@ -1765,6 +1772,7 @@ export class ExploreScene extends Phaser.Scene {
     }
     const flags = this.state.flags ?? [];
     for (const g of gadgetsShown(this.area, this.state, this.night, this.state.room)) {
+      if (this.holdSlides.some((c) => c[0] === g.cell[0] && c[1] === g.cell[1])) continue;
       const [x, y] = [g.cell[0] * T + T / 2, g.cell[1] * T + T / 2];
       const lit = g.kind === 'order' ? flags.includes(g.group ?? '') || flags.includes(`${g.group}:${g.index}`) : flags.includes(g.id);
       const later = g.kind === 'later';
@@ -2703,7 +2711,10 @@ export class ExploreScene extends Phaser.Scene {
         this.world?.add(box);
         const dist = Math.abs(step.to[0] - step.from[0]) + Math.abs(step.to[1] - step.from[1]);
         await new Promise<void>((done) => this.tweens.add({ targets: box, x: step.to[0] * T + T / 2, y: step.to[1] * T + T / 2, angle: 360, duration: 90 * dist, ease: 'Quad.easeIn', onComplete: () => done() }));
-        this.tweens.add({ targets: box, alpha: 0, duration: 400, onComplete: () => box.destroy() });
+        // 転がり終えたら、転がった先の物（仕掛け）を描き、転がした絵と入れ替える
+        this.holdSlides = this.holdSlides.filter((c) => c[0] !== step.to[0] || c[1] !== step.to[1]);
+        this.redrawGadgets();
+        box.destroy();
       } else if (step.do === 'walk') {
         await this.eventWalk(step.who, step.to);
       } else if (step.do === 'battle') {

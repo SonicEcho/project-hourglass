@@ -172,15 +172,15 @@ describe('新しい2-1 の仕掛け（段階331）', () => {
     for (const i of [0, 1, 2]) expect(has(r, 'a21h_bath', [boiler(i).cell[0], boiler(i).cell[1] + 1]), `p_boiler_${i}`).toBe(true);
   });
 
-  it('焚き口は 右 → 真ん中 → 左 の順（煙突に近いほうから）。順番をまちがえると、火がみんな消える', () => {
-    expect([0, 1, 2].map((i) => boiler(i).cell[0])).toEqual([8, 6, 5]);
+  it('焚き口は 真ん中 → 左 → 右 の順（2026-12-09 に難しくした）。順番をまちがえると、火がみんな消える', () => {
+    expect([0, 1, 2].map((i) => boiler(i).cell[0])).toEqual([6, 5, 8]);
     const at: [number, number] = [6, 8];
     let st = s0;
-    // まちがえる：右の次に左
+    // まちがえる：真ん中の次に右
     st = useGadget(area, st, boiler(0), [], at).state;
     const miss = useGadget(area, st, boiler(2), [], at);
     expect(miss.solved).toEqual([]);
-    expect(miss.text).toContain('煙の出口');
+    expect(miss.text).toContain('張り紙');
     expect((miss.state.flags ?? []).filter((f) => f.startsWith('p_boiler'))).toEqual([]);
     // 正しい順
     st = miss.state;
@@ -188,9 +188,26 @@ describe('新しい2-1 の仕掛け（段階331）', () => {
     const done = useGadget(area, st, boiler(2), [], at);
     expect(done.solved).toEqual(['p_boiler']);
     expect(pendingEvent(area, done.state, 1, 'a21h_bath', { on: 'solved', flag: 'p_boiler' })?.id).toBe('ev_a21_boiler_hot');
-    // 入った時の会話に、順番の手がかり（煙の出口に近いほうから）
+  });
+
+  it('手がかりは3つ（張り紙に2つ・みおの話に1つ）。どれか1つ欠けると決まらず、3つそろうと 真ん中 → 左 → 右 の1通り', () => {
+    const note = area.gadgets!.find((g) => g.id === 'p_boiler_note')!;
+    expect(note.kind).toBe('look');
+    expect(note.done).toContain('左の焚き口から始めるべからず');
+    expect(note.done).toContain('左の焚き口を最後にするべからず');
+    // 張り紙は、下の道から読める
+    expect(has(reachWith(1, []), 'a21h_bath', [note.cell[0], note.cell[1] + 1])).toBe(true);
     const cold = pendingEvent(area, s0, 1, 'a21h_bath', { on: 'room' })!;
-    expect(cold.steps.some((x) => x.do === 'say' && x.text.includes('煙の出口に近いほう'))).toBe(true);
+    expect(cold.steps.some((x) => x.do === 'say' && x.text.includes('煙突のそばの焚き口から始めると'))).toBe(true);
+    // 3つの決まり（L＝左・M＝真ん中・R＝右）
+    const rules: ((o: string[]) => boolean)[] = [(o) => o[0] !== 'L', (o) => o[2] !== 'L', (o) => o[0] !== 'R'];
+    const perms = ['LMR', 'LRM', 'MLR', 'MRL', 'RLM', 'RML'].map((x) => [...x]);
+    const fits = (use: typeof rules) => perms.filter((o) => use.every((r) => r(o))).map((o) => o.join(''));
+    expect(fits(rules)).toEqual(['MLR']);
+    for (let k = 0; k < 3; k++) expect(fits(rules.filter((_, i) => i !== k)).length, `決まり${k}を欠く`).toBeGreaterThan(1);
+    // 答えの順は、焚き口の index の順と同じ（0＝真ん中・1＝左・2＝右）
+    const side = (c: number) => (c === 5 ? 'L' : c === 6 ? 'M' : 'R');
+    expect([0, 1, 2].map((i) => side(boiler(i).cell[0])).join('')).toBe('MLR');
   });
 
   it('2晩目：ドラム缶を押す前は、塀ぞいの細い道（コマの砂嵐・四角い穴）へ入れない。押すマスへは歩ける。押すと入れる', () => {
