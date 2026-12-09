@@ -467,6 +467,14 @@ export const A21_TALKER_ART: Record<string, string> = {
 };
 
 /** 新しい2-1 で読む絵 */
+/**
+ * 2026-12-09（開発者：氷は溶けても残っているように見える）：地面の絵に氷が描いてあるので、とけた後は、その上に濡れた土の絵を重ねて氷を隠す。
+ * 絵は地面の絵から作った（scripts/a21_melt.py）。x・y・w・h はマス
+ */
+export const A21_MELT_ART: Record<string, { image: string; x: number; y: number; w: number; h: number }> = {
+  a21_g_ice: { image: 'part.a21h_melt', x: 13.0625, y: 6.4375, w: 3.6875, h: 9.875 },
+};
+
 export const A21_REWORK_IMAGES: string[] = [
   ...new Set([
     ...A21_REWORK.rooms.map((r) => r.image).filter((x): x is string => !!x),
@@ -476,5 +484,6 @@ export const A21_REWORK_IMAGES: string[] = [
     ...Object.values(A21_TALKER_ART),
     ...Object.values(A21_PHOTO_ART),
     ...Object.values(A21_PROP_ART).flatMap((a) => (a.off ? [a.off] : [])),
+    ...Object.values(A21_MELT_ART).map((a) => a.image),
   ]),
 ];

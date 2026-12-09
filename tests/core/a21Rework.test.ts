@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
-import { A21_CROWD, A21_DECOR, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -279,6 +279,23 @@ describe('新しい2-1 の思い出の一枚（段階332）', () => {
       const reach = reachableCells(gadgetArea(nightArea(area, n), { ...s0, flags: flags.filter((f) => f !== g.id) }, n), start);
       const [c, r] = g.cell;
       expect([[c, r - 1], [c + 1, r], [c, r + 1], [c - 1, r]].some(([x, y]) => reach[g.room!]?.has(`${x},${y}`)), g.id).toBe(true);
+    }
+  });
+});
+
+// 2026-12-09（開発者：氷はとけても残って見える）：地面の絵の氷は、とけた後に濡れた土の絵で隠す
+describe('新しい2-1 のとけた水たまり', () => {
+  it('凍った水たまりの扉ごとに、氷のマスを覆う濡れた土の絵があり、絵は台帳にある', () => {
+    const ids = new Set(ASSETS.map((a) => a.id));
+    for (const gate of (A21_REWORK.gates ?? []).filter((g) => g.look === 'ice')) {
+      const art = A21_MELT_ART[gate.id];
+      expect(art, gate.id).toBeDefined();
+      expect(ids.has(art.image)).toBe(true);
+      expect(A21_REWORK_IMAGES).toContain(art.image);
+      for (const [c, r] of gate.cells) {
+        expect(c >= art.x && c + 1 <= art.x + art.w, `${c},${r}`).toBe(true);
+        expect(r >= art.y && r + 1 <= art.y + art.h, `${c},${r}`).toBe(true);
+      }
     }
   });
 });
