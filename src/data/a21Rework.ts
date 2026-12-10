@@ -498,11 +498,11 @@ export const A21_MELT_ART: Record<string, { image: string; x: number; y: number;
 
 /**
  * 2026-12-09（開発者：室内に入るドアが開いていない時と開いている時の差が分からない）：中へ入れる建物の正面は、
- * 入口のノイズの壁がほどけたら、扉の開いた絵に替える。
- * 閉じた絵から作った絵は不自然だった（開発者）ので、イラストを頼んだ（docs/ART_QUEUE.md の AU.）。届いたら
- * { room: 'a21h_gate', part: 'a21f_factory', wall: 'a21_wall_factory', open: 'part.a21f_factory_open' } を足す
+ * 入口のノイズの壁がほどけたら、扉の開いた絵に替える（絵は docs/ART_QUEUE.md の AU. で頼んだ）
  */
-export const A21_OPEN_DOORS: { room: string; part: string; wall: string; open: string }[] = [];
+export const A21_OPEN_DOORS: { room: string; part: string; wall: string; open: string }[] = [
+  { room: 'a21h_gate', part: 'a21f_factory', wall: 'a21_wall_factory', open: 'part.a21f_factory_open' },
+];
 
 export const A21_REWORK_IMAGES: string[] = [
   ...new Set([
