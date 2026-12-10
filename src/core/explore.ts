@@ -394,7 +394,11 @@ export interface AreaGadget extends InRoom, InNight {
   /** この仕掛けがみんな解けてから出る（段階302。4枚そろえた人だけが見つける最後の一枚） */
   after?: string[];
   cell: GridCell;
-  kind: 'item' | 'use' | 'push' | 'ability' | 'order' | 'later' | 'photo' | 'look';
+  /**
+   * stoke：薪をくべる所（1回押すと1本。くべた順を覚える）。fire：くべた薪に火を入れる所。くべた順（stoke の index を並べた answer）と同じなら解ける。
+   * ちがえば薪はみんな燃え尽きて、くべ直し（2026-12-09 開発者：ボイラーの順番だけでは、試せば解けてしまう）
+   */
+  kind: 'item' | 'use' | 'push' | 'ability' | 'order' | 'later' | 'photo' | 'look' | 'stoke' | 'fire';
   /** 地図の印の1字と、名前 */
   mark: string;
   label: string;
@@ -406,6 +410,10 @@ export interface AreaGadget extends InRoom, InNight {
   /** 解けた時・解けない時の言葉 */
   done: string;
   need?: string;
+  /** fire の答え：くべる順の stoke の index を並べた文字（"011222" など） */
+  answer?: string;
+  /** stoke の、1つの焚き口に入る薪の本数（書かなければ 3） */
+  max?: number;
 }
 
 /** 晩の区切り（段階63）：コマが koma 個になると、その晩は終わる（最後の晩は書かなくてよい）。start は、その晩を始める所（1晩目は出発点） */
@@ -1211,6 +1219,24 @@ export function useGadget(area: AreaDef, state: ExploreState, gadget: AreaGadget
     case 'ability':
     case 'later':
       return gadget.ally && party.includes(gadget.ally) ? { state: add(gadget.id), text: gadget.done, solved: [gadget.id] } : none(gadget.need ?? '');
+    case 'stoke': {
+      const group = gadget.group ?? gadget.id;
+      if (flags.includes(group)) return none('もう火が回っている');
+      const seq = stokeSeq(state, group);
+      const have = [...seq].filter((x) => x === String(gadget.index ?? 0)).length;
+      if (have >= (gadget.max ?? 3)) return none(`${gadget.label}には、もう薪が入らない`);
+      const next = seq + String(gadget.index ?? 0);
+      return { state: { ...state, flags: [...flags.filter((f) => !f.startsWith(`${group}~`)), `${group}~${next}`] }, text: `${gadget.label}に薪をくべた（${have + 1}本）`, solved: [] };
+    }
+    case 'fire': {
+      const group = gadget.group ?? gadget.id;
+      if (flags.includes(group)) return none(gadget.done);
+      const seq = stokeSeq(state, group);
+      if (!seq) return none('まだ薪が入っていない');
+      if (seq === gadget.answer) return { state: { ...state, flags: [...flags.filter((f) => !f.startsWith(`${group}~`)), group] }, text: gadget.done, solved: [group] };
+      // ちがう：くべた薪は燃え尽きて、くべ直し
+      return { state: { ...state, flags: flags.filter((f) => !f.startsWith(`${group}~`)) }, text: gadget.need ?? '', solved: [] };
+    }
     case 'order': {
       const group = gadget.group ?? gadget.id;
       if (flags.includes(group)) return none('もう灯っている');
@@ -1226,6 +1252,16 @@ export function useGadget(area: AreaDef, state: ExploreState, gadget: AreaGadget
       return { state: add(`${group}:${gadget.index}`, group), text: gadget.done, solved: [group] };
     }
   }
+}
+
+/** くべた薪の順（stoke の index を並べた文字。まだなら空） */
+export function stokeSeq(state: ExploreState, group: string): string {
+  return (state.flags ?? []).find((f) => f.startsWith(`${group}~`))?.slice(group.length + 1) ?? '';
+}
+
+/** その焚き口にくべた薪の本数 */
+export function stokeCount(state: ExploreState, group: string, index: number): number {
+  return [...stokeSeq(state, group)].filter((x) => x === String(index)).length;
 }
 
 // ---- 地図の出来事（段階266） ----

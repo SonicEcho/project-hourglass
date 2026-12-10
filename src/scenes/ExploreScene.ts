@@ -29,6 +29,7 @@ import {
   gadgetArea,
   gadgetAt,
   gadgetsShown,
+  stokeCount,
   useGadget,
   ambushKind,
   facingOf,
@@ -1774,7 +1775,8 @@ export class ExploreScene extends Phaser.Scene {
     for (const g of gadgetsShown(this.area, this.state, this.night, this.state.room)) {
       if (this.holdSlides.some((c) => c[0] === g.cell[0] && c[1] === g.cell[1])) continue;
       const [x, y] = [g.cell[0] * T + T / 2, g.cell[1] * T + T / 2];
-      const lit = g.kind === 'order' ? flags.includes(g.group ?? '') || flags.includes(`${g.group}:${g.index}`) : flags.includes(g.id);
+      const lit =
+        g.kind === 'order' ? flags.includes(g.group ?? '') || flags.includes(`${g.group}:${g.index}`) : g.kind === 'stoke' || g.kind === 'fire' ? flags.includes(g.group ?? '') : flags.includes(g.id);
       const later = g.kind === 'later';
       // 場所の手がかり（段階265）：まだ解いていない物に、金の輪
       if (!lit && flags.includes(`hint:${g.id}`)) {
@@ -1787,6 +1789,16 @@ export class ExploreScene extends Phaser.Scene {
       const onPart = A21_PROP_ART[g.id];
       if (onPart?.onPart) {
         const [gx, gy] = [x + (onPart.dx ?? 0) * T, y + (onPart.dy ?? 0) * T];
+        // 2026-12-09：薪をくべる焚き口は、くべた本数を薪の印で（火を入れる前）
+        if (!lit && g.kind === 'stoke') {
+          const n = stokeCount(this.state, g.group ?? g.id, g.index ?? 0);
+          for (let k = 0; k < n; k++) {
+            const log = this.add.rectangle(gx + (k - (n - 1) / 2) * T * 0.22, gy + T * 0.12, T * 0.18, T * 0.42, 0x8a5a2e).setStrokeStyle(1.5, 0x3a2410).setAngle(-12);
+            front(log as unknown as Phaser.GameObjects.Image);
+            log.setData('foot', (g.cell[1] + 1) * T + 1);
+          }
+        }
+        if (lit && g.kind === 'fire') continue;
         if (lit) {
           const glow = this.add.ellipse(gx, gy, T * onPart.w, T * 0.9, 0xff8a2a, 0.75);
           front(glow as unknown as Phaser.GameObjects.Image);
@@ -2229,7 +2241,7 @@ export class ExploreScene extends Phaser.Scene {
       if (this.area.talkers.some((t) => this.here(t) && near(t.cell, c, 0))) return { cell: c, label: '話す' };
       if (chestAt(this.area, this.state, c)) return { cell: c, label: '開ける' };
       const g = gadgetAt(this.area, this.state, this.night, this.state.room, c);
-      if (g) return { cell: c, label: g.kind === 'item' ? '拾う' : g.kind === 'push' ? '押す' : g.kind === 'photo' ? '拾う' : '調べる' };
+      if (g) return { cell: c, label: g.kind === 'item' ? '拾う' : g.kind === 'push' ? '押す' : g.kind === 'photo' ? '拾う' : g.kind === 'stoke' ? 'くべる' : g.kind === 'fire' ? '火を入れる' : '調べる' };
     }
     if (this.bossHere() && near(this.area.boss.cell, this.state.cell, 1)) return { cell: this.area.boss.cell, label: '調べる' };
     return null;

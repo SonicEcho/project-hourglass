@@ -319,25 +319,37 @@ export const A21_REWORK: AreaDef = {
     { id: 'a21_g_ice', room: 'a21h_bath', cells: box(14, 15, 8, 14), by: 'p_boiler', look: 'ice', label: '凍った水たまり' },
   ],
   gadgets: [
-    // ボイラーの焚き口3つ（絵に描いてある。焚き口のマスは小屋の足もとで、下の道から火を入れる）。
-    // 2026-12-09（開発者：順番が簡単すぎる。もう少し頭をひねるように）：答えは 真ん中 → 左 → 右。手がかりは3つに分けた。
-    // 煙突の張り紙（親方の字）に「左は最初にしない」「左は最後にしない」、みおの話（じいちゃん＝勇夫の教え）に「煙突のそば（右）から始めると煙が逆に回る」。
-    // 3つのどれが欠けても決まらず、3つを合わせると1通りに決まる
-    ...([[6, 0], [5, 1], [8, 2]] as const).map(([c, i]) => ({
+    // ボイラーの焚き口3つ（絵に描いてある。焚き口のマスは小屋の足もとで、下の道から薪をくべる）と、煙突の空気戸（火を入れる所）。
+    // 2026-12-09（開発者：順番だけでは、試せば解けてしまう。もう少し頭をひねるように）：薪をくべた順に火が回る。答えは 左に1本 → 真ん中に2本 → 右に3本 → 空気戸。
+    // 手がかりは2つ：小屋の柱の張り紙（親方の字）「煙突に近い焚き口ほど、薪を多く」、銭湯の裏に入った時のみおの話（じいちゃん＝勇夫の教え）「薪の少ない焚き口から順にくべる」。
+    // 片方だけでは決まらない（くべ方は 6通りの順 × 本数で何百通り）。まちがえると、くべた薪は燃え尽きて、くべ直し
+    ...([[5, 0, '左'], [6, 1, '真ん中'], [8, 2, '右']] as const).map(([c, i, side]) => ({
       id: `p_boiler_${i}`,
       room: 'a21h_bath',
       until: 1,
       cell: [c, 7] as [number, number],
-      kind: 'order' as const,
+      kind: 'stoke' as const,
       group: 'p_boiler',
       index: i,
-      mark: '火',
-      label: '焚き口',
-      need: '火がうまく回らず、焚き口の火がみんな消えてしまった。……煙突の張り紙と、みおの話を思い出そう',
-      done: '3つの焚き口に火が回った！ ボイラーがごうごうと鳴り、裏の道に湯気があふれ出す',
+      mark: '薪',
+      label: `${side}の焚き口`,
+      done: '',
     })),
-    // 煙突の張り紙（火入れの順番の手がかり2つ。2026-12-09）
-    { id: 'p_boiler_note', room: 'a21h_bath', until: 1, cell: [11, 7], kind: 'look', mark: '紙', label: '張り紙', done: '煙突の張り紙（親方の字）「火入れの心得」\n一、左の焚き口から始めるべからず\n一、左の焚き口を最後にするべからず' },
+    {
+      id: 'p_boiler_fire',
+      room: 'a21h_bath',
+      until: 1,
+      cell: [11, 7],
+      kind: 'fire',
+      group: 'p_boiler',
+      answer: '011222',
+      mark: '火',
+      label: '煙突の空気戸',
+      need: '空気戸を開けて火を入れた。……火がうまく回らず、くべた薪はくすぶって燃え尽きた。張り紙と、みおの話を思い出そう',
+      done: '空気戸を開けて火を入れた！ 3つの焚き口に火が回り、ボイラーがごうごうと鳴る。裏の道に湯気があふれ出す',
+    },
+    // ボイラー小屋の柱の張り紙（薪の本数の手がかり。2026-12-09）
+    { id: 'p_boiler_note', room: 'a21h_bath', until: 1, cell: [9, 7], kind: 'look', mark: '紙', label: '張り紙', done: '小屋の柱の張り紙（親方の字）「火入れの心得」\n一、薪は、煙突に近い焚き口ほど多くくべること\n一、本数は焚き口ごとに違えて、一本から' },
     // 資材置き場：雪に埋もれたドラム缶。下から押すと転がって、奥の塀ぞいの道があく
     { id: 'p_drums', room: 'a21h_yard', night: 2, cell: [9, 7], kind: 'push', from: [9, 8], mark: '缶', label: 'ドラム缶', need: 'こっちから押しても、奥の雪につかえて動かない。……下から押せば', done: '雪に埋もれたドラム缶を、力いっぱい押した！ ごろごろと転がっていく' },
     { id: 'p_drums_rest', room: 'a21h_yard', night: 2, after: ['p_drums'], cell: [9, 4], kind: 'look', mark: '缶', label: '転がったドラム缶', done: '転がったドラム缶。塀にぶつかって止まっている' },
@@ -358,10 +370,10 @@ export const A21_REWORK: AreaDef = {
       steps: [
         { do: 'camera', to: [7, 9], ms: 450 },
         { do: 'say', name: 'ハルト', text: 'ボイラーの火が落ちてる。……だから水たまりが凍って、奥へ渡れないのか' },
-        { do: 'say', name: 'あかり', text: '焚き口が3つあるね。火を入れる順番があるのかな' },
-        { do: 'say', name: 'みお', text: 'じいちゃんが言ってました。煙突のそばの焚き口から始めると、煙が逆に回っちゃうんだって。……あとは、なんだったかな' },
-        { do: 'camera', to: [11, 8], ms: 450 },
-        { do: 'say', name: 'あかり', text: '煙突に、何か貼ってあるよ' },
+        { do: 'say', name: 'あかり', text: '焚き口が3つあるね。薪をくべて、火を入れるのかな' },
+        { do: 'say', name: 'みお', text: 'じいちゃんが言ってました。薪は、少ない焚き口から順にくべていくんだって。……何本ずつだったかな' },
+        { do: 'camera', to: [9, 8], ms: 450 },
+        { do: 'say', name: 'あかり', text: '小屋の柱に、何か貼ってあるよ。火を入れるのは……煙突の空気戸かな' },
         { do: 'camera', to: [14, 11], ms: 450 },
         { do: 'say', name: 'ハルト', text: '湯が沸けば、あの氷もとけるはずだ' },
         { do: 'camera', to: 'hero', ms: 450 },
@@ -408,10 +420,11 @@ export const A21_REWORK: AreaDef = {
  */
 export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: boolean; dx?: number; dy?: number }> = {
   // ボイラーの絵（幅 6.5 マス・足もと 4〜9 列）の焚き口の真ん中は 5.6・7.0・8.3 列、7.1 行
-  // 焚き口の光の位置（2026-12-09 に順番を替えた：0＝真ん中・1＝左・2＝右）
-  p_boiler_1: { w: 0.9, onPart: true, dx: 0.09, dy: 0.13 },
-  p_boiler_0: { w: 0.9, onPart: true, dx: 0.47, dy: 0.13 },
+  // 焚き口の光の位置（0＝左・1＝真ん中・2＝右）。煙突の空気戸は、煙突の根もとに吹き出しだけ
+  p_boiler_0: { w: 0.9, onPart: true, dx: 0.09, dy: 0.13 },
+  p_boiler_1: { w: 0.9, onPart: true, dx: 0.47, dy: 0.13 },
   p_boiler_2: { w: 0.9, onPart: true, dx: -0.18, dy: 0.13 },
+  p_boiler_fire: { w: 0.6, onPart: true, dx: 0, dy: 0.1 },
   p_boiler_note: { off: 'part.a21p_note', w: 0.55 },
   // 2026-12-07（開発者：同じドラム缶なのに大きさが違う）：飾りのドラム缶（幅2）とそろえる
   p_drums: { off: 'part.a21y_drums', w: 2 },
@@ -485,11 +498,11 @@ export const A21_MELT_ART: Record<string, { image: string; x: number; y: number;
 
 /**
  * 2026-12-09（開発者：室内に入るドアが開いていない時と開いている時の差が分からない）：中へ入れる建物の正面は、
- * 入口のノイズの壁がほどけたら、扉の開いた絵に替える（絵は scripts/a21_factory_open.py で閉じた絵から作った）
+ * 入口のノイズの壁がほどけたら、扉の開いた絵に替える。
+ * 閉じた絵から作った絵は不自然だった（開発者）ので、イラストを頼んだ（docs/ART_QUEUE.md の AU.）。届いたら
+ * { room: 'a21h_gate', part: 'a21f_factory', wall: 'a21_wall_factory', open: 'part.a21f_factory_open' } を足す
  */
-export const A21_OPEN_DOORS: { room: string; part: string; wall: string; open: string }[] = [
-  { room: 'a21h_gate', part: 'a21f_factory', wall: 'a21_wall_factory', open: 'part.a21f_factory_open' },
-];
+export const A21_OPEN_DOORS: { room: string; part: string; wall: string; open: string }[] = [];
 
 export const A21_REWORK_IMAGES: string[] = [
   ...new Set([

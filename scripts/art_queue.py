@@ -1888,6 +1888,17 @@ add('思い出の一枚（2-1）：布にくるんだ湯たんぽ', AT_PHOTO_REF
 add('思い出の一枚（2-1）：作業台のルーペ', AT_PHOTO_REF, 'photo_m21_loupe.png', AT_PHOTO_HEAD + """Scene: dusk inside the workshop, a single bare light bulb on. On the empty workbench, an old magnifying loupe with a worn brass rim has been left next to a half-finished small gear and a file. At the door in the back, the master Genzo is leaving, seen from behind, his collar turned up against the snow. No one else.""" + AT_PHOTO_TAIL, '2晩目（工場の門）。親方は何も言わず、ルーペを置いて帰っていく')
 add('思い出の一枚（2-1）：最後の一枚', AT_PHOTO_REF, 'photo_m21_last.png', AT_PHOTO_HEAD + """Scene: inside the workshop in the morning, warm light from a round iron stove. The master Genzo sits at a desk with his back half turned, hiding behind a spread newspaper; the newspaper is clearly held UPSIDE DOWN (the printed columns upside down, but no readable letters, only gray lines). Young Isamu stands in front of the desk holding out a small finished gear on his palm, nervous. Sumi peeks in from the doorway with a hot-water bottle, trying not to laugh.""" + AT_PHOTO_TAIL, '3晩目（工場の中）。4枚そろえた人だけ。ほめる時に背中を向ける親方（新聞は逆さま）')
 
+# ---- AU. 新しい2-1 の工場の正面（扉が開いた）（2026-12-09） ----
+section('AU. 新しい2-1：工場の正面（扉が開いた）（2026-12-09）', '開発者：室内に入るドアが、開いていない時と開いている時の差が分からない。閉じた絵（今の工場の正面）とまったく同じ建物で、正面の鉄の扉2枚だけが開いた絵を頼む。3晩目に工場の中へ入れるようになったら、この絵に替える')
+add('部品：工場の正面（扉が開いた）', ['public/assets/sprites/parts/a21f_factory.webp（今の工場の正面。扉の閉じた絵。この絵とまったく同じ建物にする）', 'public/assets/maps/a21_gate_ground.webp（工場の門の地面の絵。雪・色・角度の見本）'], 'parts_a21_factory_open.png', f"""{AS_STYLE}
+
+A single map object (part) for a top-down 2D RPG map on mobile, on a plain pure white background, centered with clear white space around it, uncropped. No ground under it except a small soft contact shadow directly beneath. No people, no letters or numbers anywhere.
+{AS_CAM}
+Redraw the FIRST attached image (a small metal workshop of 1969 Japan seen from the front: a corrugated tin wall, a long row of lit windows, a snowy gable roof, a tall metal chimney, and a low concrete block wall with two square gate posts in front) EXACTLY the same: same building, same size and proportions, same camera angle, same colors, same snow, same chimney and windows. Change only ONE thing:
+- the two old green iron double doors between the gate posts are now swung OPEN inward (into the building), so each door leaf is seen at a steep angle along the inside edge of the doorway, and the doorway is an open dark entrance.
+- through the open doorway we see the dim inside of the workshop: a concrete floor, the dark shapes of a lathe and a workbench, and warm yellow light from a bare bulb hanging deep inside, spilling a little onto the floor at the entrance. A little snow has blown onto the threshold.
+Keep everything outside the doorway identical to the attached image. Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on the roof and the top of the walls.""", '3晩目に工場の中へ入れるようになったら、閉じた絵と入れ替える（A21_OPEN_DOORS）')
+
 MANUAL_DONE = [
     '- **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）',
     '- **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）',
@@ -1899,7 +1910,7 @@ def main():
     pending = [(title, note, [it for it in items if it[2] not in DONE]) for title, note, items in ITEMS]
     pending = [p for p in pending if p[2]]
     # 今いちばん急ぐ章を上に（段階270：新しい1-1 の絵）
-    pending.sort(key=lambda p: -11 if p[0].startswith('AS.') else -10 if p[0].startswith('AR.') else -9 if p[0].startswith('AQ.') else -8 if p[0].startswith('AP.') else -7 if p[0].startswith('AO.') else -6 if p[0].startswith('AN.') else -5 if p[0].startswith('AM.') else -4 if p[0].startswith('AL.') else -3 if p[0].startswith('AK.') else -2 if p[0].startswith('AJ.') else -1 if p[0].startswith('AI.') else 0 if p[0].startswith('AH.') else 0.5 if p[0].startswith('AG.') else 1 if p[0].startswith('AF.') else 2 if p[0].startswith('AE.') else 3)
+    pending.sort(key=lambda p: -12 if p[0].startswith('AU.') else -11 if p[0].startswith('AS.') else -10 if p[0].startswith('AR.') else -9 if p[0].startswith('AQ.') else -8 if p[0].startswith('AP.') else -7 if p[0].startswith('AO.') else -6 if p[0].startswith('AN.') else -5 if p[0].startswith('AM.') else -4 if p[0].startswith('AL.') else -3 if p[0].startswith('AK.') else -2 if p[0].startswith('AJ.') else -1 if p[0].startswith('AI.') else 0 if p[0].startswith('AH.') else 0.5 if p[0].startswith('AG.') else 1 if p[0].startswith('AF.') else 2 if p[0].startswith('AE.') else 3)
     n_left = sum(len(items) for _, _, items in pending)
     n_done = sum(1 for _, _, items in ITEMS for it in items if it[2] in DONE)
     out = ['# 絵の「そのまま貼る一覧」', '',

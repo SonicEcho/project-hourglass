@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, useGadget } from '../../src/core';
+import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, stokeCount, stokeSeq, useGadget } from '../../src/core';
 import { A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
@@ -172,42 +172,51 @@ describe('新しい2-1 の仕掛け（段階331）', () => {
     for (const i of [0, 1, 2]) expect(has(r, 'a21h_bath', [boiler(i).cell[0], boiler(i).cell[1] + 1]), `p_boiler_${i}`).toBe(true);
   });
 
-  it('焚き口は 真ん中 → 左 → 右 の順（2026-12-09 に難しくした）。順番をまちがえると、火がみんな消える', () => {
-    expect([0, 1, 2].map((i) => boiler(i).cell[0])).toEqual([6, 5, 8]);
+  it('2026-12-09：薪をくべた順に火が回る。答えは 左に1本 → 真ん中に2本 → 右に3本 → 空気戸。まちがえると薪は燃え尽きて、くべ直し', () => {
+    expect([0, 1, 2].map((i) => boiler(i).cell[0])).toEqual([5, 6, 8]);
+    const fire = area.gadgets!.find((g) => g.id === 'p_boiler_fire')!;
+    expect(fire.kind).toBe('fire');
+    expect(has(reachWith(1, []), 'a21h_bath', [fire.cell[0], fire.cell[1] + 1])).toBe(true);
     const at: [number, number] = [6, 8];
-    let st = s0;
-    // まちがえる：真ん中の次に右
-    st = useGadget(area, st, boiler(0), [], at).state;
-    const miss = useGadget(area, st, boiler(2), [], at);
+    const stoke = (st: typeof s0, seq: number[]) => seq.reduce((x, i) => useGadget(area, x, boiler(i), [], at).state, st);
+    // まだくべていない
+    expect(useGadget(area, s0, fire, [], at).text).toContain('まだ薪');
+    // 1つの焚き口に入るのは3本まで
+    const full = stoke(s0, [2, 2, 2]);
+    expect(stokeCount(full, 'p_boiler', 2)).toBe(3);
+    expect(useGadget(area, full, boiler(2), [], at).text).toContain('もう薪が入らない');
+    // 本数は合っていても、順がちがう（右から）と燃え尽きる
+    const miss = useGadget(area, stoke(s0, [2, 2, 2, 1, 1, 0]), fire, [], at);
     expect(miss.solved).toEqual([]);
     expect(miss.text).toContain('張り紙');
-    expect((miss.state.flags ?? []).filter((f) => f.startsWith('p_boiler'))).toEqual([]);
-    // 正しい順
-    st = miss.state;
-    for (const i of [0, 1]) st = useGadget(area, st, boiler(i), [], at).state;
-    const done = useGadget(area, st, boiler(2), [], at);
+    expect(stokeSeq(miss.state, 'p_boiler')).toBe('');
+    // 正しいくべ方
+    const done = useGadget(area, stoke(miss.state, [0, 1, 1, 2, 2, 2]), fire, [], at);
     expect(done.solved).toEqual(['p_boiler']);
     expect(pendingEvent(area, done.state, 1, 'a21h_bath', { on: 'solved', flag: 'p_boiler' })?.id).toBe('ev_a21_boiler_hot');
   });
 
-  it('手がかりは3つ（張り紙に2つ・みおの話に1つ）。どれか1つ欠けると決まらず、3つそろうと 真ん中 → 左 → 右 の1通り', () => {
+  it('手がかりは2つ（張り紙に本数・みおの話に順）。片方だけでは決まらず、2つそろうと1通り', () => {
     const note = area.gadgets!.find((g) => g.id === 'p_boiler_note')!;
     expect(note.kind).toBe('look');
-    expect(note.done).toContain('左の焚き口から始めるべからず');
-    expect(note.done).toContain('左の焚き口を最後にするべからず');
-    // 張り紙は、下の道から読める
+    expect(note.done).toContain('煙突に近い焚き口ほど多く');
+    expect(note.done).toContain('焚き口ごとに違えて、一本から');
     expect(has(reachWith(1, []), 'a21h_bath', [note.cell[0], note.cell[1] + 1])).toBe(true);
     const cold = pendingEvent(area, s0, 1, 'a21h_bath', { on: 'room' })!;
-    expect(cold.steps.some((x) => x.do === 'say' && x.text.includes('煙突のそばの焚き口から始めると'))).toBe(true);
-    // 3つの決まり（L＝左・M＝真ん中・R＝右）
-    const rules: ((o: string[]) => boolean)[] = [(o) => o[0] !== 'L', (o) => o[2] !== 'L', (o) => o[0] !== 'R'];
-    const perms = ['LMR', 'LRM', 'MLR', 'MRL', 'RLM', 'RML'].map((x) => [...x]);
-    const fits = (use: typeof rules) => perms.filter((o) => use.every((r) => r(o))).map((o) => o.join(''));
-    expect(fits(rules)).toEqual(['MLR']);
-    for (let k = 0; k < 3; k++) expect(fits(rules.filter((_, i) => i !== k)).length, `決まり${k}を欠く`).toBeGreaterThan(1);
-    // 答えの順は、焚き口の index の順と同じ（0＝真ん中・1＝左・2＝右）
-    const side = (c: number) => (c === 5 ? 'L' : c === 6 ? 'M' : 'R');
-    expect([0, 1, 2].map((i) => side(boiler(i).cell[0])).join('')).toBe('MLR');
+    expect(cold.steps.some((x) => x.do === 'say' && x.text.includes('少ない焚き口から順に'))).toBe(true);
+    // くべ方：3つの焚き口に1〜3本ずつ、焚き口ごとにまとめてくべる順（6通り）。煙突（右の8列）に近いほど本数を多く
+    const dist = [5, 6, 8].map((c) => 11 - c);
+    const all: { counts: number[]; order: number[] }[] = [];
+    const orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+    for (let a = 1; a <= 3; a++) for (let b = 1; b <= 3; b++) for (let c = 1; c <= 3; c++) for (const order of orders) all.push({ counts: [a, b, c], order });
+    const byNote = (x: (typeof all)[number]) => new Set(x.counts).size === 3 && Math.min(...x.counts) === 1 && [0, 1, 2].every((i) => [0, 1, 2].every((j) => dist[i] >= dist[j] || x.counts[i] > x.counts[j]));
+    const byMio = (x: (typeof all)[number]) => x.order.every((i, k) => k === 0 || x.counts[x.order[k - 1]] < x.counts[i]);
+    const seq = (x: (typeof all)[number]) => x.order.map((i) => String(i).repeat(x.counts[i])).join('');
+    expect(all.filter((x) => byNote(x) && byMio(x)).map(seq)).toEqual(['011222']);
+    // 片方だけだと6通りずつ残る（1回試すのに薪を6本くべて空気戸まで歩くので、試すより考えるほうが早い）
+    expect(all.filter(byNote).length).toBeGreaterThanOrEqual(6);
+    expect(all.filter(byMio).length).toBeGreaterThanOrEqual(6);
+    expect(area.gadgets!.find((g) => g.id === 'p_boiler_fire')!.answer).toBe('011222');
   });
 
   it('2晩目：ドラム缶を押す前は、塀ぞいの細い道（コマの砂嵐・四角い穴）へ入れない。押すマスへは歩ける。押すと入れる', () => {
