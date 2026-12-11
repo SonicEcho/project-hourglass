@@ -7,7 +7,7 @@ import { ITEMS } from './weapons';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1「親方の背中」の6部屋（どれも 24×24）。昭和44年の冬、雪の町工場の路地。
 // 1-2 で落ち着いた形（16-8）と同じく、地面の絵（map.a21_<部屋>_ground）は平らな地面だけで、建物・塀・機械・小物はすべて部品。
-// 段階330 で晩の区切り・敵・宝箱・写しの人・休憩所、段階331 で仕掛け2つ（ボイラーの焚き口・ドラム缶）を置いた。デバッグメニューの「新しい2-1」で歩ける
+// 段階330 で晩の区切り・敵・宝箱・写しの人・休憩所、段階331 で仕掛け2つ（ボイラーの焚き口・ドラム缶）を置いた。段階333 で本番にした（AREAS.a21 を差し替える）
 
 /** 文字の地図を作る：w×h をすべて通れないマスにして、[行, 左の列, 右の列] の範囲を歩けるマスにする */
 function ground(w: number, h: number, spans: [number, number, number][], marks: [number, number, string][] = []): string[] {
@@ -229,7 +229,7 @@ const factory = room21('a21h_factory', FACTORY_GROUND, A21_FACTORY_PARTS, 'map.a
 const base = AREAS.a21;
 
 /**
- * 新しい2-1（区画の id は a21 のまま）。デバッグの切り替えで試す（本番に差し替えるのは、仕掛けと絵がそろってから）
+ * 新しい2-1（区画の id は a21 のまま）。段階333 で本番にした（下で AREAS.a21 を差し替える）
  */
 export const A21_REWORK: AreaDef = {
   ...base,
@@ -415,6 +415,12 @@ export const A21_REWORK: AreaDef = {
 };
 
 /**
+ * 段階333（docs/milestones/M3_explore_feel.md の 18-7。2026-12-11 開発者：次へ進める）：2-1 の区画を新しい2-1 に差し替える。
+ * 物語の流れ・帰す画面・ライブラリ・狩りなど、AREAS.a21 を見る所はすべて新しい2-1 になる（前の 2-1 の部屋の定義は rooms.ts に残す）
+ */
+(AREAS as Record<string, AreaDef>).a21 = A21_REWORK;
+
+/**
  * 新しい2-1 の仕掛けの描き方（段階331）。off：絵の名前・w：幅（マス）。
  * onPart：絵は部品（ボイラー小屋）に描いてあるので、吹き出しと、火が入った時の光だけ描く（dx・dy は光の位置をマスの真ん中からずらす。マス単位）
  */
@@ -436,7 +442,7 @@ export const A21_PROP_ART: Record<string, { off?: string; w: number; onPart?: bo
   m21_last: { off: 'prop.photo', w: 0.8 },
 };
 
-/** 段階332：思い出の一枚の絵（仕掛けの id → 台帳の id）。ライブラリの一覧（MEMORY_PHOTOS）には、新しい2-1 を本番にする時に入れる（1-2 と同じ） */
+/** 段階332：思い出の一枚の絵（仕掛けの id → 台帳の id）。ライブラリの一覧（MEMORY_PHOTOS）には段階333 で入れた */
 export const A21_PHOTO_ART: Record<string, string> = {
   m21_run: 'photo.m21_run',
   m21_bandai: 'photo.m21_bandai',

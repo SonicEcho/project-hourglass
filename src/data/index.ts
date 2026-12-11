@@ -1,7 +1,6 @@
-// 段階324・326：新しい1-1・1-2 を本番に。a11Rework・a12Rework が AREAS.a11・a12 を差し替えるので、AREAS から計算するほかのデータより先に読む
+// 段階324・326・333：新しい1-1・1-2・2-1 を本番に。a11Rework・a12Rework・a21Rework が AREAS.a11・a12・a21 を差し替えるので、AREAS から計算するほかのデータより先に読む
 export * from './a11Rework';
 export * from './a12Rework';
-// 段階329：新しい2-1（デバッグの切り替えで試す。AREAS.a21 は今の 2-1 のまま）
 export * from './a21Rework';
 export * from './constants';
 export * from './characters';

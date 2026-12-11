@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { areaGrid, checkArea, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, stokeCount, stokeSeq, useGadget } from '../../src/core';
-import { A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, ROOM_NAMES } from '../../src/data';
+import { areaGrid, checkArea, normalizeExplore, patrolRoute, checkEvents, checkNights, gadgetArea, isWalkable, nightArea, partCells, pendingEvent, reachableCells, startExplore, stokeCount, stokeSeq, useGadget } from '../../src/core';
+import { A21_CROWD, A21_DECOR, A21_MELT_ART, A21_PHOTO_ART, A21_PROP_ART, A21_TALKER_ART, A21_REST_GATE, A21_REST_SENTO, A21_REWORK, A21_REWORK_IMAGES, AREA_BATTLES, AREAS, ASSETS, MEMORY_PHOTOS, ROOM_NAMES } from '../../src/data';
 
 // 段階329（docs/milestones/M3_explore_feel.md の 18-3）：新しい2-1 の6部屋（形と見た目だけ）
 const area = A21_REWORK;
@@ -8,12 +8,11 @@ const reach = reachableCells(area);
 const walk = (room: string, c: number, r: number) => isWalkable(areaGrid(area, room), [c, r]);
 
 describe('新しい2-1 の6部屋（段階329）', () => {
-  it('書き間違いがない。6部屋で、どれにも名前がある。今の 2-1（AREAS.a21）は変えない', () => {
+  it('書き間違いがない。6部屋で、どれにも名前がある', () => {
     expect(checkArea(area)).toEqual([]);
     expect(area.id).toBe('a21');
     expect(area.rooms.map((r) => r.id)).toEqual(['a21h_alley', 'a21h_sento', 'a21h_bath', 'a21h_yard', 'a21h_gate', 'a21h_factory']);
     for (const r of area.rooms) expect(ROOM_NAMES[r.id]).toBeTruthy();
-    expect(AREAS.a21.rooms[0].id).toBe('factory_alley');
   });
 
   it('どの部屋も 24×24（工場の門の 16×16 の絵は、画面の下があかないよう 24×24 に広げて使う）', () => {
@@ -321,6 +320,43 @@ describe('新しい2-1 のとけた水たまり', () => {
       for (const [c, r] of gate.cells) {
         expect(c >= art.x && c + 1 <= art.x + art.w, `${c},${r}`).toBe(true);
         expect(r >= art.y && r + 1 <= art.y + art.h, `${c},${r}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('新しい2-1 を本番に（段階333）', () => {
+  it('AREAS.a21 が新しい2-1。写真はみなライブラリの一覧にあり、最後の一枚だけが4枚そろえた人の一枚', () => {
+    expect(AREAS.a21).toBe(area);
+    expect(AREAS.a21.rooms[0].id).toBe('a21h_alley');
+    const photos = area.gadgets!.filter((x) => x.kind === 'photo');
+    expect(photos).toHaveLength(5);
+    for (const g of photos) {
+      const p = MEMORY_PHOTOS.find((x) => x.id === g.id);
+      expect(p?.area, g.id).toBe('a21');
+      expect(p?.image, g.id).toBe(A21_PHOTO_ART[g.id]);
+    }
+    expect(MEMORY_PHOTOS.filter((p) => p.area === 'a21' && p.secret).map((p) => p.id)).toEqual(['m21_last']);
+    // 「いい仕事だ」の一言は、最後の一枚まで書かない
+    for (const p of MEMORY_PHOTOS.filter((x) => x.area === 'a21' && !x.secret)) expect(`${p.caption}${p.story}${p.comment ?? ''}`, p.id).not.toContain('いい仕事');
+  });
+
+  it('前の 2-1 の部屋のセーブは、新しい2-1 の最初の部屋から。倒した砂嵐・開けた宝箱・コマは残す', () => {
+    const old = { area: 'a21', room: 'factory_alley', cell: [8, 30], checkpoint: [8, 30], checkpointRoom: 'factory_alley', visited: ['factory_alley', 'bath_alley'], openedChests: [area.chests[0].id], defeated: [area.enemies[0].id], seen: [], cleared: false, koma: 2 };
+    const got = normalizeExplore(area, old);
+    expect(got?.room).toBe('a21h_alley');
+    expect(got?.checkpointRoom).toBe('a21h_alley');
+    expect(got?.defeated).toEqual([area.enemies[0].id]);
+    expect(got?.openedChests).toEqual([area.chests[0].id]);
+    expect(got?.koma).toBe(2);
+  });
+
+  it('どの晩も、仕掛けや写真の印を残したままでも、砂嵐の見回りの道がつながる（つながらないと画面が止まる）', () => {
+    for (const n of [1, 2, 3]) {
+      const a = gadgetArea(nightArea(area, n), startExplore(area), n);
+      for (const e of a.enemies) {
+        if (e.patrol.length < 2) continue;
+        expect(patrolRoute(areaGrid(a, e.room), e.patrol).length, `${n}晩目 ${e.id}`).toBeGreaterThan(1);
       }
     }
   });
