@@ -1930,7 +1930,7 @@ av_ground('courtyard', '模擬店の中庭', """Scene: the ground of a school co
 - Along the top: a plain strip of paving where the school building will stand.""")
 av_ground('bikes', '駐輪場', """Scene: the ground of a bicycle parking area behind a school building.
 - Concrete ground with painted white parking lines fills the picture. The way in comes through the RIGHT edge in the middle (about 4 steps tall).
-- Four long flat strips where the rows of bicycle racks will stand (two rows of two), with gaps of plain concrete between them so you can weave through.
+- Six long flat strips where the rows of bicycle racks will stand (three rows of two, each about 7 steps wide and 2 steps deep), with gaps of plain concrete between them so you can weave through.
 - Fallen yellow ginkgo leaves gathered along the walls. Lower left: a small quiet corner by the wall where a vending machine will stand.
 - Along the top: a plain strip where the back wall of the school building will stand.""")
 av_ground('corridor', '渡り廊下と音楽室の前', """Scene: the ground of a roofed outdoor walkway between school buildings and the corridor in front of the music room (the roof is not drawn; show only its soft shadow on the floor).

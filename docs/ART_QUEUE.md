@@ -37,7 +37,7 @@ The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it
 Era and place: the grounds of a Japanese public high school on the day of its autumn school festival in 2006. Clear, even, neutral autumn daylight with soft short shadows (the game adds the morning, noon and evening colors later, so keep the light neutral). A few fallen ginkgo and cherry leaves.
 Scene: the ground of a bicycle parking area behind a school building.
 - Concrete ground with painted white parking lines fills the picture. The way in comes through the RIGHT edge in the middle (about 4 steps tall).
-- Four long flat strips where the rows of bicycle racks will stand (two rows of two), with gaps of plain concrete between them so you can weave through.
+- Six long flat strips where the rows of bicycle racks will stand (three rows of two, each about 7 steps wide and 2 steps deep), with gaps of plain concrete between them so you can weave through.
 - Fallen yellow ginkgo leaves gathered along the walls. Lower left: a small quiet corner by the wall where a vending machine will stand.
 - Along the top: a plain strip where the back wall of the school building will stand.
 - Only the exits described above lead off the edges of the picture; do NOT add any other paths or passages.
