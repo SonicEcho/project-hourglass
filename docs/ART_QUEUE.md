@@ -36,9 +36,10 @@ The attached paved ground illustration is another place of the same school: matc
 The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the paths, the open areas and the exits; do not copy its blocks, grid or colors.
 Era and place: the grounds of a Japanese public high school on the day of its autumn school festival in 2006. Clear, even, neutral autumn daylight with soft short shadows (the game adds the morning, noon and evening colors later, so keep the light neutral). A few fallen ginkgo and cherry leaves.
 Scene: the ground of a roofed outdoor walkway between school buildings and the corridor in front of the music room (the roof is not drawn; show only its soft shadow on the floor).
-- A walkway of grey concrete tiles (about 6 steps wide) comes in through the BOTTOM edge and runs straight up through the middle to a narrower path (about 4 steps wide) that leaves through the TOP edge (toward the gymnasium).
+- A path (about 4 steps wide) comes in through the BOTTOM edge at the center and widens into a walkway of grey concrete tiles (about 6 steps wide) that runs straight up through the middle.
 - In the middle on the right, a short corridor (about 6 steps tall) branches off and leaves through the RIGHT edge.
-- Upper left: a corridor of polished wooden school floor in front of the music room, running left to right, about 3 steps tall, joining the walkway.
+- In the upper part, a corridor (about 3 steps tall) runs across the FULL width of the picture, crossing the walkway; its left half, in front of the music room, is polished wooden school floor.
+- Above that corridor, at the center, a narrower path (about 4 steps wide) goes straight up and leaves through the TOP edge (toward the gymnasium).
 - Everywhere else: plain ground where walls and buildings will stand.
 - Only the exits described above lead off the edges of the picture; do NOT add any other paths or passages.
 - Keep everything flat and open: NO buildings, roofs, walls, fences, poles, wires, drums, machines, benches, bicycles, people or text. Where the plan shows buildings or walls, paint only plain flat ground (they are added later as separate pictures and will cover it).

@@ -1934,9 +1934,10 @@ av_ground('bikes', '駐輪場', """Scene: the ground of a bicycle parking area b
 - Fallen yellow ginkgo leaves gathered along the walls. Lower left: a small quiet corner by the wall where a vending machine will stand.
 - Along the top: a plain strip where the back wall of the school building will stand.""")
 av_ground('corridor', '渡り廊下と音楽室の前', """Scene: the ground of a roofed outdoor walkway between school buildings and the corridor in front of the music room (the roof is not drawn; show only its soft shadow on the floor).
-- A walkway of grey concrete tiles (about 6 steps wide) comes in through the BOTTOM edge and runs straight up through the middle to a narrower path (about 4 steps wide) that leaves through the TOP edge (toward the gymnasium).
+- A path (about 4 steps wide) comes in through the BOTTOM edge at the center and widens into a walkway of grey concrete tiles (about 6 steps wide) that runs straight up through the middle.
 - In the middle on the right, a short corridor (about 6 steps tall) branches off and leaves through the RIGHT edge.
-- Upper left: a corridor of polished wooden school floor in front of the music room, running left to right, about 3 steps tall, joining the walkway.
+- In the upper part, a corridor (about 3 steps tall) runs across the FULL width of the picture, crossing the walkway; its left half, in front of the music room, is polished wooden school floor.
+- Above that corridor, at the center, a narrower path (about 4 steps wide) goes straight up and leaves through the TOP edge (toward the gymnasium).
 - Everywhere else: plain ground where walls and buildings will stand.""")
 av_ground('classroom', 'お化け屋敷の教室', """Scene: the floor of a high school classroom turned into a haunted house for the festival, seen from above with the ceiling removed.
 - Old wooden classroom floorboards fill the room. The entrance comes in through the LEFT edge in the middle (about 4 steps tall).
