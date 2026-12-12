@@ -1899,6 +1899,114 @@ Redraw the FIRST attached image (a small metal workshop of 1969 Japan seen from 
 - through the open doorway we see the dim inside of the workshop: a concrete floor, the dark shapes of a lathe and a workbench, and warm yellow light from a bare bulb hanging deep inside, spilling a little onto the floor at the entrance. A little snow has blown onto the threshold.
 Keep everything outside the doorway identical to the attached image. Era: Japan, winter of 1969. Soft, even, overcast daylight; thin snow on the roof and the top of the walls.""", '3晩目に工場の中へ入れるようになったら、閉じた絵と入れ替える（A21_OPEN_DOORS）')
 
+# ---- AV. 新しい2-2：地面の絵と、学校・模擬店・文化祭の部品（段階335） ----
+section('AV. 新しい2-2：地面の絵6枚と、学校・模擬店・文化祭の部品5枚（段階335）', '新しい2-1 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る区画（`docs/milestones/M3_explore_feel.md` の 19.）。時代は平成18年（2006年）の秋、高校の文化祭の一日。1-2・2-1 と同じく、地面の絵には建物も屋根も描かず（平らな地面だけ）、建物・テント・機材はすべて部品で頼む。晩ごとに朝・昼・夕方と時刻が変わるので、秋の晴れた日のくせのない明るさで頼み、時刻の色はゲームで重ねる（お化け屋敷の教室は暗幕で暗い室内、体育館は夕方の室内の明かり）。添付の作りの下書きは `docs/sketches/a22_v1/<部屋>_plan.png`（全体の図は `plan.png`）。上から順に作る（1枚目が届いたら、2枚目からはその絵も添付すると、そろいやすい）')
+AV_ERA = 'Era and place: the grounds of a Japanese public high school on the day of its autumn school festival in 2006. Clear, even, neutral autumn daylight with soft short shadows (the game adds the morning, noon and evening colors later, so keep the light neutral). A few fallen ginkgo and cherry leaves.'
+AV_GROUND_REF = 'public/assets/maps/a12h_middle_ground.webp（1-2 の地面の絵。平らな書き方・角度の見本。色は合わせない）'
+def av_ground(key, title, scene, memo='下書きは位置の目安。校舎・テント・機材は部品で置く', indoor=None):
+    ref = ('The attached ground illustration is from another place in the same game: match only its flat way of drawing, its texture detail and its camera angle, NOT its colors or its sunset light.')
+    era = indoor or AV_ERA
+    add(f'地面の絵：{title}', [f'docs/sketches/a22_v1/{key}_plan.png（作りの下書き）', AV_GROUND_REF], f'ground_a22_{key}.png', f"""{AS_STYLE}
+
+Ground illustration for a top-down 2D RPG map on mobile. Square 1:1 image (1024×1024). This is ONLY the ground: the game will place the buildings, tents, machines, furniture and people on top of it later as separate pictures.
+{AS_CAM.replace(', but NOT in its sunset colors', ', but NOT in its colors')}
+{ref}
+The attached colored plan shows WHERE the areas are (a 24 by 24 grid). Follow it closely for the paths, the open areas and the exits; do not copy its blocks, grid or colors.
+{era}
+""" + scene + AS_FLAT, memo)
+av_ground('gate', '校門の前庭', """Scene: the ground of the front yard just inside a school gate.
+- A short paved path (about 6 steps wide) comes in through the BOTTOM edge, a little right of the center, and opens into a wide front yard of light paving stones.
+- The front yard (about 10 steps tall) fills the middle of the picture. Two small round flower beds with autumn flowers in the middle, and a small flower bed in the upper left corner.
+- Above the yard: plain strips of paving where the school building wings will stand (left and right); between them, a path (about 4 steps wide) goes straight up and leaves through the TOP edge.
+- Just above the bottom path: a plain strip where the school wall and the gate arch will stand.""")
+av_ground('courtyard', '模擬店の中庭', """Scene: the ground of a school courtyard on festival day.
+- A wide courtyard of packed earth and paving fills the picture. A path (about 4 steps wide) leaves through the BOTTOM edge and another through the TOP edge, both at the center.
+- In the center: a round patch of grass with roots around it, where a big tree with a round bench will stand (about 7 steps wide).
+- On the left edge, a little below the middle: a narrow passage (about 3 steps wide and 4 steps tall) in the SHADOW of the school building leaves through the LEFT edge; paint it clearly darker and cooler than the courtyard.
+- Four flat rectangles of slightly worn ground where the food stall tents will stand (upper left, upper right, lower left, lower right), with a few paper scraps and a long black extension cord on the ground between them.
+- Along the top: a plain strip of paving where the school building will stand.""")
+av_ground('bikes', '駐輪場', """Scene: the ground of a bicycle parking area behind a school building.
+- Concrete ground with painted white parking lines fills the picture. The way in comes through the RIGHT edge in the middle (about 4 steps tall).
+- Four long flat strips where the rows of bicycle racks will stand (two rows of two), with gaps of plain concrete between them so you can weave through.
+- Fallen yellow ginkgo leaves gathered along the walls. Lower left: a small quiet corner by the wall where a vending machine will stand.
+- Along the top: a plain strip where the back wall of the school building will stand.""")
+av_ground('corridor', '渡り廊下と音楽室の前', """Scene: the ground of a roofed outdoor walkway between school buildings and the corridor in front of the music room (the roof is not drawn; show only its soft shadow on the floor).
+- A walkway of grey concrete tiles (about 6 steps wide) comes in through the BOTTOM edge and runs straight up through the middle to a narrower path (about 4 steps wide) that leaves through the TOP edge (toward the gymnasium).
+- In the middle on the right, a short corridor (about 6 steps tall) branches off and leaves through the RIGHT edge.
+- Upper left: a corridor of polished wooden school floor in front of the music room, running left to right, about 3 steps tall, joining the walkway.
+- Everywhere else: plain ground where walls and buildings will stand.""")
+av_ground('classroom', 'お化け屋敷の教室', """Scene: the floor of a high school classroom turned into a haunted house for the festival, seen from above with the ceiling removed.
+- Old wooden classroom floorboards fill the room. The entrance comes in through the LEFT edge in the middle (about 4 steps tall).
+- The plan's dark lines are where black curtain walls and stacked desks will stand: paint only the plain floor there, with a faint line of dust.
+- Dim purple-blue light, as if all the windows are covered with black curtains; a few small pools of warm light from paper lanterns on the floor.""", memo='暗幕で暗い室内。暗幕・机・おばけは部品で置く', indoor='Era and place: inside a Japanese high school classroom during the autumn school festival of 2006, all windows covered with black curtains, dim and a little spooky but still readable.')
+av_ground('gym', '体育館', """Scene: the floor INSIDE a high school gymnasium on festival day, seen from above with the roof removed.
+- A wide polished wooden gym floor with colored court lines fills the room. A short passage (about 4 steps wide) at the bottom center leaves through the BOTTOM edge.
+- Along the top (about 4 steps tall): a plain strip where the raised stage will stand.
+- Along the left and right sides: plain floor where rows of folding chairs will stand.
+- Warm light from the stage lights falls on the upper half of the floor.""", memo='体育館は夕方のステージの明かり。ステージ・いすは部品で置く', indoor='Era and place: inside a Japanese high school gymnasium during the autumn school festival of 2006, in the late afternoon: warm indoor light.')
+AV_FRONT_REF = ['public/assets/sprites/parts/a12f_tobacco.webp（1-2 の正面向きの店の部品。絵柄・角度・大きさの見本）', 'ground_a22_gate.png（届いた2-2 の校門の前庭の地面の絵）']
+def av_parts(rows, cols, cells, extra='', indoor=None):
+    era = indoor or 'Era: a Japanese high school on its autumn festival day in 2006. Clear, even, neutral autumn daylight.'
+    lines = '\n'.join(f'- Row {i // cols + 1}, column {i % cols + 1}: {c}' for i, c in enumerate(cells))
+    return f"""{AS_STYLE}
+
+A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The game places each part one by one on top of a ground illustration, so every part is drawn alone, complete and uncropped.
+{AS_CAM.replace(', but NOT in its sunset colors', ', but NOT in its colors')}
+Layout: a grid of {rows} rows by {cols} columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
+Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one school desk.
+{era}
+{lines}{extra}"""
+add('部品：学校の建物（正面と裏）', AV_FRONT_REF, 'parts_a22_school.png', av_parts(2, 3, [
+    'the front of a three-story concrete school building wing, seen from the FRONT: rows of large windows, the main entrance with glass doors and a shoe-locker area visible inside, colorful hand-made festival decorations (paper flowers, blank banners) hanging from the windows, about 8 steps wide.',
+    'the front of another school building wing: rows of windows, a festival poster board (blank), a drain pipe, about 8 steps wide.',
+    'the front of the music room on the ground floor of a school building: windows with a piano and music stands visible inside, a sliding wooden door left half open, a few instrument cases leaning by the door, about 8 steps wide.',
+    'the back wall of a school building seen from the FRONT: plain concrete, small high windows, drain pipes, an outdoor tap, about 8 steps wide.',
+    'a low school boundary wall of concrete with a metal fence on top, left to right, about 5 steps wide.',
+    'a hand-made school festival entrance arch: two posts wrapped in colorful paper flowers and balloons, an arch on top with a blank banner, about 6 steps wide and high enough to walk under.',
+], ' Every building faces the bottom of the image (its front is the side we see), exactly like the attached shop part. Match the attached part exactly in scale, view and style. No letters, numbers or logos anywhere.'), '校門の前庭・中庭・渡り廊下の上側に並べる。塀とアーチは校門')
+AV_PARTS_REF = ['parts_a22_school.png（上で作った学校の建物。絵柄・大きさの見本）']
+add('部品の箱：模擬店の中庭', AV_PARTS_REF, 'parts_a22_stalls.png', av_parts(3, 3, [
+    'a school festival food stall: a white pop-up tent with a takoyaki griddle on a folding table, a few paper boats of takoyaki, about 4 steps wide.',
+    'a school festival food stall: a pastel pop-up tent with a crepe hot plate and a menu board (blank), about 4 steps wide.',
+    'a school festival food stall: a striped pop-up tent with a cotton candy machine and a few bags of cotton candy hanging, about 4 steps wide.',
+    'a school festival stall: a pop-up tent with a folding table, a portable cassette radio (boombox) and a stack of hand-made flyers, about 4 steps wide.',
+    'a big old zelkova tree with autumn leaves and a round wooden bench built around its trunk, about 7 steps wide.',
+    'a grey electrical distribution box (breaker panel) on a short pole, its small door open, with a long extension power strip on the ground in front of it, about 1 step wide.',
+    'a small portable floodlight on a tripod, switched off, with a cable, about 1 step wide.',
+    'a reception tent for the festival: a folding table with a cash box, a stack of pamphlets and a hand bell, about 3 steps wide.',
+    'a free-standing notice board on legs with pinned festival pamphlets (blank) and a few small notes, about 2 steps wide.',
+], ' Match the attached parts exactly in scale, view and style. No letters, numbers or logos anywhere.'), '中庭の模擬店・大きな木の丸いベンチ（休憩所）・分電盤と投光器（仕掛け）・校門の受付と掲示板')
+add('部品の箱：駐輪場と渡り廊下', AV_PARTS_REF, 'parts_a22_bikes.png', av_parts(3, 3, [
+    'a long row of student bicycles parked in a metal rack under a thin corrugated roof, seen from the front, about 7 steps wide and 2 steps deep.',
+    'a shorter row of student bicycles in a rack under a thin roof, about 4 steps wide and 2 steps deep.',
+    'a drink vending machine with a small trash bin beside it, about 2 steps wide.',
+    'a roofed outdoor school walkway section: two thin steel posts and a flat roof, seen from the front, about 6 steps wide (the roof is translucent so the floor under it stays visible).',
+    'a few music stands and two guitar cases leaning against a wall, about 2 steps wide.',
+    'a school bench of wood and steel, about 3 steps wide.',
+    'a stack of folded cardboard signs and festival decorations, about 2 steps wide.',
+    'a tall potted plant and a fire extinguisher, about 1 step wide.',
+    'a metal shoe rack full of indoor shoes, about 3 steps wide.',
+], ' Match the attached parts exactly in scale, view and style. No letters, numbers or logos anywhere.'), '駐輪場の自転車の列・自販機（隅）、渡り廊下の屋根・音楽室の前の譜面台')
+add('部品の箱：お化け屋敷の教室', AV_PARTS_REF, 'parts_a22_haunted.png', av_parts(3, 3, [
+    'a straight wall of black curtains hung on stacked school desks, left to right, about 6 steps wide.',
+    'a shorter wall of black curtains on stacked desks, left to right, about 3 steps wide.',
+    'a single black curtain panel on a rail, drawn CLOSED, about 1 step wide (a gap in a curtain wall that is shut).',
+    'the same single black curtain panel, drawn OPEN and gathered to one side, about 1 step wide (the same gap, now open).',
+    'a reception desk for a haunted house: a school desk covered with a black cloth, a paper lantern and a small hand-drawn route map (only arrows, no letters), about 2 steps wide.',
+    'a cute paper ghost and a konnyaku hanging from a string on a fishing rod, about 1 step wide.',
+    'a fake gravestone made of cardboard and a plastic skull, about 1 step wide.',
+    'a glowing paper lantern on the floor, about 1 step wide.',
+    'the classroom blackboard wall with the black curtains pulled back at the top, about 8 steps wide (the back wall of the room).',
+], ' Match the attached parts exactly in scale, view and style. Indoors, dim purple-blue light. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school classroom turned into a haunted house for the autumn festival of 2006, dim but readable.'), '暗幕の壁と、めくれる暗幕（閉じた・開いた の2枚。仕掛け）・受付の机（順路の張り紙）')
+add('部品の箱：体育館のステージ', AV_PARTS_REF, 'parts_a22_gym.png', av_parts(2, 3, [
+    'a raised wooden school gym stage seen from the front with dark red curtains pulled to the sides, about 22 steps wide (very wide; it fills the whole top of the room).',
+    'a drum set on a small riser, about 3 steps wide.',
+    'a guitar amplifier stack and a microphone stand, about 2 steps wide.',
+    'a pair of black PA speakers on stands, about 2 steps wide.',
+    'a row of folding pipe chairs, side by side, about 2 steps wide and 7 steps deep (seen from the front).',
+    'a stack of folded gym mats with a basketball, about 2 steps wide.',
+], ' Match the attached parts exactly in scale, view and style. Warm late-afternoon indoor light and stage lights. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school gymnasium during the autumn festival of 2006, in the late afternoon.'), '体育館のステージ（ぬしの奥）・パイプいす')
+
 MANUAL_DONE = [
     '- **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）',
     '- **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）',
@@ -1910,7 +2018,7 @@ def main():
     pending = [(title, note, [it for it in items if it[2] not in DONE]) for title, note, items in ITEMS]
     pending = [p for p in pending if p[2]]
     # 今いちばん急ぐ章を上に（段階270：新しい1-1 の絵）
-    pending.sort(key=lambda p: -12 if p[0].startswith('AU.') else -11 if p[0].startswith('AS.') else -10 if p[0].startswith('AR.') else -9 if p[0].startswith('AQ.') else -8 if p[0].startswith('AP.') else -7 if p[0].startswith('AO.') else -6 if p[0].startswith('AN.') else -5 if p[0].startswith('AM.') else -4 if p[0].startswith('AL.') else -3 if p[0].startswith('AK.') else -2 if p[0].startswith('AJ.') else -1 if p[0].startswith('AI.') else 0 if p[0].startswith('AH.') else 0.5 if p[0].startswith('AG.') else 1 if p[0].startswith('AF.') else 2 if p[0].startswith('AE.') else 3)
+    pending.sort(key=lambda p: -13 if p[0].startswith('AV.') else -12 if p[0].startswith('AU.') else -11 if p[0].startswith('AS.') else -10 if p[0].startswith('AR.') else -9 if p[0].startswith('AQ.') else -8 if p[0].startswith('AP.') else -7 if p[0].startswith('AO.') else -6 if p[0].startswith('AN.') else -5 if p[0].startswith('AM.') else -4 if p[0].startswith('AL.') else -3 if p[0].startswith('AK.') else -2 if p[0].startswith('AJ.') else -1 if p[0].startswith('AI.') else 0 if p[0].startswith('AH.') else 0.5 if p[0].startswith('AG.') else 1 if p[0].startswith('AF.') else 2 if p[0].startswith('AE.') else 3)
     n_left = sum(len(items) for _, _, items in pending)
     n_done = sum(1 for _, _, items in ITEMS for it in items if it[2] in DONE)
     out = ['# 絵の「そのまま貼る一覧」', '',
