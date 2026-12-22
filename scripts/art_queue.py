@@ -1961,8 +1961,8 @@ Scale: all objects on this sheet share one consistent scale: one step (one grid 
 {era}
 {lines}{extra}"""
 add('部品：学校の建物（正面と裏）', AV_FRONT_REF, 'parts_a22_school.png', av_parts(2, 3, [
-    'the front of a three-story concrete school building wing, seen from the FRONT: rows of large windows, the main entrance with glass doors and a shoe-locker area visible inside, colorful hand-made festival decorations (paper flowers, blank banners) hanging from the windows, about 8 steps wide.',
-    'the front of another school building wing: rows of windows, a festival poster board (blank), a drain pipe, about 8 steps wide.',
+    'the front of a two-story concrete school building wing (about 5 steps tall), seen from the FRONT: rows of large windows, the main entrance with glass doors and a shoe-locker area visible inside, colorful hand-made festival decorations (paper flowers, blank banners) hanging from the windows, about 8 steps wide.',
+    'the front of another two-story school building wing (about 5 steps tall): rows of windows, a festival poster board (blank), a drain pipe, about 8 steps wide.',
     'the front of the music room on the ground floor of a school building: windows with a piano and music stands visible inside, a sliding wooden door left half open, a few instrument cases leaning by the door, about 8 steps wide.',
     'the back wall of a school building seen from the FRONT: plain concrete, small high windows, drain pipes, an outdoor tap, about 8 steps wide.',
     'a low school boundary wall of concrete with a metal fence on top, left to right, about 5 steps wide.',
