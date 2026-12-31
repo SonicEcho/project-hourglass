@@ -1949,13 +1949,15 @@ av_ground('gym', '体育館', """Scene: the floor INSIDE a high school gymnasium
 - Along the left and right sides: plain floor where rows of folding chairs will stand.
 - Warm light from the stage lights falls on the upper half of the floor.""", memo='体育館は夕方のステージの明かり。ステージ・いすは部品で置く', indoor='Era and place: inside a Japanese high school gymnasium during the autumn school festival of 2006, in the late afternoon: warm indoor light.')
 AV_FRONT_REF = ['public/assets/sprites/parts/a12f_tobacco.webp（1-2 の正面向きの店の部品。絵柄・角度・大きさの見本）', 'public/assets/maps/a22_gate_ground.webp（届いた2-2 の校門の前庭の地面の絵。明るさ・角度の見本）']
-def av_parts(rows, cols, cells, extra='', indoor=None):
+def av_parts(rows, cols, cells, extra='', indoor=None, keep_colors=True):
+    # 2枚目からは届いた2-2 の部品の一覧が見本なので、色も合わせる（1枚目だけ 1-2 の夕焼けの部品を見本にしたので、色は合わせない）
     era = indoor or 'Era: a Japanese high school on its autumn festival day in 2006. Clear, even, neutral autumn daylight.'
+    cam = AS_CAM.replace(', but NOT in its sunset colors', '' if keep_colors else ', but NOT in its colors')
     lines = '\n'.join(f'- Row {i // cols + 1}, column {i % cols + 1}: {c}' for i, c in enumerate(cells))
     return f"""{AS_STYLE}
 
 A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The game places each part one by one on top of a ground illustration, so every part is drawn alone, complete and uncropped.
-{AS_CAM.replace(', but NOT in its sunset colors', ', but NOT in its colors')}
+{cam}
 Layout: a grid of {rows} rows by {cols} columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
 Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one school desk.
 {era}
