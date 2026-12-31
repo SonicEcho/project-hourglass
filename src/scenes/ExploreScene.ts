@@ -714,20 +714,23 @@ export class ExploreScene extends Phaser.Scene {
       // 段階319：地面にじかに描く平らな物は、影より下に（影の入れ物の前に置く）
       this.drawFlatParts(world, room, shadows);
       const S = PART_SHADOW;
+      // 段階336b：昼の部屋は真下の影だけ
+      const under = room.shadows === 'under';
       for (const p of room.parts ?? []) {
         const key = `part.${p.part}`;
         if (p.walk || p.flat || !hasImage(this, key)) continue;
         const x = (p.cell[0] + p.w / 2) * T;
         const foot = (p.cell[1] + 1) * T;
         // 足もとのやわらかい影（物が地面に置かれている所）
-        const cw = Math.min(p.sw ?? p.w, p.w + S.extra) * S.width * T;
+        const cw = Math.min(p.sw ?? p.w, p.w + S.extra) * (under ? S.under.width : S.width) * T;
         const ch = (S.base + (p.d ?? 1) * S.perDepth) * T;
-        shadows.add(this.add.image(x + S.dx * T, foot - ch * S.lift, 'fx.partShadow').setDisplaySize(cw * 1.15, ch * 1.6).setTint(S.color).setAlpha(S.alpha));
+        if (under) shadows.add(this.add.image(x + (p.flip ? -1 : 1) * S.under.dx * T, foot - ch * S.under.lift, 'fx.partShadow').setDisplaySize(cw * 1.1, ch * 1.3).setTint(S.under.color).setAlpha(S.under.alpha));
+        else shadows.add(this.add.image(x + S.dx * T, foot - ch * S.lift, 'fx.partShadow').setDisplaySize(cw * 1.15, ch * 1.6).setTint(S.color).setAlpha(S.alpha));
         // 段階316b の伸びる影は、下でまとめて1枚に描く
       }
       // 段階316b（開発者：あまり改善して見えない）：夕日で伸びる影。物の形を上下に返して足もとから下へ倒し、つぶして右へずらす（左上からの夕日で、影は右下へ）。
       // 全部の部品の影を小さな絵にまとめて描き、引き伸ばして縁をぼかす（重なっても二重に濃くならない）
-      if (S.cast) {
+      if (S.cast && !under) {
         const W = this.map.cols * T;
         const H = this.map.rows * T;
         const k = S.cast.scale;

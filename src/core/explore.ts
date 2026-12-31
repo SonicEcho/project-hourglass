@@ -46,7 +46,8 @@ export interface RoomDef {
    */
   parts?: RoomPart[];
   /** 部品の足もとに影を描く（段階316。部品が地面から浮いて見えないように。新しい1-2 の部屋から） */
-  shadows?: boolean;
+  /** 'under'（段階336b。昼の部屋）：影を物の真下に小さく落とし、夕日で伸びる影は描かない */
+  shadows?: boolean | 'under';
 }
 
 /** 部屋の部品（段階273） */

@@ -59,6 +59,16 @@ describe('新しい2-2 の6部屋（段階336）', () => {
     expect(reach.a22h_gym.has(`${area.boss.cell[0]},${area.boss.cell[1]}`)).toBe(true);
   });
 
+  it('昼の部屋なので、影は物の真下だけ（段階336b）。2-1 は夕方の伸びる影のまま', () => {
+    for (const r of area.rooms) expect(r.shadows).toBe('under');
+    for (const r of AREAS.a21.rooms) expect(r.shadows).toBe(true);
+  });
+
+  it('小物は人の背丈に合わせた大きさ（段階336b）：机・ベンチ・自販機などは絵の幅 2 マスまで', () => {
+    const small = ['a22s_breaker', 'a22s_light', 'a22s_board', 'a22k_bench', 'a22k_vending', 'a22k_stands', 'a22k_shoes', 'a22k_plant', 'a22k_signs', 'a22h_reception', 'a22h_ghost', 'a22h_props', 'a22g_speakers', 'a22g_chairs', 'a22g_mats'];
+    for (const r of area.rooms) for (const p of r.parts ?? []) if (small.includes(p.part)) expect(p.sw ?? p.w, `${r.id} ${p.part}`).toBeLessThanOrEqual(2);
+  });
+
   it('読む絵がすべて台帳にある', () => {
     const ids = new Set(ASSETS.map((a) => a.id));
     for (const id of A22_REWORK_IMAGES) expect(ids.has(id), id).toBe(true);

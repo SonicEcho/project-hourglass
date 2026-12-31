@@ -46,6 +46,8 @@ export const PART_SHADOW = {
   color: 0x24120a, alpha: 0.45, width: 0.96, extra: 0.7, base: 0.4, perDepth: 0.25, dx: 0.3, lift: -0.05,
   /** 段階316b（開発者：あまり改善して見えない）：夕日で伸びる影。物の形を上下に返して足もとから下へ倒し、高さを squash 倍につぶし、右へ dx マスずらす。sink は足もとの線より上へ食いこませる量（マス）。scale は影をまとめて描く小さな絵の縮み方（小さいほど縁がぼける） */
   cast: { alpha: 0.45, squash: 0.6, dx: 0.9, sink: 0.15, scale: 0.06 },
+  /** 段階336b（開発者：小物が浮いて見える）：昼の部屋（shadows: 'under'。新しい2-2）の影。物の真下に、少し濃く小さく。伸びる影は描かない */
+  under: { color: 0x2a2420, alpha: 0.5, width: 0.9, dx: 0, lift: 0.25 },
 };
 /** 仲間が1マス歩く時間（ミリ秒） */
 export const AREA_STEP_MS = 140;

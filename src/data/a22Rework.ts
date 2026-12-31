@@ -38,9 +38,9 @@ export const A22_GATE_PARTS: RoomPart[] = [
   { part: 'a22f_entrance', cell: [0, 6], w: 10, d: 2, sw: 10 },
   { part: 'a22f_wing', cell: [14, 6], w: 10, d: 2, sw: 10 },
   // 受付のテントと案内の掲示板（りくのメモ）
-  { part: 'a22s_reception', cell: [7, 9], w: 3, sw: 3.2 },
-  { part: 'a22s_board', cell: [3, 14], w: 2, sw: 2.2 },
-  { part: 'a22k_plant', cell: [21, 7], w: 1, sw: 1 },
+  { part: 'a22s_reception', cell: [7, 9], w: 3, sw: 2.6 },
+  { part: 'a22s_board', cell: [3, 14], w: 2, sw: 1.6 },
+  { part: 'a22k_plant', cell: [21, 7], w: 1, sw: 0.75 },
   // 下：手作りのアーチ（下をくぐれる。奥行き 0 で足もとをふさがず、アーチより上にいると柱の後ろに隠れる）と、左右の塀
   { part: 'a22g_arch', cell: [8, 18], w: 8, d: 0, sw: 8 },
   ...fenceRow(2, -1, 18),
@@ -58,16 +58,16 @@ export const A22_COURT_PARTS: RoomPart[] = [
   { part: 'a22f_wing', cell: [0, 4], w: 10, d: 2, sw: 10, flip: true },
   { part: 'a22f_wing', cell: [14, 4], w: 10, d: 2, sw: 10 },
   // 模擬店：左上たこ焼き・右上クレープ・左下綿あめ・右下ラジカセ（呼びこみの曲）
-  { part: 'a22s_takoyaki', cell: [2, 7], w: 4, d: 2, sw: 4.4 },
-  { part: 'a22s_crepe', cell: [18, 7], w: 4, d: 2, sw: 4.4 },
-  { part: 'a22s_cotton', cell: [2, 16], w: 4, d: 2, sw: 4.4 },
-  { part: 'a22s_radio', cell: [18, 16], w: 4, d: 2, sw: 4.4 },
+  { part: 'a22s_takoyaki', cell: [2, 7], w: 4, d: 2, sw: 3.2 },
+  { part: 'a22s_crepe', cell: [18, 7], w: 4, d: 2, sw: 3.2 },
+  { part: 'a22s_cotton', cell: [2, 16], w: 4, d: 2, sw: 3.2 },
+  { part: 'a22s_radio', cell: [18, 16], w: 4, d: 2, sw: 3.2 },
   // 真ん中：大きな木と丸いベンチ
   { part: 'a22s_tree', cell: [9, 13], w: 6, d: 3, sw: 7.4 },
   // 左上：分電盤と延長コード。暗い通路の入口に投光器（消えている）
-  { part: 'a22s_breaker', cell: [1, 5], w: 1, sw: 1.3 },
-  { part: 'a22s_light', cell: [1, 9], w: 1, sw: 1.1 },
-  { part: 'a22k_signs', cell: [21, 12], w: 1, sw: 1.8 },
+  { part: 'a22s_breaker', cell: [1, 5], w: 1, sw: 0.85 },
+  { part: 'a22s_light', cell: [1, 9], w: 1, sw: 0.8 },
+  { part: 'a22k_signs', cell: [21, 12], w: 1, sw: 1.2 },
   // 下：左右の塀（足もと 19 行）。道（10〜13 列）はあける
   ...fenceRow(2, 0, 19),
   ...fenceRow(2, 14, 19),
@@ -82,14 +82,14 @@ export const A22_BIKES_PARTS: RoomPart[] = [
   // 上：校舎の裏の壁（足もと 2 行）
   ...[-1, 4, 9, 14, 19].map((c, i): RoomPart => ({ part: 'a22b_back', cell: [c, 2], w: 5, d: 1, sw: 5.2, ...(i % 2 ? { flip: true } : {}) })),
   // 自転車の列（地面の絵の白線の所）。真ん中の右は短い列で、右にすき間
-  { part: 'a22k_bikes_long', cell: [3, 7], w: 8, d: 2, sw: 8.4 },
-  { part: 'a22k_bikes_long', cell: [13, 7], w: 8, d: 2, sw: 8.4 },
-  { part: 'a22k_bikes_long', cell: [3, 11], w: 8, d: 2, sw: 8.4 },
-  { part: 'a22k_bikes_short', cell: [13, 11], w: 4, d: 2, sw: 4.4 },
-  { part: 'a22k_bikes_long', cell: [3, 15], w: 8, d: 2, sw: 8.4 },
-  { part: 'a22k_bikes_long', cell: [13, 15], w: 8, d: 2, sw: 8.4 },
+  { part: 'a22k_bikes_long', cell: [3, 7], w: 8, d: 2, sw: 7 },
+  { part: 'a22k_bikes_long', cell: [13, 7], w: 8, d: 2, sw: 7 },
+  { part: 'a22k_bikes_long', cell: [3, 11], w: 8, d: 2, sw: 7 },
+  { part: 'a22k_bikes_short', cell: [13, 11], w: 4, d: 2, sw: 3.6 },
+  { part: 'a22k_bikes_long', cell: [3, 15], w: 8, d: 2, sw: 7 },
+  { part: 'a22k_bikes_long', cell: [13, 15], w: 8, d: 2, sw: 7 },
   // 左下：自販機
-  { part: 'a22k_vending', cell: [1, 18], w: 2, sw: 2 },
+  { part: 'a22k_vending', cell: [1, 18], w: 2, sw: 1.6 },
   // 下：塀（足もと 21 行）
   ...fenceRow(5, -1, 21),
 ];
@@ -104,26 +104,36 @@ export const A22_CORRIDOR_PARTS: RoomPart[] = [
   { part: 'a22f_music', cell: [0, 3], w: 10, d: 2, sw: 10 },
   { part: 'a22f_wing', cell: [14, 3], w: 10, d: 2, sw: 10, flip: true },
   // 音楽室の前：譜面台とギターケース、ベンチ（休憩所の予定）、靴箱
-  { part: 'a22k_stands', cell: [6, 4], w: 2, sw: 2.6 },
-  { part: 'a22k_bench', cell: [2, 4], w: 3, sw: 3.1 },
-  { part: 'a22k_shoes', cell: [19, 4], w: 3, sw: 3.1 },
-  { part: 'a22k_plant', cell: [14, 8], w: 1, sw: 1 },
-  { part: 'a22k_signs', cell: [9, 18], w: 1, sw: 1.8 },
+  { part: 'a22k_stands', cell: [6, 4], w: 2, sw: 1.8 },
+  { part: 'a22k_bench', cell: [2, 4], w: 2, sw: 1.8 },
+  { part: 'a22k_shoes', cell: [19, 4], w: 2, sw: 1.7 },
+  { part: 'a22k_plant', cell: [14, 8], w: 1, sw: 0.75 },
+  { part: 'a22k_signs', cell: [9, 18], w: 1, sw: 1.2 },
 ];
 
-/** 暗幕の壁（横）：c0〜c1 列・row 行。6 マスまでの長い暗幕を並べ、3 マス以下は短い暗幕 */
+/**
+ * 暗幕の壁（横）：c0〜c1 列・row 行。机は人の肩幅より狭い（半マスほど）ので、机6つの長い暗幕の絵を3マスに収めて並べる
+ * （段階336b。1マスに机1つだと、壁の高さが人の倍近くになった）。端の1〜2マスは机3つの短い暗幕
+ */
 function curtainRow(c0: number, c1: number, row: number): RoomPart[] {
   const out: RoomPart[] = [];
   for (let c = c0, i = 0; c <= c1; i++) {
     const left = c1 - c + 1;
-    const w = left <= 6 ? left : left - 6 >= 3 ? 6 : left - 3;
-    out.push({ part: w <= 3 ? 'a22h_curtain_short' : 'a22h_curtain_long', cell: [c, row], w, d: 1, sw: w * 1.05, ...(i % 2 ? { flip: true } : {}) });
+    const w = left >= 3 ? 3 : left;
+    out.push({ part: w === 3 ? 'a22h_curtain_long' : 'a22h_curtain_short', cell: [c, row], w, d: 1, sw: w === 3 ? 3.1 : w * 0.75 + 0.1, ...(i % 2 ? { flip: true } : {}) });
     c += w;
   }
   return out;
 }
-/** 暗幕の壁（縦）：col 列・r0〜r1 行。絵の高さが奥行き＋1.2 マスほどになる幅で描く */
-const curtainCol = (col: number, r0: number, r1: number): RoomPart => ({ part: 'a22h_curtain_side', cell: [col, r1], w: 1, d: r1 - r0 + 1, sw: (r1 - r0 + 2.2) / 1.92 });
+/**
+ * 暗幕の壁（縦）：col 列・r0〜r1 行。縦向きの暗幕の絵を、2行ごとに奥から手前へ重ねて並べる
+ * （段階336b。1枚を奥行きいっぱいに引きのばすと、幅が人の倍になった）
+ */
+const curtainCol = (col: number, r0: number, r1: number): RoomPart[] =>
+  Array.from({ length: Math.ceil((r1 - r0 + 1) / 2) }, (_, i): RoomPart => {
+    const foot = Math.min(r1, r0 + i * 2 + 1);
+    return { part: 'a22h_curtain_side', cell: [col, foot], w: 1, d: foot - (r0 + i * 2) + 1, sw: 1.3 };
+  });
 
 /**
  * お化け屋敷の教室（中は暗い）：左（11〜13 行）から入る。床は 3〜19 行。机と暗幕の壁で区切った迷路。
@@ -135,23 +145,23 @@ const CLASS_GROUND = ground(24, 24, [...span(3, 19, 1, 22), ...span(11, 13, 0, 0
 export const A22_CURTAIN_GAPS: [number, number][] = [[8, 5], [16, 7], [5, 9], [14, 9], [4, 15], [12, 18]];
 export const A22_CLASS_PARTS: RoomPart[] = [
   // 奥（上）の壁：黒板と、暗幕
-  { part: 'a22h_curtain_long', cell: [1, 2], w: 7, d: 1, sw: 7.2 },
-  { part: 'a22h_blackboard', cell: [8, 2], w: 8, d: 1, sw: 8 },
-  { part: 'a22h_curtain_long', cell: [16, 2], w: 7, d: 1, sw: 7.2, flip: true },
+  ...curtainRow(1, 7, 2),
+  { part: 'a22h_blackboard', cell: [8, 2], w: 8, d: 1, sw: 6.4 },
+  ...curtainRow(16, 22, 2),
   // 迷路の暗幕の壁（地面の絵の暗い線の所）
-  curtainCol(8, 3, 4), curtainCol(8, 6, 8),
-  curtainCol(16, 3, 6), curtainCol(16, 8, 8),
+  ...curtainCol(8, 3, 4), ...curtainCol(8, 6, 8),
+  ...curtainCol(16, 3, 6), ...curtainCol(16, 8, 8),
   ...curtainRow(1, 4, 9), ...curtainRow(6, 13, 9), ...curtainRow(15, 16, 9),
   ...curtainRow(1, 3, 15), ...curtainRow(5, 19, 15),
-  curtainCol(12, 16, 17), curtainCol(12, 19, 19),
+  ...curtainCol(12, 16, 17), ...curtainCol(12, 19, 19),
   // 横の壁のすき間には、開いた暗幕（歩ける飾り）
-  ...A22_CURTAIN_GAPS.filter(([, r]) => r === 9 || r === 15).map(([c, r]): RoomPart => ({ part: 'a22h_curtain_open', cell: [c, r], w: 1, sw: 1.1, walk: true })),
+  ...A22_CURTAIN_GAPS.filter(([, r]) => r === 9 || r === 15).map(([c, r]): RoomPart => ({ part: 'a22h_curtain_open', cell: [c, r], w: 1, sw: 0.9, walk: true })),
   // 受付の机（入口の上）・おばけ・墓石
-  { part: 'a22h_reception', cell: [1, 10], w: 2, sw: 2.4 },
-  { part: 'a22h_ghost', cell: [4, 5], w: 1, sw: 1.2 },
-  { part: 'a22h_ghost', cell: [19, 12], w: 1, sw: 1.2, flip: true },
-  { part: 'a22h_props', cell: [9, 4], w: 2, sw: 2.2 },
-  { part: 'a22h_props', cell: [20, 19], w: 2, sw: 2.2, flip: true },
+  { part: 'a22h_reception', cell: [1, 10], w: 2, sw: 1.7 },
+  { part: 'a22h_ghost', cell: [4, 5], w: 1, sw: 0.9 },
+  { part: 'a22h_ghost', cell: [19, 12], w: 1, sw: 0.9, flip: true },
+  { part: 'a22h_props', cell: [9, 4], w: 2, sw: 1.5 },
+  { part: 'a22h_props', cell: [20, 19], w: 2, sw: 1.5, flip: true },
 ];
 
 /**
@@ -163,14 +173,14 @@ export const A22_GYM_PARTS: RoomPart[] = [
   // ステージ（足もと 5 行。床より上は通れない）と、その上の楽器
   { part: 'a22g_stage', cell: [1, 5], w: 22, d: 4, sw: 22 },
   // ステージの前の左右にスピーカー（ドラムとアンプは、ステージの絵の上に重ねる飾り A22_DECOR）
-  { part: 'a22g_speakers', cell: [1, 7], w: 2, sw: 2.6 },
-  { part: 'a22g_speakers', cell: [21, 7], w: 2, sw: 2.6, flip: true },
-  // 左右のパイプいす
-  { part: 'a22g_chairs', cell: [1, 11], w: 2, d: 3, sw: 2.6 },
-  { part: 'a22g_chairs', cell: [1, 15], w: 2, d: 3, sw: 2.6 },
-  { part: 'a22g_chairs', cell: [21, 11], w: 2, d: 3, sw: 2.6, flip: true },
-  { part: 'a22g_chairs', cell: [21, 15], w: 2, d: 3, sw: 2.6, flip: true },
-  { part: 'a22g_mats', cell: [20, 19], w: 3, sw: 2.6 },
+  { part: 'a22g_speakers', cell: [1, 7], w: 2, sw: 1.7 },
+  { part: 'a22g_speakers', cell: [21, 7], w: 2, sw: 1.7, flip: true },
+  // 左右のパイプいす（2列×6脚の絵を、縦に2つずつ）
+  ...[11, 15].flatMap((r): RoomPart[] => [
+    { part: 'a22g_chairs', cell: [1, r], w: 2, d: 3, sw: 1.7 },
+    { part: 'a22g_chairs', cell: [21, r], w: 2, d: 3, sw: 1.7, flip: true },
+  ]),
+  { part: 'a22g_mats', cell: [20, 19], w: 2, sw: 1.9 },
 ];
 
 /**
@@ -178,15 +188,15 @@ export const A22_GYM_PARTS: RoomPart[] = [
  * 部品にするとステージの絵の後ろに隠れてしまう（足もとの行がステージより上のため）
  */
 export const A22_DECOR: { room: string; image: string; x: number; y: number; w: number }[] = [
-  { room: 'a22h_gym', image: 'part.a22g_drums', x: 9.5, y: -0.1, w: 4 },
-  { room: 'a22h_gym', image: 'part.a22g_amp', x: 14.6, y: 1.1, w: 2.4 },
+  { room: 'a22h_gym', image: 'part.a22g_drums', x: 10.1, y: 0.8, w: 2.8 },
+  { room: 'a22h_gym', image: 'part.a22g_amp', x: 14.6, y: 1.8, w: 1.6 },
 ];
 
 // 部屋どうしの出入口（幅が違う出入口は、並びの割合で合わせて出る。core の passDoor）
 const room22 = (id: string, layout: string[], parts: RoomPart[], image: string, doors: Partial<Record<RoomDef['exits'][number], [number, number]>>): RoomDef => {
   const exits = Object.keys(doors) as RoomDef['exits'];
   return {
-    id, layout: composeLayout(layout, parts), exits, era: 'heisei_mid', image, parts, shadows: true,
+    id, layout: composeLayout(layout, parts), exits, era: 'heisei_mid', image, parts, shadows: 'under',
     exitAt: Object.fromEntries(exits.map((k) => [k, doors[k]![0]])), exitWidth: Object.fromEntries(exits.map((k) => [k, doors[k]![1]])),
   };
 };
