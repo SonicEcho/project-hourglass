@@ -25,7 +25,7 @@
 
 - 添付：`parts_a22_school.png（届いた学校の建物の部品の一覧。絵柄・大きさの見本）`
 - 保存名：`parts_a22_haunted.png`
-- メモ：暗幕の壁と、めくれる暗幕（閉じた・開いた の2枚。仕掛け）・受付の机（順路の張り紙）
+- メモ：暗幕の壁（横向き2つ・縦向き1つ）と、めくれる暗幕（閉じた・開いた の2枚。仕掛け）・受付の机（順路の張り紙）
 
 ```
 Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.
@@ -41,8 +41,8 @@ Era: inside a Japanese high school classroom turned into a haunted house for the
 - Row 2, column 1: the same single black curtain panel, drawn OPEN and gathered to one side, about 1 step wide (the same gap, now open).
 - Row 2, column 2: a reception desk for a haunted house: a school desk covered with a black cloth, a paper lantern and a small hand-drawn route map (only arrows, no letters), about 2 steps wide.
 - Row 2, column 3: a cute paper ghost and a konnyaku hanging from a string on a fishing rod, about 1 step wide.
-- Row 3, column 1: a fake gravestone made of cardboard and a plastic skull, about 1 step wide.
-- Row 3, column 2: a glowing paper lantern on the floor, about 1 step wide.
+- Row 3, column 1: a wall of black curtains on stacked school desks running from the BACK to the FRONT of the room (so from this view it is a narrow strip going up the picture: we see its top edge and its short front end), about 1 step wide and 5 steps deep.
+- Row 3, column 2: a small group of haunted house props on the floor: a fake gravestone made of cardboard, a plastic skull and a glowing paper lantern, about 2 steps wide.
 - Row 3, column 3: the classroom blackboard wall with the black curtains pulled back at the top, about 8 steps wide (the back wall of the room). Match the attached parts exactly in scale, view and style. Indoors, dim purple-blue light. No letters, numbers or logos anywhere.
 ```
 

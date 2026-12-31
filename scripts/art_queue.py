@@ -2000,10 +2000,10 @@ add('部品の箱：お化け屋敷の教室', AV_PARTS_REF, 'parts_a22_haunted.
     'the same single black curtain panel, drawn OPEN and gathered to one side, about 1 step wide (the same gap, now open).',
     'a reception desk for a haunted house: a school desk covered with a black cloth, a paper lantern and a small hand-drawn route map (only arrows, no letters), about 2 steps wide.',
     'a cute paper ghost and a konnyaku hanging from a string on a fishing rod, about 1 step wide.',
-    'a fake gravestone made of cardboard and a plastic skull, about 1 step wide.',
-    'a glowing paper lantern on the floor, about 1 step wide.',
+    'a wall of black curtains on stacked school desks running from the BACK to the FRONT of the room (so from this view it is a narrow strip going up the picture: we see its top edge and its short front end), about 1 step wide and 5 steps deep.',
+    'a small group of haunted house props on the floor: a fake gravestone made of cardboard, a plastic skull and a glowing paper lantern, about 2 steps wide.',
     'the classroom blackboard wall with the black curtains pulled back at the top, about 8 steps wide (the back wall of the room).',
-], ' Match the attached parts exactly in scale, view and style. Indoors, dim purple-blue light. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school classroom turned into a haunted house for the autumn festival of 2006, dim but readable.'), '暗幕の壁と、めくれる暗幕（閉じた・開いた の2枚。仕掛け）・受付の机（順路の張り紙）')
+], ' Match the attached parts exactly in scale, view and style. Indoors, dim purple-blue light. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school classroom turned into a haunted house for the autumn festival of 2006, dim but readable.'), '暗幕の壁（横向き2つ・縦向き1つ）と、めくれる暗幕（閉じた・開いた の2枚。仕掛け）・受付の机（順路の張り紙）')
 add('部品の箱：体育館のステージ', AV_PARTS_REF, 'parts_a22_gym.png', av_parts(2, 3, [
     'a raised wooden school gym stage seen from the front with dark red curtains pulled to the sides, about 22 steps wide (very wide; it fills the whole top of the room).',
     'a drum set on a small riser, about 3 steps wide.',
