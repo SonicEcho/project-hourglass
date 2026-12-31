@@ -2,6 +2,8 @@
 export * from './a11Rework';
 export * from './a12Rework';
 export * from './a21Rework';
+// 段階336：新しい2-2（デバッグの切り替えで試す。AREAS.a22 は今の 2-2 のまま）
+export * from './a22Rework';
 export * from './constants';
 export * from './characters';
 export * from './cards';

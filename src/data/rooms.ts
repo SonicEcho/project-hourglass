@@ -2892,6 +2892,13 @@ export const ROOM_NAMES: Record<string, string> = {
   a21h_yard: '雪の資材置き場',
   a21h_gate: '工場の門',
   a21h_factory: '工場の中',
+  // 段階336：新しい2-2の試しの部屋（src/data/a22Rework.ts）
+  a22h_gate: '校門の前庭',
+  a22h_court: '模擬店の中庭',
+  a22h_bikes: '駐輪場',
+  a22h_corridor: '渡り廊下',
+  a22h_class: 'お化け屋敷の教室',
+  a22h_gym: '体育館',
   fest_backyard: '屋台の裏',
   festival_night: '縁日の広場',
   fest_east: '東の屋台',
