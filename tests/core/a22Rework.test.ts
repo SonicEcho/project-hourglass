@@ -65,8 +65,14 @@ describe('新しい2-2 の6部屋（段階336）', () => {
   });
 
   it('小物は人の背丈に合わせた大きさ（段階336b）：机・ベンチ・自販機などは絵の幅 2 マスまで', () => {
-    const small = ['a22s_breaker', 'a22s_light', 'a22s_board', 'a22k_bench', 'a22k_vending', 'a22k_stands', 'a22k_shoes', 'a22k_plant', 'a22k_signs', 'a22h_reception', 'a22h_ghost', 'a22h_props', 'a22g_speakers', 'a22g_chairs', 'a22g_mats'];
+    const small = ['a22s_breaker', 'a22s_light', 'a22s_board', 'a22k_bench', 'a22k_vending', 'a22k_stands', 'a22k_shoes', 'a22k_plant', 'a22k_signs', 'a22h_reception', 'a22h_ghost', 'a22h_props', 'a22g_speakers', 'a22g_mats'];
     for (const r of area.rooms) for (const p of r.parts ?? []) if (small.includes(p.part)) expect(p.sw ?? p.w, `${r.id} ${p.part}`).toBeLessThanOrEqual(2);
+  });
+
+  it('奥へ向かう暗幕の壁は、天板が奥へ続く形の組み立てた絵（段階336d）。机を上へ積み上げた縦向きの絵は使わない', () => {
+    const parts = area.rooms.find((r) => r.id === 'a22h_class')!.parts ?? [];
+    expect(parts.some((p) => p.part === 'a22h_curtain_side')).toBe(false);
+    for (const p of parts.filter((p) => p.part.startsWith('a22h_curtain_col'))) expect(p.part).toBe(`a22h_curtain_col${p.d}`);
   });
 
   it('読む絵がすべて台帳にある', () => {

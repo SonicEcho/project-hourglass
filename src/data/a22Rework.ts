@@ -126,14 +126,17 @@ function curtainRow(c0: number, c1: number, row: number): RoomPart[] {
   return out;
 }
 /**
- * 暗幕の壁（縦）：col 列・r0〜r1 行。縦向きの暗幕の絵を、2行ごとに奥から手前へ重ねて並べる
- * （段階336b。1枚を奥行きいっぱいに引きのばすと、幅が人の倍になった）
+ * 暗幕の壁（縦）：col 列・r0〜r1 行。奥へ続く机の天板の帯と、手前の端の暗幕の面だけの絵（scripts/a22_curtain_col.py で、短い暗幕の絵から組み立てた）。
+ * 段階336d（開発者：縦に机を並べた所が視点の角度と合わない）：届いた縦向きの絵は机を上へ積み上げた形だったので使わない。幅は机1つ（0.55マス）
  */
-const curtainCol = (col: number, r0: number, r1: number): RoomPart[] =>
-  Array.from({ length: Math.ceil((r1 - r0 + 1) / 2) }, (_, i): RoomPart => {
-    const foot = Math.min(r1, r0 + i * 2 + 1);
-    return { part: 'a22h_curtain_side', cell: [col, foot], w: 1, d: foot - (r0 + i * 2) + 1, sw: 1.3 };
-  });
+const curtainCol = (col: number, r0: number, r1: number): RoomPart[] => {
+  const out: RoomPart[] = [];
+  for (let r = r0; r <= r1; r += 4) {
+    const foot = Math.min(r1, r + 3);
+    out.push({ part: `a22h_curtain_col${foot - r + 1}`, cell: [col, foot], w: 1, d: foot - r + 1, sw: 0.55 });
+  }
+  return out;
+};
 
 /**
  * お化け屋敷の教室（中は暗い）：左（11〜13 行）から入る。床は 3〜19 行。机と暗幕の壁で区切った迷路。
@@ -175,11 +178,7 @@ export const A22_GYM_PARTS: RoomPart[] = [
   // ステージの前の左右にスピーカー（ドラムとアンプは、ステージの絵の上に重ねる飾り A22_DECOR）
   { part: 'a22g_speakers', cell: [1, 7], w: 2, sw: 1.7 },
   { part: 'a22g_speakers', cell: [21, 7], w: 2, sw: 1.7, flip: true },
-  // 左右のパイプいす（2列×6脚の絵を、縦に2つずつ）
-  ...[11, 15].flatMap((r): RoomPart[] => [
-    { part: 'a22g_chairs', cell: [1, r], w: 2, d: 3, sw: 1.7 },
-    { part: 'a22g_chairs', cell: [21, r], w: 2, d: 3, sw: 1.7, flip: true },
-  ]),
+  // 左右のパイプいすは、奥へ並ぶ列の絵が見下ろしの角度と合わなかったので、描き直した絵が届くまで置かない（段階336d）
   { part: 'a22g_mats', cell: [20, 19], w: 2, sw: 1.9 },
 ];
 
