@@ -39,6 +39,11 @@ if net > 0:
 if '--gaps' in sys.argv:
     white = ndimage.binary_opening((mn >= 244) & (sat < 10), iterations=2)
     alpha[white] = 0
+# --floor：脚の間から見える床（いすの下など、絵の下半分の明るい所）も抜く
+if '--floor' in sys.argv:
+    fl = np.zeros_like(bgish)
+    fl[int(mn.shape[0] * 0.5):] = True
+    alpha[fl & (mn >= 185) & (sat < 40)] = 0
 # 小さな島（抜け残りのごみ）を消す
 lab2, n2 = ndimage.label(alpha > 0)
 if n2 > 1:

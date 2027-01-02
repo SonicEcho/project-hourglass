@@ -1,6 +1,6 @@
 # 絵の「そのまま貼る一覧」
 
-**まだの絵：70 枚**（済んだ絵 463 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
+**まだの絵：70 枚**（済んだ絵 464 枚は、いちばん下に名前だけ）。上から順に作る。**1つの枠が1枚**。
 
 - 枠の中の文を全部コピーして、ChatGPT に貼る。「添付」に書いたファイルを一緒に送る（リポジトリの中の場所。スマホなら GitHub の画面から保存して添付）
 - できた絵は「保存名」の名前で保存して、まとめて Claude に送る（Claude は、立ち絵の背景を抜いた後に `scripts/shrink_portraits.py` で縮め、差分は `scripts/portrait_parts.py` で作る）。切り抜き・縮小・台帳への記入・ゲームへのつなぎは Claude がする
@@ -21,11 +21,11 @@
 
 新しい2-1 に続いて、部屋の作り方の型（`docs/design/explore.md` の 2-7）で作る区画（`docs/milestones/M3_explore_feel.md` の 19.）。時代は平成18年（2006年）の秋、高校の文化祭の一日。1-2・2-1 と同じく、地面の絵には建物も屋根も描かず（平らな地面だけ）、建物・テント・機材はすべて部品で頼む。晩ごとに朝・昼・夕方と時刻が変わるので、秋の晴れた日のくせのない明るさで頼み、時刻の色はゲームで重ねる（お化け屋敷の教室は暗幕で暗い室内、体育館は夕方の室内の明かり）。添付の作りの下書きは `docs/sketches/a22_v1/<部屋>_plan.png`（全体の図は `plan.png`）。上から順に作る（1枚目が届いたら、2枚目からはその絵も添付すると、そろいやすい）
 
-#### 1. 部品の箱：体育館のパイプいす（並べ直し）
+#### 1. 部品の箱：奥へ続く暗幕の壁（描き直し）
 
-- 添付：`parts_a22_gym_ref.png（届いた体育館の部品の一覧から、角度の合わないパイプいすを白で消したもの。絵柄・大きさ・色の見本）`
-- 保存名：`parts_a22_chairs.png`
-- メモ：段階336d：前のパイプいす（奥へ7脚の列）は、いすを上へ積み上げた形で見下ろしの角度と合わなかった。ステージへ向いた横の列（背もたれが見える）で頼み直す
+- 添付：`parts_a22_haunted_ref.png（届いたお化け屋敷の部品の一覧から、積み上げた形の縦の壁を白で消したもの。絵柄・大きさ・色の見本）`、`docs/sketches/a22_v1/curtain_col_guide.png（形の手本の図。左が今の横の壁、右が頼む縦の壁の見え方）`
+- 保存名：`parts_a22_curtain_col.png`
+- メモ：段階336e：前の縦向きの暗幕の壁は机を上へ積み上げた形で届き、組み立てた絵（天板を並べた形）も違和感があった。形の手本の図と、積み上げた絵を消した見本を添付し、「横の壁を90度回したもの」「塔・積み上げ・階段ではない」とはっきり書いて頼み直す
 
 ```
 Anime-style illustration for a Japanese story-driven RPG. Clean line art, soft cel shading with gentle watercolor-like lighting, nostalgic and emotional mood. No text, no watermark, no signature.
@@ -34,9 +34,9 @@ A sheet of separate map objects (parts) for a top-down 2D RPG map on mobile. The
 Camera: ONE consistent three-quarter top-down view, exactly the same as the attached map illustration: the camera looks down at about 50 degrees from the bottom of the image, every object shows its top and its front side (the side facing the bottom of the image), vertical edges stay vertical, no wide-angle distortion. Match the attached illustration in art style, scale and camera angle.
 Layout: a grid of 1 rows by 2 columns on a plain pure white background, every cell the same size, one object centered in each cell with clear white space around it. Objects never touch each other or the cell edges. No ground under the objects except a small soft contact shadow directly beneath each one. No people, no letters or numbers anywhere.
 Scale: all objects on this sheet share one consistent scale: one step (one grid square of the map) is about one person's shoulder width, about the size of one school desk.
-Era: inside a Japanese high school gymnasium during the autumn festival of 2006, in the late afternoon.
-- Row 1, column 1: ONE straight horizontal row of 6 folding pipe chairs standing side by side from left to right, all facing AWAY from the viewer toward the top of the image (the stage is at the top), so we see the BACK of every chair and a little of each seat behind it. All chairs stand on the same floor line; nothing is stacked upward. About 4 steps wide.
-- Row 1, column 2: the same kind of row but only 3 folding pipe chairs side by side, facing away from the viewer toward the top of the image (we see their backs), about 2 steps wide. The chairs face the stage at the top, in the same camera view as the attached parts (from slightly above and behind the chairs). Match the attached parts exactly in scale, view and style. Warm late-afternoon indoor light. No letters, numbers or logos anywhere.
+Era: inside a Japanese high school classroom turned into a haunted house for the autumn festival of 2006, dim but readable.
+- Row 1, column 1: a wall of school desks covered with black curtains that runs straight AWAY from the viewer, from the bottom of the picture toward the top. It is exactly the same wall as the attached long curtain wall (desks with a black curtain hung on the front), only turned 90 degrees. Because the camera looks down from the front, it appears as ONE NARROW VERTICAL BAND, exactly like the right shape in the attached sketch: we look down on the wooden desk tops, lined up one behind another in a single file going up the picture (8 desk tops, each a flat wooden rectangle seen from above, all at the SAME height above the floor), and ONLY at the lower end do we see a front face: one desk width of black curtain hanging straight down to the floor, with the desk legs at the bottom. Along the left and right edges of the band only a very thin sliver of black curtain is visible. About half a step wide and 4 steps long.
+- Row 1, column 2: the same kind of wall but shorter: 4 desk tops in a single file going up the picture, with the black curtain front face only at the lower end, exactly like the right shape in the attached sketch but half as long. About half a step wide and 2 steps long. This is NOT a tower, NOT a stack and NOT a staircase: the desks do not rise toward the top of the picture and do not overlap each other like stacked boxes; the far desks are simply farther away on the same flat floor, so their tops continue upward as one flat band. Use the attached sketch only for the shape, and the attached parts for the art style, colors and desk size (the band is exactly one desk wide, the same desk width as in the attached long curtain wall). Match the attached parts exactly in scale, view and style. Indoors, dim purple-blue light. No letters, numbers or logos anywhere.
 ```
 
 ### AR. 新しい1-2：地面の絵6枚と、昭和の商店街の部品の箱3枚（段階306）
@@ -1169,6 +1169,6 @@ Change only the mouth: close it gently into a soft closed-lip smile that keeps t
 - **AS. 新しい2-1：地面の絵6枚と、町工場・銭湯・雪の路地の部品5枚（段階328）**（11 枚）：地面の絵：路地の入口、地面の絵：銭湯の前、地面の絵：銭湯の裏、地面の絵：雪の資材置き場、地面の絵：工場の門（16×16の部屋）、地面の絵：工場の中、部品：正面向きの建物（八百屋・煙草屋・町工場・銭湯）、部品：通りの手前の並び（家の裏。雪）、部品の箱：銭湯の裏・資材置き場・工場の門、部品の箱：工場の中、部品の箱：雪の路地の小物
 - **AT. 新しい2-1：通行人と話せる人の二頭身、思い出の一枚（段階332）**（7 枚）：通行人の二頭身：昭和44年の冬の町工場の路地（2-1）、2-1 の写しの人の二頭身（寿美・敏夫・八百屋の子ども）、思い出の一枚（2-1）：雪の路地を駆ける、思い出の一枚（2-1）：番台の窓、思い出の一枚（2-1）：布にくるんだ湯たんぽ、思い出の一枚（2-1）：作業台のルーペ、思い出の一枚（2-1）：最後の一枚
 - **AU. 新しい2-1：工場の正面（扉が開いた）（2026-12-09）**（1 枚）：部品：工場の正面（扉が開いた）
-- **AV. 新しい2-2：地面の絵6枚と、学校・模擬店・文化祭の部品5枚（段階335）**（11 枚）：地面の絵：校門の前庭、地面の絵：模擬店の中庭、地面の絵：駐輪場、地面の絵：渡り廊下と音楽室の前、地面の絵：お化け屋敷の教室、地面の絵：体育館、部品：学校の建物（正面と裏）、部品の箱：模擬店の中庭、部品の箱：駐輪場と渡り廊下、部品の箱：お化け屋敷の教室、部品の箱：体育館のステージ
+- **AV. 新しい2-2：地面の絵6枚と、学校・模擬店・文化祭の部品5枚（段階335）**（12 枚）：地面の絵：校門の前庭、地面の絵：模擬店の中庭、地面の絵：駐輪場、地面の絵：渡り廊下と音楽室の前、地面の絵：お化け屋敷の教室、地面の絵：体育館、部品：学校の建物（正面と裏）、部品の箱：模擬店の中庭、部品の箱：駐輪場と渡り廊下、部品の箱：お化け屋敷の教室、部品の箱：体育館のステージ、部品の箱：体育館のパイプいす（並べ直し）
 - **W. 拠点のメニューの絵（段階226・227）**（6 枚）：砂の底（横長の帯）、星図・武器・ライブラリ・交換所・落とし物（縦長）。ムーブメント・アルバム・編成・町の小話の縦長は、今の横長の絵を使い回すと決めたので作らない（2026-11-17 開発者と）
 - **X. 寄り道の町の人と寄り道のタイル**（4 枚。2026-11-17）：五郎（八百屋の主人）、善次（時計屋の常連）、初江（駄菓子屋のおばあさん）、拠点のタイル「寄り道」（縦長）
