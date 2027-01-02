@@ -2013,7 +2013,7 @@ add('部品の箱：体育館のステージ', AV_PARTS_REF, 'parts_a22_gym.png'
     'a stack of folded gym mats with a basketball, about 2 steps wide.',
 ], ' Match the attached parts exactly in scale, view and style. Warm late-afternoon indoor light and stage lights. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school gymnasium during the autumn festival of 2006, in the late afternoon.'), '体育館のステージ（ぬしの奥）・パイプいす')
 
-add('部品の箱：体育館のパイプいす（並べ直し）', ['parts_a22_gym.png（届いた体育館の部品の一覧。絵柄・大きさ・色の見本）'], 'parts_a22_chairs.png', av_parts(1, 2, [
+add('部品の箱：体育館のパイプいす（並べ直し）', ['parts_a22_gym_ref.png（届いた体育館の部品の一覧から、角度の合わないパイプいすを白で消したもの。絵柄・大きさ・色の見本）'], 'parts_a22_chairs.png', av_parts(1, 2, [
     'ONE straight horizontal row of 6 folding pipe chairs standing side by side from left to right, all facing AWAY from the viewer toward the top of the image (the stage is at the top), so we see the BACK of every chair and a little of each seat behind it. All chairs stand on the same floor line; nothing is stacked upward. About 4 steps wide.',
     'the same kind of row but only 3 folding pipe chairs side by side, facing away from the viewer toward the top of the image (we see their backs), about 2 steps wide.',
 ], ' The chairs face the stage at the top, in the same camera view as the attached parts (from slightly above and behind the chairs). Match the attached parts exactly in scale, view and style. Warm late-afternoon indoor light. No letters, numbers or logos anywhere.', indoor='Era: inside a Japanese high school gymnasium during the autumn festival of 2006, in the late afternoon.'), '段階336d：前のパイプいす（奥へ7脚の列）は、いすを上へ積み上げた形で見下ろしの角度と合わなかった。ステージへ向いた横の列（背もたれが見える）で頼み直す')
