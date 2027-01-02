@@ -718,7 +718,7 @@ export class ExploreScene extends Phaser.Scene {
       const under = room.shadows === 'under';
       for (const p of room.parts ?? []) {
         const key = `part.${p.part}`;
-        if (p.walk || p.flat || !hasImage(this, key)) continue;
+        if (p.walk || p.flat || p.ownShadow || !hasImage(this, key)) continue;
         const x = (p.cell[0] + p.w / 2) * T;
         const foot = (p.cell[1] + 1) * T;
         // 足もとのやわらかい影（物が地面に置かれている所）

@@ -80,4 +80,11 @@ describe('新しい2-2 の6部屋（段階336）', () => {
     for (const id of A22_REWORK_IMAGES) expect(ids.has(id), id).toBe(true);
     expect(A22_DECOR.every((d) => area.rooms.some((r) => r.id === d.room))).toBe(true);
   });
+
+  it('影ごと届いたパイプいすは、足もとの影を重ねない印が付いている（2027-01-02）', () => {
+    const gym = A22_REWORK.rooms.find((r) => r.id === 'a22h_gym')!;
+    const chairs = (gym.parts ?? []).filter((p) => p.part.startsWith('a22g_row'));
+    expect(chairs.length).toBe(10);
+    expect(chairs.every((p) => p.ownShadow)).toBe(true);
+  });
 });

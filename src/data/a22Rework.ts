@@ -181,11 +181,11 @@ export const A22_GYM_PARTS: RoomPart[] = [
   // 客席：ステージへ向いたパイプいすの横の列（背もたれが見える。段階336e で頼み直した絵）。左右に4列ずつ、真ん中（7〜16 列）は通路。
   // 6脚の列は幅 3.6 マス（いす1脚が人の肩幅ほど）、後ろの端に3脚の列
   ...[11, 13, 15, 17].flatMap((r): RoomPart[] => [
-    { part: 'a22g_row6', cell: [2, r], w: 4, sw: 3.6 },
-    { part: 'a22g_row6', cell: [18, r], w: 4, sw: 3.6 },
+    { part: 'a22g_row6', cell: [2, r], w: 4, sw: 3.6, ownShadow: true },
+    { part: 'a22g_row6', cell: [18, r], w: 4, sw: 3.6, ownShadow: true },
   ]),
-  { part: 'a22g_row3', cell: [4, 19], w: 2, sw: 1.8 },
-  { part: 'a22g_row3', cell: [18, 19], w: 2, sw: 1.8 },
+  { part: 'a22g_row3', cell: [4, 19], w: 2, sw: 1.8, ownShadow: true },
+  { part: 'a22g_row3', cell: [18, 19], w: 2, sw: 1.8, ownShadow: true },
   { part: 'a22g_mats', cell: [21, 9], w: 2, sw: 1.9 },
 ];
 

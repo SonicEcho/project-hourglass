@@ -17,10 +17,19 @@ alpha = np.clip(1 - (green - 40) / 80, 0, 1)
 # 縁の緑のにじみを消す（緑を赤と青の大きい方までに抑える）
 spill = (green > 0) & (alpha > 0)
 a[..., 1] = np.where(spill, np.minimum(G, np.maximum(R, B) + 6), G)
+# 影を残す（2027-01-02 開発者：グリーンバックでも影は付けていた）：背景の緑が暗くなった所を、半透明の暗い影にする
+edge = np.concatenate([G[0], G[-1], G[:, 0], G[:, -1]])
+gbg = float(np.median(edge))
+shade = np.clip((gbg - G) / gbg - 0.03, 0, 1)
+shadow = np.where(green > 40, np.clip(shade * 2.6, 0, 0.6), 0)
+use_sh = shadow > alpha
+SH = np.array([42, 36, 32], np.float32)
+a = np.where(use_sh[..., None], SH, a)
+alpha = np.maximum(alpha, shadow)
 A = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.5))
 res = Image.fromarray(a.clip(0, 255).astype(np.uint8)).convert('RGBA')
 res.putalpha(A)
-bbox = Image.fromarray((alpha > 0.1).astype(np.uint8) * 255).getbbox()
+bbox = Image.fromarray((alpha > 0.04).astype(np.uint8) * 255).getbbox()
 res = res.crop(bbox)
 if longest:
     k = longest / max(res.size)
